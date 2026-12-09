@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carregando Comanda Digital...</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255,255,255,0.15);
+      border-top-color: #22c55e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      background: #22c55e;
+      color: #0f172a;
+      font-weight: bold;
+      padding: 14px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    .dica {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #94a3b8;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <h2>Abrindo sua Comanda...</h2>
+  <p style="color:#cbd5e1; margin:4px 0;">Aguarde um instante.</p>
+
+  <a id="linkDireto" class="btn" href="#">Clique aqui se não abrir automaticamente</a>
+
+  <div class="dica">
+    <strong>Usa mais de uma conta Google no celular?</strong><br>
+    Caso apareça erro do Google, abra o link em uma <b>Guia Anônima</b> ou peça ajuda ao garçom.
+  </div>
+
+  <script>
+    // URL atual do seu Google Apps Script (se mudar no futuro, basta alterar APENAS esta linha!)
+    const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8Gt0WHfP62eShtkxmqvEkWvuDWzw/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const tokenFicha = params.get("f") || "";
+    const destino = tokenFicha
+      ? URL_GOOGLE_APPS_SCRIPT + "?f=" + encodeURIComponent(tokenFicha)
+      : URL_GOOGLE_APPS_SCRIPT;
+
+    document.getElementById("linkDireto").href = destino;
+
+    // Redireciona automaticamente mantendo o token da ficha
+    window.location.replace(destino);
+  </script>
+</body>
+</html>
