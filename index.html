@@ -674,3 +674,75 @@
       body: JSON.stringify({ action: 'fechar_comanda', numero_ficha: numFicha, taxa_servico: taxa, desconto, forma_pagamento: forma, pin: STATE.pin })
     });
     const data = await res.json();
+    if (data.ok) {
+      alert(`Comanda #${numFicha} fechada! Total pago: ${moeda(data.total_pago)}`);
+      await carregarDadosEquipe(true);
+    } else {
+      alert(data.erro);
+      document.getElementById('loaderScreen').style.display = 'none';
+    }
+  }
+
+  async function salvarConfigs() {
+    document.getElementById('loaderScreen').style.display = 'flex';
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'salvar_config_sistema',
+        pin: STATE.pin,
+        nome_estabelecimento: document.getElementById('cfgNome').value,
+        taxa_servico: Number(document.getElementById('cfgTaxa').value || 0),
+        cliente_pede_direto: document.getElementById('cfgClientePede').checked
+      })
+    });
+    localStorage.removeItem('cache_comanda_v1');
+    alert('Configurações salvas!');
+    await init();
+    await carregarDadosEquipe(true);
+  }
+
+  async function salvarItemCardapio() {
+    const nome = document.getElementById('itemNome').value.trim();
+    const preco = Number(document.getElementById('itemPreco').value || 0);
+    if (!nome || preco <= 0) return alert('Preencha nome e preço.');
+
+    document.getElementById('loaderScreen').style.display = 'flex';
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'salvar_item_cardapio',
+        pin: STATE.pin,
+        item: {
+          codigo: document.getElementById('itemCod').value.trim(),
+          nome,
+          categoria: document.getElementById('itemCat').value.trim() || 'Geral',
+          descricao: document.getElementById('itemDesc').value.trim(),
+          preco,
+          destino: document.getElementById('itemDest').value,
+          foto: document.getElementById('itemFoto').value.trim(),
+          ativo: true
+        }
+      })
+    });
+    localStorage.removeItem('cache_comanda_v1');
+    alert('Item salvo no cardápio!');
+    await init();
+    await carregarDadosEquipe(true);
+  }
+
+  async function encerrarEvento() {
+    if (!confirm('Tem certeza? Isso vai arquivar o histórico atual e zerar o consumo de todas as 300 fichas.')) return;
+    document.getElementById('loaderScreen').style.display = 'flex';
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'encerrar_evento', pin: STATE.pin })
+    });
+    const data = await res.json();
+    alert(`Evento encerrado com sucesso! Backup salvo na aba: ${data.backup}`);
+    await carregarDadosEquipe(true);
+  }
+
+  init();
+</script>
+</body>
+</html>
