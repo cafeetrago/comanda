@@ -185,9 +185,9 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8Gt0WHfP62eShtkxmqvEkWvuDWzw/exec";
 
   let STATE = {
-    modo: 'CLIENTE', // CLIENTE | EQUIPE
-    abaCliente: 'CARDAPIO', // CARDAPIO | EXTRATO
-    abaEquipe: 'GARCOM', // GARCOM | COZINHA | CAIXA | ADMIN
+    modo: 'CLIENTE',
+    abaCliente: 'CARDAPIO',
+    abaEquipe: 'GARCOM',
     categoriaAtiva: 'TODAS',
     pin: sessionStorage.getItem('comanda_pin') || '',
     config: { nome_estabelecimento: 'Comanda Digital', taxa_servico: 10, cliente_pede_direto: false },
@@ -202,7 +202,6 @@
   const moeda = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
 
   async function init() {
-    // Carrega cache instantâneo do cardápio se existir
     const cache = localStorage.getItem('cache_comanda_v1');
     if (cache) {
       try {
@@ -308,7 +307,6 @@
       return;
     }
 
-    // Categorias
     const cats = ['TODAS', ...new Set(STATE.cardapio.filter(p => p.ativo).map(p => p.categoria))];
     html += `<div class="tabs">` + cats.map(c =>
       `<button class="tab ${STATE.categoriaAtiva === c ? 'active' : ''}" onclick="STATE.categoriaAtiva='${c}'; render();">${c}</button>`
@@ -414,7 +412,6 @@
         <div id="resultadoCaixa"></div>
       `;
 
-      // Lista rápida das fichas com consumo aberto
       const abertas = {};
       STATE.dadosEquipe.pedidos.forEach(p => {
         abertas[p.ficha] = (abertas[p.ficha] || 0) + p.subtotal;
@@ -677,75 +674,3 @@
       body: JSON.stringify({ action: 'fechar_comanda', numero_ficha: numFicha, taxa_servico: taxa, desconto, forma_pagamento: forma, pin: STATE.pin })
     });
     const data = await res.json();
-    if (data.ok) {
-      alert(`Comanda #${numFicha} fechada! Total pago: ${moeda(data.total_pago)}`);
-      await carregarDadosEquipe(true);
-    } else {
-      alert(data.erro);
-      document.getElementById('loaderScreen').style.display = 'none';
-    }
-  }
-
-  async function salvarConfigs() {
-    document.getElementById('loaderScreen').style.display = 'flex';
-    await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'salvar_config_sistema',
-        pin: STATE.pin,
-        nome_estabelecimento: document.getElementById('cfgNome').value,
-        taxa_servico: Number(document.getElementById('cfgTaxa').value || 0),
-        cliente_pede_direto: document.getElementById('cfgClientePede').checked
-      })
-    });
-    localStorage.removeItem('cache_comanda_v1');
-    alert('Configurações salvas!');
-    await init();
-    await carregarDadosEquipe(true);
-  }
-
-  async function salvarItemCardapio() {
-    const nome = document.getElementById('itemNome').value.trim();
-    const preco = Number(document.getElementById('itemPreco').value || 0);
-    if (!nome || preco <= 0) return alert('Preencha nome e preço.');
-
-    document.getElementById('loaderScreen').style.display = 'flex';
-    await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'salvar_item_cardapio',
-        pin: STATE.pin,
-        item: {
-          codigo: document.getElementById('itemCod').value.trim(),
-          nome,
-          categoria: document.getElementById('itemCat').value.trim() || 'Geral',
-          descricao: document.getElementById('itemDesc').value.trim(),
-          preco,
-          destino: document.getElementById('itemDest').value,
-          foto: document.getElementById('itemFoto').value.trim(),
-          ativo: true
-        }
-      })
-    });
-    localStorage.removeItem('cache_comanda_v1');
-    alert('Item salvo no cardápio!');
-    await init();
-    await carregarDadosEquipe(true);
-  }
-
-  async function encerrarEvento() {
-    if (!confirm('Tem certeza? Isso vai arquivar o histórico atual e zerar o consumo de todas as 300 fichas.')) return;
-    document.getElementById('loaderScreen').style.display = 'flex';
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'encerrar_evento', pin: STATE.pin })
-    });
-    const data = await res.json();
-    alert(`Evento encerrado com sucesso! Backup salvo na aba: ${data.backup}`);
-    await carregarDadosEquipe(true);
-  }
-
-  init();
-</script>
-</body>
-</html>
