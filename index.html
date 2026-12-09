@@ -125,9 +125,18 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .kpi { background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
     .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 70; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      display: none; white-space: nowrap;
+    }
+    .toast.erro { background: var(--danger); }
   </style>
 </head>
 <body>
+
+<div id="toastMsg" class="toast"></div>
 
 <div id="loaderScreen" class="loader-screen">
   <div class="spinner"></div>
@@ -196,10 +205,21 @@
     itensFicha: [],
     carrinho: {},
     dadosEquipe: { pedidos: [], fichas: [], resumo: { faturamento: 0, fechadas: 0 } },
-    enviando: false
+    sincronizando: false
   };
 
+  let syncTimer = null;
+
   const moeda = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+
+  function mostrarToast(texto, isErro = false) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = texto;
+    el.className = isErro ? 'toast erro' : 'toast';
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
 
   async function init() {
     const cache = localStorage.getItem('cache_comanda_v1');
@@ -247,7 +267,7 @@
       badge.style.display = 'none';
       btnEq.textContent = 'Sair';
       btnEq.onclick = sairEquipe;
-      document.getElementById('headerSub').textContent = 'Painel Operacional';
+      document.getElementById('headerSub').textContent = STATE.sincronizando ? 'Sincronizando...' : 'Painel Operacional';
       renderEquipe();
     } else {
       btnEq.textContent = 'Equipe';
@@ -381,7 +401,7 @@
 
     if (STATE.abaEquipe === 'COZINHA') {
       const pendentes = STATE.dadosEquipe.pedidos.filter(p => p.status === 'PENDENTE');
-      html += `<div class="row-between" style="margin-bottom:10px;"><h3>Fila de Preparo (${pendentes.length})</h3><button class="btn-icon" onclick="carregarDadosEquipe()">Atualizar</button></div>`;
+      html += `<div class="row-between" style="margin-bottom:10px;"><h3>Fila de Preparo (${pendentes.length})</h3><button class="btn-icon" onclick="carregarDadosEquipe(true)">Atualizar</button></div>`;
       if (!pendentes.length) {
         html += `<div class="card muted">Nenhum pedido pendente no momento.</div>`;
       } else {
@@ -522,33 +542,67 @@
   }
 
   async function enviarPedido() {
-    if (STATE.enviando) return;
-    const numFicha = STATE.modo === 'EQUIPE'
+    const numRaw = STATE.modo === 'EQUIPE'
       ? document.getElementById('inputFichaPedido').value
       : (STATE.ficha ? STATE.ficha.numero : '');
 
-    if (!numFicha || Number(numFicha) < 1 || Number(numFicha) > 300) {
-      alert('Informe um número de ficha válido (001 a 300).');
+    const numInt = parseInt(String(numRaw).replace(/\D/g, ''), 10);
+    if (!numInt || numInt < 1 || numInt > 300) {
+      mostrarToast('Informe uma ficha válida (001 a 300)', true);
       return;
     }
+    const numFicha = String(numInt).padStart(3, '0');
 
     const itens = [];
     Object.entries(STATE.carrinho).forEach(([cod, qtd]) => {
       const prod = STATE.cardapio.find(p => p.codigo === cod);
       if (prod) itens.push({ codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria, destino: prod.destino, qtd, preco: prod.preco });
     });
+    if (!itens.length) return;
 
-    STATE.enviando = true;
-    const btn = document.getElementById('btnConfirmarPedido');
-    btn.disabled = true;
-    btn.textContent = 'Enviando...';
+    // 1. Atualização Otimista Instantânea (libera o garçom na hora!)
+    const carrinhoBackup = { ...STATE.carrinho };
+    const reqId = 'REQ' + Date.now();
+    const agora = new Date();
+    const horaLocal = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
 
+    itens.forEach((it, idx) => {
+      const itemLocal = {
+        id: reqId + '_' + (idx + 1),
+        ficha: numFicha,
+        codigo: it.codigo,
+        nome: it.nome,
+        categoria: it.categoria,
+        destino: it.destino,
+        qtd: it.qtd,
+        preco: it.preco,
+        subtotal: it.qtd * it.preco,
+        status: 'PENDENTE',
+        hora: horaLocal
+      };
+      if (STATE.modo === 'EQUIPE') {
+        STATE.dadosEquipe.pedidos.push(itemLocal);
+      } else {
+        STATE.itensFicha.push(itemLocal);
+      }
+    });
+
+    STATE.carrinho = {};
+    if (document.getElementById('inputFichaPedido')) {
+      document.getElementById('inputFichaPedido').value = '';
+    }
+    fecharModal('modalCarrinho');
+    STATE.sincronizando = true;
+    render();
+    mostrarToast(`✓ Ficha #${numFicha} enviada!`);
+
+    // 2. Grava na planilha em segundo plano sem travar a tela
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'lancar_pedido',
-          request_id: 'REQ' + Date.now(),
+          request_id: reqId,
           numero_ficha: numFicha,
           itens,
           origem: STATE.modo === 'EQUIPE' ? 'GARCOM' : 'CLIENTE',
@@ -556,21 +610,16 @@
         })
       });
       const data = await res.json();
-      if (data.ok) {
-        STATE.carrinho = {};
-        fecharModal('modalCarrinho');
-        alert('Pedido lançado com sucesso!');
-        if (STATE.modo === 'EQUIPE') await carregarDadosEquipe(true);
-        else await init();
-      } else {
-        alert(data.erro || 'Erro ao lançar pedido.');
+      if (!data.ok) {
+        STATE.carrinho = carrinhoBackup;
+        mostrarToast(data.erro || 'Erro ao salvar na planilha!', true);
       }
     } catch (e) {
-      alert('Falha de conexão. Tente novamente.');
+      STATE.carrinho = carrinhoBackup;
+      mostrarToast('Sem conexão! Pedido voltou para o carrinho.', true);
     } finally {
-      STATE.enviando = false;
-      btn.disabled = false;
-      btn.textContent = 'Confirmar e Enviar';
+      STATE.sincronizando = false;
+      render();
     }
   }
 
@@ -585,7 +634,7 @@
 
   async function entrarEquipe() {
     const pin = document.getElementById('inputPin').value.trim();
-    if (pin.length !== 4) return alert('Digite os 4 dígitos do PIN.');
+    if (pin.length !== 4) return mostrarToast('Digite os 4 dígitos do PIN', true);
     STATE.pin = pin;
     await carregarDadosEquipe();
   }
@@ -594,6 +643,7 @@
     STATE.pin = '';
     STATE.modo = 'CLIENTE';
     sessionStorage.removeItem('comanda_pin');
+    clearInterval(syncTimer);
     render();
   }
 
@@ -608,23 +658,38 @@
         sessionStorage.setItem('comanda_pin', STATE.pin);
         fecharModal('modalLogin');
         render();
+
+        // Inicia sincronização automática silenciosa a cada 15s
+        if (!syncTimer) {
+          syncTimer = setInterval(() => {
+            if (STATE.modo === 'EQUIPE' && !STATE.sincronizando) {
+              carregarDadosEquipe(true);
+            }
+          }, 15000);
+        }
       } else {
-        alert(data.erro || 'PIN incorreto.');
+        mostrarToast(data.erro || 'PIN incorreto', true);
         STATE.pin = '';
       }
     } catch (e) {
-      alert('Erro ao conectar com o servidor.');
+      if (!silencioso) mostrarToast('Erro ao conectar com o servidor', true);
     } finally {
       document.getElementById('loaderScreen').style.display = 'none';
     }
   }
 
   async function marcarPronto(idPedido) {
-    await fetch(API_URL, {
+    // Atualiza imediatamente na tela
+    const item = STATE.dadosEquipe.pedidos.find(p => p.id === idPedido);
+    if (item) item.status = 'PRONTO';
+    render();
+    mostrarToast('✓ Pedido marcado como pronto');
+
+    // Salva na planilha em segundo plano
+    fetch(API_URL, {
       method: 'POST',
       body: JSON.stringify({ action: 'atualizar_status_preparo', id_pedido: idPedido, novo_status: 'PRONTO', pin: STATE.pin })
     });
-    await carregarDadosEquipe(true);
   }
 
   function verFichaCaixa() {
@@ -675,10 +740,10 @@
     });
     const data = await res.json();
     if (data.ok) {
-      alert(`Comanda #${numFicha} fechada! Total pago: ${moeda(data.total_pago)}`);
+      mostrarToast(`✓ Ficha #${numFicha} fechada (${moeda(data.total_pago)})`);
       await carregarDadosEquipe(true);
     } else {
-      alert(data.erro);
+      mostrarToast(data.erro || 'Erro ao fechar', true);
       document.getElementById('loaderScreen').style.display = 'none';
     }
   }
@@ -696,7 +761,7 @@
       })
     });
     localStorage.removeItem('cache_comanda_v1');
-    alert('Configurações salvas!');
+    mostrarToast('✓ Configurações salvas!');
     await init();
     await carregarDadosEquipe(true);
   }
@@ -704,7 +769,7 @@
   async function salvarItemCardapio() {
     const nome = document.getElementById('itemNome').value.trim();
     const preco = Number(document.getElementById('itemPreco').value || 0);
-    if (!nome || preco <= 0) return alert('Preencha nome e preço.');
+    if (!nome || preco <= 0) return mostrarToast('Preencha nome e preço', true);
 
     document.getElementById('loaderScreen').style.display = 'flex';
     await fetch(API_URL, {
@@ -725,7 +790,7 @@
       })
     });
     localStorage.removeItem('cache_comanda_v1');
-    alert('Item salvo no cardápio!');
+    mostrarToast('✓ Item salvo no cardápio!');
     await init();
     await carregarDadosEquipe(true);
   }
@@ -738,7 +803,7 @@
       body: JSON.stringify({ action: 'encerrar_evento', pin: STATE.pin })
     });
     const data = await res.json();
-    alert(`Evento encerrado com sucesso! Backup salvo na aba: ${data.backup}`);
+    mostrarToast(`✓ Backup criado: ${data.backup}`);
     await carregarDadosEquipe(true);
   }
 
