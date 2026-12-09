@@ -2,21 +2,30 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Carregando Comanda Digital...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Comanda Digital</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #f8fafc;
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh;
-      margin: 0;
-      padding: 20px;
+      background: #0f172a;
+      z-index: 10;
+      padding: 24px;
       text-align: center;
+      transition: opacity 0.3s ease;
     }
     .spinner {
       width: 44px;
@@ -25,43 +34,49 @@
       border-top-color: #22c55e;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .fallback {
+      margin-top: 28px;
+      font-size: 13px;
+      color: #94a3b8;
+      display: none;
+    }
     .btn {
       display: inline-block;
-      margin-top: 20px;
+      margin-top: 12px;
       background: #22c55e;
       color: #0f172a;
       font-weight: bold;
-      padding: 14px 24px;
-      border-radius: 10px;
+      padding: 12px 20px;
+      border-radius: 8px;
       text-decoration: none;
-      font-size: 16px;
-    }
-    .dica {
-      margin-top: 24px;
-      font-size: 13px;
-      color: #94a3b8;
-      max-width: 340px;
-      line-height: 1.5;
+      font-size: 15px;
     }
   </style>
 </head>
 <body>
-  <div class="spinner"></div>
-  <h2>Abrindo sua Comanda...</h2>
-  <p style="color:#cbd5e1; margin:4px 0;">Aguarde um instante.</p>
-
-  <a id="linkDireto" class="btn" href="#">Clique aqui se não abrir automaticamente</a>
-
-  <div class="dica">
-    <strong>Usa mais de uma conta Google no celular?</strong><br>
-    Caso apareça erro do Google, abra o link em uma <b>Guia Anônima</b> ou peça ajuda ao garçom.
+  <div id="loader">
+    <div class="spinner"></div>
+    <h2>Abrindo sua Comanda...</h2>
+    <p style="color:#cbd5e1; margin-top:6px;">Aguarde um instante.</p>
+    <div id="fallbackBox" class="fallback">
+      <p>Demorando mais que o normal?</p>
+      <a id="linkDireto" class="btn" href="#" target="_top">Abrir Comanda Diretamente</a>
+    </div>
   </div>
 
+  <iframe id="appFrame" allow="camera; geolocation"></iframe>
+
   <script>
-    // URL atual do seu Google Apps Script (se mudar no futuro, basta alterar APENAS esta linha!)
+    // URL atual do seu Google Apps Script (para trocar no futuro, edite APENAS esta linha)
     const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8Gt0WHfP62eShtkxmqvEkWvuDWzw/exec";
 
     const params = new URLSearchParams(window.location.search);
@@ -70,10 +85,21 @@
       ? URL_GOOGLE_APPS_SCRIPT + "?f=" + encodeURIComponent(tokenFicha)
       : URL_GOOGLE_APPS_SCRIPT;
 
+    const frame = document.getElementById("appFrame");
+    const loader = document.getElementById("loader");
     document.getElementById("linkDireto").href = destino;
 
-    // Redireciona automaticamente mantendo o token da ficha
-    window.location.replace(destino);
+    frame.onload = function() {
+      loader.style.opacity = "0";
+      setTimeout(() => { loader.style.display = "none"; }, 300);
+    };
+
+    // Mostra botão alternativo caso o carregamento passe de 5 segundos
+    setTimeout(() => {
+      document.getElementById("fallbackBox").style.display = "block";
+    }, 5000);
+
+    frame.src = destino;
   </script>
 </body>
 </html>
