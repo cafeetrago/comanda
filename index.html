@@ -5,101 +5,747 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Comanda Digital</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f8fafc;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: rgba(255,255,255,0.08);
     }
-    #loader {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #0f172a;
-      z-index: 10;
-      padding: 24px;
-      text-align: center;
-      transition: opacity 0.3s ease;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 90px;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+    .badge-ficha {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    .cor-CINZA { background: #475569; color: #fff; }
+    .cor-VERDE { background: #16a34a; color: #fff; }
+    .cor-PRETO { background: #020617; color: #f8fafc; border: 1px solid #475569; }
+    .btn-icon {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    }
+    .item-prod {
+      display: flex; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .prod-img {
+      width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
+      background: var(--card-light); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-nome { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
+    .prod-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.3; }
+    .prod-preco { font-weight: 800; color: var(--primary); font-size: 15px; }
+    .qtd-ctrl { display: flex; align-items: center; gap: 8px; }
+    .btn-qtd {
+      width: 32px; height: 32px; border-radius: 10px; border: none;
+      background: var(--card-light); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+    .btn-qtd.add { background: var(--primary); color: #052e16; }
+    .btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      font-weight: 700; font-size: 15px; cursor: pointer; text-align: center;
+    }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: var(--card-light); color: #fff; }
+    .input, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); color: #fff;
+      font-size: 15px; margin-bottom: 10px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+    }
+    .st-PENDENTE { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .st-PRONTO { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .floating-bar {
+      position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 648px; margin: 0 auto;
+      background: var(--primary); color: #052e16; padding: 14px 18px; border-radius: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; box-shadow: 0 10px 25px rgba(0,0,0,0.4); cursor: pointer; z-index: 40;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 20px;
+      padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
+    }
+    .loader-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 60;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid rgba(255,255,255,0.15);
-      border-top-color: #22c55e;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 18px;
+      width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-    .fallback {
-      margin-top: 28px;
-      font-size: 13px;
-      color: #94a3b8;
-      display: none;
-    }
-    .btn {
-      display: inline-block;
-      margin-top: 12px;
-      background: #22c55e;
-      color: #0f172a;
-      font-weight: bold;
-      padding: 12px 20px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 15px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 4px; }
   </style>
 </head>
 <body>
-  <div id="loader">
-    <div class="spinner"></div>
-    <h2>Abrindo sua Comanda...</h2>
-    <p style="color:#cbd5e1; margin-top:6px;">Aguarde um instante.</p>
-    <div id="fallbackBox" class="fallback">
-      <p>Demorando mais que o normal?</p>
-      <a id="linkDireto" class="btn" href="#" target="_top">Abrir Comanda Diretamente</a>
-    </div>
+
+<div id="loaderScreen" class="loader-screen">
+  <div class="spinner"></div>
+  <div style="font-weight:700;">Carregando sistema...</div>
+</div>
+
+<header>
+  <div>
+    <div id="headerNome" class="brand">Comanda Digital</div>
+    <div id="headerSub" class="muted" style="font-size:12px;">Cardápio & Consumo</div>
   </div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span id="badgeFicha" class="badge-ficha" style="display:none;"></span>
+    <button id="btnEquipe" class="btn-icon" onclick="abrirModalLogin()">Equipe</button>
+  </div>
+</header>
 
-  <iframe id="appFrame" allow="camera; geolocation"></iframe>
+<div class="container" id="appContainer"></div>
 
-  <script>
-    // URL atual do seu Google Apps Script (para trocar no futuro, edite APENAS esta linha)
-    const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8Gt0WHfP62eShtkxmqvEkWvuDWzw/exec";
+<div id="floatingCart" class="floating-bar" style="display:none;" onclick="abrirCarrinho()">
+  <span id="cartCount">0 itens</span>
+  <span id="cartTotal">Ver Pedido • R$ 0,00</span>
+</div>
+
+<!-- MODAL LOGIN EQUIPE -->
+<div id="modalLogin" class="modal-bg">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:14px;">
+      <h3>Acesso da Equipe</h3>
+      <button class="btn-icon" onclick="fecharModal('modalLogin')">✕</button>
+    </div>
+    <p class="muted" style="margin-bottom:12px;">Digite o PIN de 4 dígitos para abrir Garçom, Cozinha, Caixa ou Admin.</p>
+    <input id="inputPin" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (ex: 0203)" style="text-align:center; font-size:22px; letter-spacing:8px;">
+    <button class="btn btn-primary" onclick="entrarEquipe()">Entrar</button>
+  </div>
+</div>
+
+<!-- MODAL CARRINHO / CONFIRMAR PEDIDO -->
+<div id="modalCarrinho" class="modal-bg">
+  <div class="modal-box">
+    <div class="row-between" style="margin-bottom:14px;">
+      <h3>Resumo do Pedido</h3>
+      <button class="btn-icon" onclick="fecharModal('modalCarrinho')">✕</button>
+    </div>
+    <div id="listaCarrinho"></div>
+    <div id="boxFichaGarcom" style="margin-top:12px; display:none;">
+      <label class="muted">Número da Ficha (001 a 300):</label>
+      <input id="inputFichaPedido" class="input" type="number" min="1" max="300" placeholder="Ex: 042">
+    </div>
+    <button id="btnConfirmarPedido" class="btn btn-primary" style="margin-top:10px;" onclick="enviarPedido()">Confirmar e Enviar</button>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8Gt0WHfP62eShtkxmqvEkWvuDWzw/exec";
+
+  let STATE = {
+    modo: 'CLIENTE', // CLIENTE | EQUIPE
+    abaCliente: 'CARDAPIO', // CARDAPIO | EXTRATO
+    abaEquipe: 'GARCOM', // GARCOM | COZINHA | CAIXA | ADMIN
+    categoriaAtiva: 'TODAS',
+    pin: sessionStorage.getItem('comanda_pin') || '',
+    config: { nome_estabelecimento: 'Comanda Digital', taxa_servico: 10, cliente_pede_direto: false },
+    cardapio: [],
+    ficha: null,
+    itensFicha: [],
+    carrinho: {},
+    dadosEquipe: { pedidos: [], fichas: [], resumo: { faturamento: 0, fechadas: 0 } },
+    enviando: false
+  };
+
+  const moeda = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+
+  async function init() {
+    // Carrega cache instantâneo do cardápio se existir
+    const cache = localStorage.getItem('cache_comanda_v1');
+    if (cache) {
+      try {
+        const parsed = JSON.parse(cache);
+        STATE.config = parsed.config || STATE.config;
+        STATE.cardapio = parsed.cardapio || [];
+        render();
+        document.getElementById('loaderScreen').style.display = 'none';
+      } catch(e) {}
+    }
 
     const params = new URLSearchParams(window.location.search);
-    const tokenFicha = params.get("f") || "";
-    const destino = tokenFicha
-      ? URL_GOOGLE_APPS_SCRIPT + "?f=" + encodeURIComponent(tokenFicha)
-      : URL_GOOGLE_APPS_SCRIPT;
+    const token = params.get('f') || '';
 
-    const frame = document.getElementById("appFrame");
-    const loader = document.getElementById("loader");
-    document.getElementById("linkDireto").href = destino;
+    try {
+      const res = await fetch(`${API_URL}?action=init&f=${encodeURIComponent(token)}`);
+      const data = await res.json();
+      if (data.ok) {
+        STATE.config = data.config;
+        STATE.cardapio = data.cardapio;
+        STATE.ficha = data.ficha;
+        STATE.itensFicha = data.itens_ficha || [];
+        localStorage.setItem('cache_comanda_v1', JSON.stringify({ config: data.config, cardapio: data.cardapio }));
+      }
+    } catch (err) {
+      console.error(err);
+    }
 
-    frame.onload = function() {
-      loader.style.opacity = "0";
-      setTimeout(() => { loader.style.display = "none"; }, 300);
-    };
+    document.getElementById('loaderScreen').style.display = 'none';
+    if (STATE.pin && !token) {
+      await carregarDadosEquipe(true);
+    } else {
+      render();
+    }
+  }
 
-    // Mostra botão alternativo caso o carregamento passe de 5 segundos
-    setTimeout(() => {
-      document.getElementById("fallbackBox").style.display = "block";
-    }, 5000);
+  function render() {
+    document.getElementById('headerNome').textContent = STATE.config.nome_estabelecimento;
+    const badge = document.getElementById('badgeFicha');
+    const btnEq = document.getElementById('btnEquipe');
 
-    frame.src = destino;
-  </script>
+    if (STATE.modo === 'EQUIPE') {
+      badge.style.display = 'none';
+      btnEq.textContent = 'Sair';
+      btnEq.onclick = sairEquipe;
+      document.getElementById('headerSub').textContent = 'Painel Operacional';
+      renderEquipe();
+    } else {
+      btnEq.textContent = 'Equipe';
+      btnEq.onclick = abrirModalLogin;
+      if (STATE.ficha) {
+        badge.style.display = 'inline-flex';
+        badge.className = 'badge-ficha cor-' + STATE.ficha.cor;
+        badge.textContent = `Ficha #${STATE.ficha.numero} (${STATE.ficha.cor})`;
+        document.getElementById('headerSub').textContent = 'Comanda Individual';
+      } else {
+        badge.style.display = 'none';
+        document.getElementById('headerSub').textContent = 'Cardápio Digital';
+      }
+      renderCliente();
+    }
+    atualizarBarraCarrinho();
+  }
+
+  function renderCliente() {
+    const el = document.getElementById('appContainer');
+    let html = '';
+
+    if (STATE.ficha) {
+      const totalGasto = STATE.itensFicha.reduce((s, i) => s + i.subtotal, 0);
+      html += `
+        <div class="card row-between" style="background:linear-gradient(135deg,#1e293b,#0f172a);">
+          <div>
+            <div class="muted">Consumo atual da Ficha #${STATE.ficha.numero}</div>
+            <div style="font-size:24px; font-weight:800; color:var(--primary); margin-top:2px;">${moeda(totalGasto)}</div>
+          </div>
+          <button class="btn-icon" onclick="STATE.abaCliente = STATE.abaCliente==='CARDAPIO'?'EXTRATO':'CARDAPIO'; render();">
+            ${STATE.abaCliente === 'CARDAPIO' ? `Ver Extrato (${STATE.itensFicha.length})` : 'Ver Cardápio'}
+          </button>
+        </div>
+      `;
+    }
+
+    if (STATE.ficha && STATE.abaCliente === 'EXTRATO') {
+      html += `<h3 style="margin-bottom:10px;">Itens Lançados</h3>`;
+      if (!STATE.itensFicha.length) {
+        html += `<div class="card muted">Nenhum item lançado nesta ficha até o momento.</div>`;
+      } else {
+        STATE.itensFicha.forEach(it => {
+          html += `
+            <div class="card row-between">
+              <div>
+                <div class="prod-nome">${it.qtd}x ${it.nome}</div>
+                <div class="muted">${it.hora} • <span class="status-pill st-${it.status}">${it.status}</span></div>
+              </div>
+              <div class="prod-preco">${moeda(it.subtotal)}</div>
+            </div>
+          `;
+        });
+      }
+      html += `<button class="btn btn-secondary" onclick="init()">Atualizar Consumo</button>`;
+      el.innerHTML = html;
+      return;
+    }
+
+    // Categorias
+    const cats = ['TODAS', ...new Set(STATE.cardapio.filter(p => p.ativo).map(p => p.categoria))];
+    html += `<div class="tabs">` + cats.map(c =>
+      `<button class="tab ${STATE.categoriaAtiva === c ? 'active' : ''}" onclick="STATE.categoriaAtiva='${c}'; render();">${c}</button>`
+    ).join('') + `</div>`;
+
+    if (STATE.ficha && !STATE.config.cliente_pede_direto) {
+      html += `<div class="card muted" style="font-size:12px; padding:10px 14px;">Consulte o cardápio abaixo e chame um garçom informando sua <strong>Ficha #${STATE.ficha.numero}</strong> para pedir.</div>`;
+    }
+
+    const itensVisiveis = STATE.cardapio.filter(p => p.ativo && (STATE.categoriaAtiva === 'TODAS' || p.categoria === STATE.categoriaAtiva));
+    const podePedir = STATE.ficha && STATE.config.cliente_pede_direto;
+
+    itensVisiveis.forEach(p => {
+      const qtd = STATE.carrinho[p.codigo] || 0;
+      html += `
+        <div class="card item-prod">
+          ${p.foto ? `<img class="prod-img" src="${p.foto}" loading="lazy" alt="${p.nome}">` : `<div class="prod-img">🍽️</div>`}
+          <div class="prod-info">
+            <div class="prod-nome">${p.nome}</div>
+            <div class="prod-desc">${p.descricao}</div>
+            <div class="prod-preco">${moeda(p.preco)}</div>
+          </div>
+          ${podePedir ? `
+            <div class="qtd-ctrl">
+              ${qtd > 0 ? `<button class="btn-qtd" onclick="alterarQtd('${p.codigo}', -1)">-</button><span>${qtd}</span>` : ''}
+              <button class="btn-qtd add" onclick="alterarQtd('${p.codigo}', 1)">+</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    });
+
+    el.innerHTML = html;
+  }
+
+  function renderEquipe() {
+    const el = document.getElementById('appContainer');
+    const abas = [
+      { id: 'GARCOM', nome: 'Garçom' },
+      { id: 'COZINHA', nome: 'Cozinha/Bar' },
+      { id: 'CAIXA', nome: 'Caixa' },
+      { id: 'ADMIN', nome: 'Admin' }
+    ];
+
+    let html = `<div class="tabs">` + abas.map(a =>
+      `<button class="tab ${STATE.abaEquipe === a.id ? 'active' : ''}" onclick="STATE.abaEquipe='${a.id}'; render();">${a.nome}</button>`
+    ).join('') + `</div>`;
+
+    if (STATE.abaEquipe === 'GARCOM') {
+      const cats = ['TODAS', ...new Set(STATE.cardapio.filter(p => p.ativo).map(p => p.categoria))];
+      html += `<div class="tabs">` + cats.map(c =>
+        `<button class="tab ${STATE.categoriaAtiva === c ? 'active' : ''}" onclick="STATE.categoriaAtiva='${c}'; render();">${c}</button>`
+      ).join('') + `</div>`;
+
+      const prods = STATE.cardapio.filter(p => p.ativo && (STATE.categoriaAtiva === 'TODAS' || p.categoria === STATE.categoriaAtiva));
+      prods.forEach(p => {
+        const qtd = STATE.carrinho[p.codigo] || 0;
+        html += `
+          <div class="card item-prod">
+            <div class="prod-info">
+              <div class="prod-nome">${p.nome}</div>
+              <div class="prod-preco">${moeda(p.preco)}</div>
+            </div>
+            <div class="qtd-ctrl">
+              ${qtd > 0 ? `<button class="btn-qtd" onclick="alterarQtd('${p.codigo}', -1)">-</button><span>${qtd}</span>` : ''}
+              <button class="btn-qtd add" onclick="alterarQtd('${p.codigo}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    if (STATE.abaEquipe === 'COZINHA') {
+      const pendentes = STATE.dadosEquipe.pedidos.filter(p => p.status === 'PENDENTE');
+      html += `<div class="row-between" style="margin-bottom:10px;"><h3>Fila de Preparo (${pendentes.length})</h3><button class="btn-icon" onclick="carregarDadosEquipe()">Atualizar</button></div>`;
+      if (!pendentes.length) {
+        html += `<div class="card muted">Nenhum pedido pendente no momento.</div>`;
+      } else {
+        pendentes.forEach(p => {
+          html += `
+            <div class="card row-between">
+              <div>
+                <span class="badge-ficha cor-VERDE" style="margin-bottom:6px;">Ficha #${p.ficha}</span>
+                <div class="prod-nome">${p.qtd}x ${p.nome}</div>
+                <div class="muted">${p.destino} • ${p.hora}</div>
+              </div>
+              <button class="btn btn-primary" style="width:auto; padding:10px 14px;" onclick="marcarPronto('${p.id}')">Pronto ✓</button>
+            </div>
+          `;
+        });
+      }
+    }
+
+    if (STATE.abaEquipe === 'CAIXA') {
+      html += `
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Consultar e Fechar Ficha</h3>
+          <div style="display:flex; gap:8px;">
+            <input id="buscaFichaCaixa" class="input" type="number" min="1" max="300" placeholder="Nº da Ficha (ex: 15)" style="margin:0;">
+            <button class="btn btn-primary" style="width:auto; padding:0 20px;" onclick="verFichaCaixa()">Buscar</button>
+          </div>
+        </div>
+        <div id="resultadoCaixa"></div>
+      `;
+
+      // Lista rápida das fichas com consumo aberto
+      const abertas = {};
+      STATE.dadosEquipe.pedidos.forEach(p => {
+        abertas[p.ficha] = (abertas[p.ficha] || 0) + p.subtotal;
+      });
+      const listaAbertas = Object.entries(abertas);
+      html += `<h4 style="margin:14px 0 8px;">Fichas com Consumo Aberto (${listaAbertas.length})</h4>`;
+      listaAbertas.forEach(([num, tot]) => {
+        html += `
+          <div class="card row-between" style="cursor:pointer;" onclick="document.getElementById('buscaFichaCaixa').value='${Number(num)}'; verFichaCaixa();">
+            <strong>Ficha #${num}</strong>
+            <span class="prod-preco">${moeda(tot)}</span>
+          </div>
+        `;
+      });
+    }
+
+    if (STATE.abaEquipe === 'ADMIN') {
+      html += `
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="kpi"><div class="muted">Faturamento Atual</div><div class="kpi-val">${moeda(STATE.dadosEquipe.resumo.faturamento)}</div></div>
+          <div class="kpi"><div class="muted">Comandas Fechadas</div><div class="kpi-val">${STATE.dadosEquipe.resumo.fechadas}</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Configurações do Sistema</h3>
+          <label class="muted">Nome do Bar / Restaurante</label>
+          <input id="cfgNome" class="input" value="${STATE.config.nome_estabelecimento}">
+          <label class="muted">Taxa de Serviço Padrão (%)</label>
+          <input id="cfgTaxa" class="input" type="number" value="${STATE.config.taxa_servico}">
+          <label style="display:flex; align-items:center; gap:8px; margin:10px 0; cursor:pointer;">
+            <input id="cfgClientePede" type="checkbox" ${STATE.config.cliente_pede_direto ? 'checked' : ''}>
+            <span>Permitir que o cliente faça pedidos direto pelo QR Code</span>
+          </label>
+          <button class="btn btn-primary" onclick="salvarConfigs()">Salvar Configurações</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Adicionar / Editar Item do Cardápio</h3>
+          <input id="itemCod" class="input" placeholder="Código (ex: PROD05 - deixe vazio para gerar)">
+          <input id="itemNome" class="input" placeholder="Nome do produto">
+          <input id="itemCat" class="input" placeholder="Categoria (ex: Bebidas, Porções, Lanches)">
+          <input id="itemDesc" class="input" placeholder="Descrição curta">
+          <div class="grid-2">
+            <input id="itemPreco" class="input" type="number" step="0.01" placeholder="Preço (R$)">
+            <select id="itemDest" class="input">
+              <option value="COZINHA">Cozinha</option>
+              <option value="BAR">Bar</option>
+            </select>
+          </div>
+          <input id="itemFoto" class="input" placeholder="Link da foto (opcional)">
+          <button class="btn btn-primary" onclick="salvarItemCardapio()">Salvar no Cardápio</button>
+        </div>
+
+        <div class="card" style="border-color:rgba(239,68,68,0.4);">
+          <h3 style="color:#f87171; margin-bottom:6px;">Encerrar Evento / Semana</h3>
+          <p class="muted" style="margin-bottom:12px;">Cria backup automático na planilha, zera o histórico atual e libera todas as 300 fichas para o próximo evento.</p>
+          <button class="btn btn-danger" onclick="encerrarEvento()">Encerrar Evento e Limpar Dados</button>
+        </div>
+      `;
+    }
+
+    el.innerHTML = html;
+  }
+
+  function alterarQtd(codigo, delta) {
+    const atual = STATE.carrinho[codigo] || 0;
+    const novo = atual + delta;
+    if (novo <= 0) delete STATE.carrinho[codigo];
+    else STATE.carrinho[codigo] = novo;
+    render();
+  }
+
+  function atualizarBarraCarrinho() {
+    const bar = document.getElementById('floatingCart');
+    const entries = Object.entries(STATE.carrinho);
+    if (!entries.length) {
+      bar.style.display = 'none';
+      return;
+    }
+    let qtdTotal = 0, valorTotal = 0;
+    entries.forEach(([cod, qtd]) => {
+      const prod = STATE.cardapio.find(p => p.codigo === cod);
+      if (prod) {
+        qtdTotal += qtd;
+        valorTotal += prod.preco * qtd;
+      }
+    });
+    document.getElementById('cartCount').textContent = `${qtdTotal} ${qtdTotal === 1 ? 'item' : 'itens'}`;
+    document.getElementById('cartTotal').textContent = `Enviar Pedido • ${moeda(valorTotal)}`;
+    bar.style.display = 'flex';
+  }
+
+  function abrirCarrinho() {
+    const lista = document.getElementById('listaCarrinho');
+    let html = '';
+    Object.entries(STATE.carrinho).forEach(([cod, qtd]) => {
+      const prod = STATE.cardapio.find(p => p.codigo === cod);
+      if (prod) {
+        html += `<div class="row-between" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <span>${qtd}x ${prod.nome}</span>
+          <strong>${moeda(prod.preco * qtd)}</strong>
+        </div>`;
+      }
+    });
+    lista.innerHTML = html;
+    document.getElementById('boxFichaGarcom').style.display = STATE.modo === 'EQUIPE' ? 'block' : 'none';
+    document.getElementById('modalCarrinho').style.display = 'flex';
+  }
+
+  async function enviarPedido() {
+    if (STATE.enviando) return;
+    const numFicha = STATE.modo === 'EQUIPE'
+      ? document.getElementById('inputFichaPedido').value
+      : (STATE.ficha ? STATE.ficha.numero : '');
+
+    if (!numFicha || Number(numFicha) < 1 || Number(numFicha) > 300) {
+      alert('Informe um número de ficha válido (001 a 300).');
+      return;
+    }
+
+    const itens = [];
+    Object.entries(STATE.carrinho).forEach(([cod, qtd]) => {
+      const prod = STATE.cardapio.find(p => p.codigo === cod);
+      if (prod) itens.push({ codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria, destino: prod.destino, qtd, preco: prod.preco });
+    });
+
+    STATE.enviando = true;
+    const btn = document.getElementById('btnConfirmarPedido');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'lancar_pedido',
+          request_id: 'REQ' + Date.now(),
+          numero_ficha: numFicha,
+          itens,
+          origem: STATE.modo === 'EQUIPE' ? 'GARCOM' : 'CLIENTE',
+          pin: STATE.pin
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        STATE.carrinho = {};
+        fecharModal('modalCarrinho');
+        alert('Pedido lançado com sucesso!');
+        if (STATE.modo === 'EQUIPE') await carregarDadosEquipe(true);
+        else await init();
+      } else {
+        alert(data.erro || 'Erro ao lançar pedido.');
+      }
+    } catch (e) {
+      alert('Falha de conexão. Tente novamente.');
+    } finally {
+      STATE.enviando = false;
+      btn.disabled = false;
+      btn.textContent = 'Confirmar e Enviar';
+    }
+  }
+
+  function abrirModalLogin() {
+    document.getElementById('inputPin').value = '';
+    document.getElementById('modalLogin').style.display = 'flex';
+  }
+
+  function fecharModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  async function entrarEquipe() {
+    const pin = document.getElementById('inputPin').value.trim();
+    if (pin.length !== 4) return alert('Digite os 4 dígitos do PIN.');
+    STATE.pin = pin;
+    await carregarDadosEquipe();
+  }
+
+  function sairEquipe() {
+    STATE.pin = '';
+    STATE.modo = 'CLIENTE';
+    sessionStorage.removeItem('comanda_pin');
+    render();
+  }
+
+  async function carregarDadosEquipe(silencioso = false) {
+    if (!silencioso) document.getElementById('loaderScreen').style.display = 'flex';
+    try {
+      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(STATE.pin)}`);
+      const data = await res.json();
+      if (data.ok) {
+        STATE.dadosEquipe = data;
+        STATE.modo = 'EQUIPE';
+        sessionStorage.setItem('comanda_pin', STATE.pin);
+        fecharModal('modalLogin');
+        render();
+      } else {
+        alert(data.erro || 'PIN incorreto.');
+        STATE.pin = '';
+      }
+    } catch (e) {
+      alert('Erro ao conectar com o servidor.');
+    } finally {
+      document.getElementById('loaderScreen').style.display = 'none';
+    }
+  }
+
+  async function marcarPronto(idPedido) {
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'atualizar_status_preparo', id_pedido: idPedido, novo_status: 'PRONTO', pin: STATE.pin })
+    });
+    await carregarDadosEquipe(true);
+  }
+
+  function verFichaCaixa() {
+    const num = String(document.getElementById('buscaFichaCaixa').value || '').padStart(3, '0');
+    const itens = STATE.dadosEquipe.pedidos.filter(p => p.ficha === num);
+    const box = document.getElementById('resultadoCaixa');
+
+    if (!itens.length) {
+      box.innerHTML = `<div class="card muted">Ficha #${num} está livre (sem consumo).</div>`;
+      return;
+    }
+
+    const subtotal = itens.reduce((s, i) => s + i.subtotal, 0);
+    const taxa = subtotal * (STATE.config.taxa_servico / 100);
+
+    box.innerHTML = `
+      <div class="card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3>Ficha #${num}</h3>
+          <span class="prod-preco">Subtotal: ${moeda(subtotal)}</span>
+        </div>
+        ${itens.map(i => `<div class="row-between muted" style="padding:4px 0;"><span>${i.qtd}x ${i.nome}</span><span>${moeda(i.subtotal)}</span></div>`).join('')}
+        <hr style="border-color:var(--border); margin:12px 0;">
+        <label class="muted">Taxa de Serviço (${STATE.config.taxa_servico}% sugerida):</label>
+        <input id="cxTaxa" class="input" type="number" step="0.01" value="${taxa.toFixed(2)}">
+        <label class="muted">Desconto (R$):</label>
+        <input id="cxDesc" class="input" type="number" step="0.01" value="0">
+        <select id="cxPagto" class="input">
+          <option value="PIX">PIX</option>
+          <option value="CREDITO">Cartão de Crédito</option>
+          <option value="DEBITO">Cartão de Débito</option>
+          <option value="DINHEIRO">Dinheiro</option>
+        </select>
+        <button class="btn btn-primary" onclick="confirmarFechamento('${num}')">Receber e Liberar Ficha #${num}</button>
+      </div>
+    `;
+  }
+
+  async function confirmarFechamento(numFicha) {
+    const taxa = Number(document.getElementById('cxTaxa').value || 0);
+    const desconto = Number(document.getElementById('cxDesc').value || 0);
+    const forma = document.getElementById('cxPagto').value;
+
+    document.getElementById('loaderScreen').style.display = 'flex';
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'fechar_comanda', numero_ficha: numFicha, taxa_servico: taxa, desconto, forma_pagamento: forma, pin: STATE.pin })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      alert(`Comanda #${numFicha} fechada! Total pago: ${moeda(data.total_pago)}`);
+      await carregarDadosEquipe(true);
+    } else {
+      alert(data.erro);
+      document.getElementById('loaderScreen').style.display = 'none';
+    }
+  }
+
+  async function salvarConfigs() {
+    document.getElementById('loaderScreen').style.display = 'flex';
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'salvar_config_sistema',
+        pin: STATE.pin,
+        nome_estabelecimento: document.getElementById('cfgNome').value,
+        taxa_servico: Number(document.getElementById('cfgTaxa').value || 0),
+        cliente_pede_direto: document.getElementById('cfgClientePede').checked
+      })
+    });
+    localStorage.removeItem('cache_comanda_v1');
+    alert('Configurações salvas!');
+    await init();
+    await carregarDadosEquipe(true);
+  }
+
+  async function salvarItemCardapio() {
+    const nome = document.getElementById('itemNome').value.trim();
+    const preco = Number(document.getElementById('itemPreco').value || 0);
+    if (!nome || preco <= 0) return alert('Preencha nome e preço.');
+
+    document.getElementById('loaderScreen').style.display = 'flex';
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'salvar_item_cardapio',
+        pin: STATE.pin,
+        item: {
+          codigo: document.getElementById('itemCod').value.trim(),
+          nome,
+          categoria: document.getElementById('itemCat').value.trim() || 'Geral',
+          descricao: document.getElementById('itemDesc').value.trim(),
+          preco,
+          destino: document.getElementById('itemDest').value,
+          foto: document.getElementById('itemFoto').value.trim(),
+          ativo: true
+        }
+      })
+    });
+    localStorage.removeItem('cache_comanda_v1');
+    alert('Item salvo no cardápio!');
+    await init();
+    await carregarDadosEquipe(true);
+  }
+
+  async function encerrarEvento() {
+    if (!confirm('Tem certeza? Isso vai arquivar o histórico atual e zerar o consumo de todas as 300 fichas.')) return;
+    document.getElementById('loaderScreen').style.display = 'flex';
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'encerrar_evento', pin: STATE.pin })
+    });
+    const data = await res.json();
+    alert(`Evento encerrado com sucesso! Backup salvo na aba: ${data.backup}`);
+    await carregarDadosEquipe(true);
+  }
+
+  init();
+</script>
 </body>
 </html>
