@@ -41,13 +41,39 @@
       background: rgba(11, 17, 32, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .brand h1 { font-size: 1.12rem; font-weight: 700; color: #fff; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--green);
+      background: var(--card-2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      overflow: hidden;
+    }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .brand h1 { font-size: 1.12rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand p { font-size: 0.76rem; color: var(--muted); }
 
     .btn {
@@ -101,6 +127,10 @@
       box-shadow: 0 0 16px rgba(192, 38, 211, 0.18);
       background: linear-gradient(180deg, var(--neon-purple-bg) 0%, var(--card) 100%);
     }
+    .card-danger {
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.10) 0%, var(--card) 100%);
+    }
 
     .section-title {
       font-size: 0.95rem;
@@ -113,7 +143,7 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 115px 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
@@ -376,9 +406,12 @@
 <body>
 
 <header>
-  <div class="brand">
-    <h1 id="headerNome">Café e Trago</h1>
-    <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Cardápio Digital</p>
+  <div class="brand-wrap">
+    <div class="brand-logo" id="headerLogoBox">🍺</div>
+    <div class="brand">
+      <h1 id="headerNome">Café e Trago</h1>
+      <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Comanda Digital</p>
+    </div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
     <button class="btn btn-ghost btn-sm" onclick="atualizarTudoAgora()" title="Sincronizar agora">↻ Atualizar</button>
@@ -394,27 +427,27 @@
 
   <section class="card card-highlight" id="cardIdentificacaoCliente">
     <div class="section-title">
-      <span>🎟️ Sua Ficha e Localização</span>
-      <span class="badge badge-staff" id="badgeFichaAtual">Chegada</span>
+      <span>🎟️ Comanda/Atendimento</span>
+      <span class="badge badge-staff" id="badgeComandaAtual">Chegada</span>
     </div>
     <p class="text-muted" style="margin-bottom:10px;">
       Preencha seus dados e o local onde está sentado para liberar o cardápio. Se mudar de setor (Beer, Gourmet ou Tabacaria), basta alterar e atualizar.
     </p>
 
-    <div style="margin-bottom:10px;" id="wrapSemFichaCheck">
+    <div style="margin-bottom:10px;" id="wrapSemComandaCheck">
       <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:#fff; font-size:0.84rem;">
-        <input type="checkbox" id="cliSemFicha" checked onchange="alternarSemFicha()" style="width:auto;" />
-        Ainda não recebi minha ficha física (solicitar atendimento / 1º pedido)
+        <input type="checkbox" id="cliSemComanda" checked onchange="alternarSemComanda()" style="width:auto;" />
+        Ainda não recebi minha comanda física (solicitar atendimento / 1º pedido)
       </label>
     </div>
 
     <div class="grid-3">
       <div>
-        <label>Nº Ficha</label>
-        <input type="text" id="cliFicha" inputmode="numeric" maxlength="3" placeholder="Aguardando" disabled />
+        <label>Nº Comanda</label>
+        <input type="text" id="cliComanda" inputmode="numeric" maxlength="3" placeholder="Aguardando" disabled />
       </div>
       <div>
-        <label>Seu Nome Completo *</label>
+        <label>Seu Nome/Apelido *</label>
         <input type="text" id="cliNome" placeholder="Ex: João Silva" />
       </div>
       <div>
@@ -425,8 +458,8 @@
 
     <div class="grid-2 mt-2">
       <div>
-        <label>CPF * (Cadastro de segurança)</label>
-        <input type="text" id="cliCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="mascaraCpf(this)" />
+        <label>Telefone / WhatsApp *</label>
+        <input type="tel" id="cliTelefone" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" oninput="mascaraTelefone(this)" />
       </div>
       <div>
         <label>Setor onde você está agora *</label>
@@ -444,7 +477,7 @@
 
     <div id="boxConsumoCliente" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
       <div class="flex-between">
-        <strong style="font-size:0.9rem;">📋 Seu Consumo (<span id="lblFichaConsumo"></span>)</strong>
+        <strong style="font-size:0.9rem;">📋 Seu Consumo (<span id="lblComandaConsumo"></span>)</strong>
         <button class="btn btn-ghost btn-sm" onclick="atualizarDadosClienteSilencioso(true)">↻ Sincronizar</button>
       </div>
       <div id="listaConsumoCliente" class="mt-2 text-muted">Nenhum item lançado ainda.</div>
@@ -485,7 +518,7 @@
     <button class="tab-btn active" id="tabBtnGarcom" onclick="mudarAbaEquipe('garcom')">🧾 Garçom</button>
     <button class="tab-btn tab-cozinha" id="tabBtnCozinha" onclick="mudarAbaEquipe('cozinha')">🍳 Cozinha <span id="badgeQtdCozinha"></span></button>
     <button class="tab-btn tab-copa" id="tabBtnCopa" onclick="mudarAbaEquipe('copa')">🍸 Copa <span id="badgeQtdCopa"></span></button>
-    <button class="tab-btn" id="tabBtnFichas" onclick="mudarAbaEquipe('fichas')">📍 Fichas</button>
+    <button class="tab-btn" id="tabBtnComandas" onclick="mudarAbaEquipe('comandas')">📍 Comandas</button>
     <button class="tab-btn" id="tabBtnCaixa" onclick="mudarAbaEquipe('caixa')">💰 Caixa</button>
     <button class="tab-btn hidden" id="tabBtnAdmin" onclick="mudarAbaEquipe('admin')">📊 Admin</button>
   </div>
@@ -496,31 +529,41 @@
   <section id="abaGarcom">
     <div class="card card-highlight">
       <div class="section-title">
-        <span>1. Identificar Cliente e Setor</span>
+        <span>1. Identificar Cliente, Telefone/Wpp e Setor</span>
         <button class="btn btn-ghost btn-sm" onclick="limparFormGarcom()">Limpar</button>
       </div>
       <div class="grid-3">
         <div>
-          <label>Nº Ficha *</label>
-          <input type="text" id="garFicha" inputmode="numeric" maxlength="3" placeholder="001" oninput="aoDigitarFichaGarcom()" />
+          <label>Nº Comanda *</label>
+          <input type="text" id="garComanda" inputmode="numeric" maxlength="3" placeholder="001" oninput="aoDigitarComandaGarcom()" />
         </div>
         <div>
-          <label>Nome do Cliente *</label>
-          <input type="text" id="garNome" placeholder="Nome do cliente" />
+          <label>Nome/Apelido do Cliente *</label>
+          <input type="text" id="garNome" placeholder="Nome/Apelido" />
         </div>
         <div>
-          <label>Nº Mesa / Detalhe</label>
-          <input type="text" id="garDetalhe" placeholder="Ex: Mesa 2" />
+          <label>Telefone / WhatsApp</label>
+          <input type="tel" id="garTelefone" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" oninput="mascaraTelefone(this)" />
         </div>
       </div>
 
-      <div class="mt-2 flex-between" style="flex-wrap:wrap;">
-        <div class="sector-pills" style="margin-bottom:0;" id="garSetorPills">
-          <button type="button" class="sector-pill active" onclick="selecionarSetorGarcom('Beer')">🍺 Beer</button>
-          <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Gourmet')">🍽️ Gourmet</button>
-          <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Tabacaria')">💨 Tabacaria</button>
+      <div class="grid-2 mt-2">
+        <div>
+          <label>Nº Mesa / Detalhe de identificação</label>
+          <input type="text" id="garDetalhe" placeholder="Ex: Mesa 2" />
         </div>
-        <button class="btn btn-ghost btn-sm" onclick="salvarApenasIdentificacaoGarcom()">💾 Salvar Identificação</button>
+        <div>
+          <label>Setor</label>
+          <div class="sector-pills" style="margin-bottom:0;" id="garSetorPills">
+            <button type="button" class="sector-pill active" onclick="selecionarSetorGarcom('Beer')">🍺 Beer</button>
+            <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Gourmet')">🍽️ Gourmet</button>
+            <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Tabacaria')">💨 Tabacaria</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-2" style="text-align:right;">
+        <button class="btn btn-ghost btn-sm" onclick="salvarApenasIdentificacaoGarcom()">💾 Salvar Identificação da Comanda</button>
       </div>
     </div>
 
@@ -564,30 +607,30 @@
     <div id="listaFilaCopa"></div>
   </section>
 
-  <!-- ABA 4: FICHAS ABERTAS -->
-  <section id="abaFichas" class="hidden">
+  <!-- ABA 4: COMANDAS ABERTAS -->
+  <section id="abaComandas" class="hidden">
     <div class="card">
       <div class="flex-between">
-        <strong>📍 Fichas Abertas & Auditoria de Garçom</strong>
+        <strong>📍 Comandas Abertas & Auditoria de Garçom</strong>
         <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
-      <input type="text" id="buscaFichaInput" class="mt-2" placeholder="Buscar por ficha, cliente, CPF, setor ou garçom..." oninput="renderizarFichasAbertas()" />
+      <input type="text" id="buscaComandaInput" class="mt-2" placeholder="Buscar por comanda, cliente, telefone, setor ou garçom..." oninput="renderizarComandasAbertas()" />
     </div>
-    <div id="listaFichasAbertas"></div>
+    <div id="listaComandasAbertas"></div>
   </section>
 
-  <!-- ABA 5: CAIXA (COM CALCULADORA DE TROCO E POP-UP DE CONFIRMAÇÃO) -->
+  <!-- ABA 5: CAIXA -->
   <section id="abaCaixa" class="hidden">
     <div class="card">
       <div class="section-title"><span>💰 Fechamento de Comanda</span></div>
       <div class="grid-2">
         <div>
-          <label>Digite o Nº da Ficha</label>
-          <input type="text" id="caixaFichaInput" inputmode="numeric" maxlength="3" placeholder="Ex: 015" oninput="renderizarResumoCaixa()" />
+          <label>Digite o Nº da Comanda</label>
+          <input type="text" id="caixaComandaInput" inputmode="numeric" maxlength="3" placeholder="Ex: 015" oninput="renderizarResumoCaixa()" />
         </div>
         <div>
-          <label>Fichas abertas</label>
-          <select id="caixaSelectAbertas" onchange="selecionarFichaCaixa(this.value)">
+          <label>Comandas abertas</label>
+          <select id="caixaSelectAbertas" onchange="selecionarComandaCaixa(this.value)">
             <option value="">-- Selecione --</option>
           </select>
         </div>
@@ -596,7 +639,7 @@
       <div id="boxDetalhesCaixa" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:12px;">
         <div class="flex-between">
           <div>
-            <strong id="cxTituloFicha" style="font-size:1.05rem;">Ficha #000</strong>
+            <strong id="cxTituloComanda" style="font-size:1.05rem;">Comanda #000</strong>
             <div class="text-muted" id="cxClienteLocal">Cliente</div>
           </div>
           <span class="badge badge-staff" id="cxQtdItens">0 itens</span>
@@ -660,7 +703,7 @@
           </div>
 
           <button class="btn btn-green btn-block mt-3" id="btnConfirmarFechamento" onclick="abrirModalConfirmacaoCaixa()">
-            ✅ Confirmar Recebimento e Liberar Ficha
+            ✅ Confirmar Recebimento e Liberar Comanda
           </button>
         </div>
       </div>
@@ -671,22 +714,69 @@
   <section id="abaAdmin" class="hidden">
     <div class="grid-2">
       <div class="card">
-        <div class="text-muted">Faturamento Total Fechado</div>
+        <div class="text-muted">Faturamento do Turno Atual</div>
         <div style="font-size:1.45rem; font-weight:700; color:var(--green);" id="admFaturamento">R$ 0,00</div>
       </div>
       <div class="card">
-        <div class="text-muted">Comandas Encerradas</div>
+        <div class="text-muted">Comandas Encerradas no Turno</div>
         <div style="font-size:1.45rem; font-weight:700;" id="admFechadas">0</div>
+      </div>
+    </div>
+
+    <!-- ENCERRAR TURNO / EVENTO E SALVAR BACKUP -->
+    <div class="card card-danger">
+      <div class="section-title">
+        <span style="color:#fca5a5;">🗂️ Encerrar Turno / Evento & Salvar no Backup</span>
+      </div>
+      <p class="text-muted" style="margin-bottom:10px;">
+        Salva todas as comandas fechadas e itens vendidos deste turno nas abas de histórico/backup da planilha e zera o caixa atual para iniciar o próximo turno (Almoço, Janta ou Evento). Comandas ainda abertas permanecem ativas.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label>Identificação do Turno / Evento</label>
+          <select id="admTipoTurno" onchange="alternarCampoTurnoCustom()">
+            <option value="Almoço">☀️ Almoço</option>
+            <option value="Janta">🌙 Janta</option>
+            <option value="Evento Especial">🎉 Evento Especial</option>
+            <option value="Turnos Reunidos / Dia">📅 Dia Completo</option>
+            <option value="CUSTOM">✏️ Digitar nome personalizado...</option>
+          </select>
+        </div>
+        <div id="wrapTurnoCustom" class="hidden">
+          <label>Nome do Evento / Turno</label>
+          <input type="text" id="admNomeTurnoCustom" placeholder="Ex: Show Sexta-Feira" />
+        </div>
+      </div>
+      <button class="btn btn-red btn-block mt-3" onclick="abrirModalEncerrarTurno()">
+        📦 Encerrar Turno/Evento, Salvar Backup e Zerar Caixa
+      </button>
+    </div>
+
+    <!-- HISTÓRICO DE TURNOS ENCERRADOS -->
+    <div class="card">
+      <div class="section-title"><span>📚 Histórico de Turnos / Eventos Salvos</span></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Turno / Evento</th>
+              <th>Data Encerramento</th>
+              <th>Comandas</th>
+              <th>Faturamento</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaHistoricoTurnos"></tbody>
+        </table>
       </div>
     </div>
 
     <div class="card">
       <div class="section-title">
-        <span>📑 Auditoria de Comandas Fechadas</span>
+        <span>📑 Auditoria de Comandas Fechadas (Turno Atual)</span>
         <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Recarregar</button>
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
-        <input type="text" id="filtroAuditoriaComandas" placeholder="Filtrar por ficha, nome, CPF ou garçom..." oninput="renderizarAuditoriaAdmin()" />
+        <input type="text" id="filtroAuditoriaComandas" placeholder="Filtrar por comanda, nome, telefone ou garçom..." oninput="renderizarAuditoriaAdmin()" />
         <select id="filtroAuditoriaPgto" onchange="renderizarAuditoriaAdmin()">
           <option value="">Todas as formas de pagamento</option>
           <option value="PIX">PIX</option>
@@ -699,8 +789,8 @@
         <table>
           <thead>
             <tr>
-              <th>Ficha</th>
-              <th>Cliente / CPF</th>
+              <th>Comanda</th>
+              <th>Cliente / Telefone</th>
               <th>Atendente</th>
               <th>Pgto</th>
               <th>Total</th>
@@ -713,12 +803,12 @@
 
     <div class="card">
       <div class="section-title"><span>🍽️ Itens Consumidos (Comandas Fechadas)</span></div>
-      <input type="text" id="filtroAuditoriaItens" placeholder="Filtrar itens por ficha, nome do cliente, produto ou garçom..." oninput="renderizarAuditoriaAdmin()" style="margin-bottom:10px;" />
+      <input type="text" id="filtroAuditoriaItens" placeholder="Filtrar itens por comanda, cliente, produto ou garçom..." oninput="renderizarAuditoriaAdmin()" style="margin-bottom:10px;" />
       <div id="listaAuditoriaItens" class="text-muted">Nenhum item fechado registrado ainda.</div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>🔐 Controle de Senhas (PINs Individuais) & Sistema</span></div>
+      <div class="section-title"><span>🔐 Identidade Visual, Senhas (PINs) & Sistema</span></div>
       <div class="grid-2">
         <div>
           <label>Nome do Estabelecimento</label>
@@ -731,9 +821,13 @@
       </div>
 
       <div class="mt-2">
+        <label>URL da Logo Redonda do Bar (Link direto PNG/JPG)</label>
+        <input type="url" id="admLogoUrl" placeholder="https://exemplo.com/logo-cafe-e-trago.png" />
+      </div>
+
+      <div class="mt-2">
         <label>PINs Individuais da Equipe (Formato: PIN:Nome, separados por vírgula)</label>
         <input type="text" id="admEquipePins" value="1001:Garçom 1, 1002:Garçom 2, 2001:Balcão" />
-        <small class="text-muted">Cada funcionário digita o próprio PIN ao entrar e fica travado no nome dele.</small>
       </div>
 
       <div class="grid-2 mt-2">
@@ -749,7 +843,7 @@
         </div>
       </div>
 
-      <button class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">💾 Salvar Configurações e Senhas</button>
+      <button class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">💾 Salvar Configurações e Logo</button>
     </div>
   </section>
 </main>
@@ -774,7 +868,7 @@
       <span>🛒 Resumo do Pedido</span>
       <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalCarrinho')">✕</button>
     </div>
-    <div id="modalCarInfoFicha" class="text-muted" style="margin-bottom:10px;"></div>
+    <div id="modalCarInfoComanda" class="text-muted" style="margin-bottom:10px;"></div>
     <div id="modalCarItens"></div>
     <div class="flex-between mt-3" style="padding-top:10px; border-top:1px solid var(--border);">
       <strong>Total do Pedido:</strong>
@@ -784,19 +878,19 @@
   </div>
 </div>
 
-<!-- MODAL VINCULAR FICHA FÍSICA -->
+<!-- MODAL VINCULAR COMANDA FÍSICA -->
 <div id="modalVincularNovo" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
-      <span>🎟️ Entregar Ficha Física</span>
+      <span>🎟️ Entregar Comanda Física</span>
       <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalVincularNovo')">✕</button>
     </div>
     <p class="text-muted" id="descVincularNovo"></p>
     <div class="mt-2">
-      <label>Número da Ficha Física entregue (001 a 300) *</label>
-      <input type="text" id="inputNovaFichaVincular" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
+      <label>Número da Comanda Física entregue (001 a 300) *</label>
+      <input type="text" id="inputNovaComandaVincular" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
     </div>
-    <button class="btn btn-green btn-block mt-3" onclick="confirmarVinculoNovo()">✅ Vincular Ficha e Transferir Pedidos</button>
+    <button class="btn btn-green btn-block mt-3" onclick="confirmarVinculoNovo()">✅ Vincular Comanda e Transferir Pedidos</button>
   </div>
 </div>
 
@@ -808,7 +902,7 @@
       <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarCaixa')">✕</button>
     </div>
     <p style="font-size:0.92rem; line-height:1.45; margin-bottom:12px;">
-      Você confirma que recebeu o pagamento e deseja <strong>finalizar a comanda e liberar esta ficha</strong> para um próximo cliente?
+      Você confirma que recebeu o pagamento e deseja <strong>finalizar a comanda e liberar este número</strong> para um próximo cliente?
     </p>
     <div id="resumoPopUpCaixa" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.88rem; line-height:1.6;"></div>
     <div class="grid-2 mt-3">
@@ -818,15 +912,32 @@
   </div>
 </div>
 
+<!-- MODAL POP-UP CONFIRMAÇÃO ENCERRAR TURNO / BACKUP -->
+<div id="modalConfirmarTurno" class="modal-backdrop">
+  <div class="modal" style="border: 1.5px solid var(--red);">
+    <div class="section-title">
+      <span style="color:#fca5a5;">📦 Confirmar Backup e Encerramento</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarTurno')">✕</button>
+    </div>
+    <p style="font-size:0.9rem; line-height:1.45; margin-bottom:12px;">
+      Deseja encerrar o turno <strong id="lblTurnoConfirmar" style="color:#fff;"></strong>, salvar todas as comandas fechadas no backup histórico e zerar o painel para o próximo turno?
+    </p>
+    <div class="grid-2 mt-3">
+      <button class="btn btn-ghost" onclick="fecharModal('modalConfirmarTurno')">Cancelar</button>
+      <button class="btn btn-red" onclick="executarEncerrarTurnoBackup()">✅ Salvar Backup e Zerar</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
   let state = {
-    config: { nome_estabelecimento: 'Café e Trago', taxa_servico: 10, cliente_pede_direto: true },
+    config: { nome_estabelecimento: 'Café e Trago', logo_url: '', taxa_servico: 10, cliente_pede_direto: true },
     cardapio: [],
-    fichaCliente: null,
+    comandaCliente: null,
     cadastroClienteConcluido: false,
-    itensFichaCliente: [],
+    itensComandaCliente: [],
     setorCliente: 'Beer',
     setorGarcom: 'Beer',
     catCliente: 'TODAS',
@@ -838,11 +949,11 @@
     usuarioLogado: { nome: 'Atendente', isAdmin: false },
     pedidosEquipe: [],
     comandasAtivas: [],
-    auditoria: { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [] },
+    auditoria: { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [], historico_turnos: [] },
     clienteNovoAlvo: null
   };
 
-  function normalizarFicha(v) {
+  function normalizarComanda(v) {
     const str = String(v || '').trim().toUpperCase();
     if (!str || str === 'NOVO') return 'NOVO';
     const num = parseInt(str.replace(/\D/g, ''), 10);
@@ -850,18 +961,32 @@
     return String(num).padStart(3, '0');
   }
 
-  function mascaraCpf(inp) {
+  function mascaraTelefone(inp) {
     let v = inp.value.replace(/\D/g, '').slice(0, 11);
-    v = v.replace(/(\d{3})(\d)/, '$1.$2');
-    v = v.replace(/(\d{3})(\d)/, '$1.$2');
-    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    if (v.length > 10) {
+      v = v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    } else if (v.length > 6) {
+      v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    } else if (v.length > 2) {
+      v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+    } else if (v.length > 0) {
+      v = v.replace(/^(\d*)/, '($1');
+    }
     inp.value = v;
   }
 
-  function validarCpfBasico(cpfStr) {
-    const nums = String(cpfStr || '').replace(/\D/g, '');
-    if (nums.length !== 11 || /^(\d)\1{10}$/.test(nums)) return false;
-    return true;
+  function validarTelefoneBasico(telStr) {
+    const nums = String(telStr || '').replace(/\D/g, '');
+    return nums.length >= 10 && nums.length <= 11;
+  }
+
+  function aplicarLogoCabecalho(url) {
+    const box = document.getElementById('headerLogoBox');
+    if (url && url.trim()) {
+      box.innerHTML = `<img src="${url.trim()}" alt="Logo" onerror="this.parentElement.innerHTML='🍺'" />`;
+    } else {
+      box.innerHTML = '🍺';
+    }
   }
 
   function formatarMoeda(v) {
@@ -893,38 +1018,41 @@
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('f') || '';
-    const numParam = params.get('num') || localStorage.getItem('cli_ficha') || '';
+    const numParam = params.get('num') || localStorage.getItem('cli_comanda') || '';
     const nomeSalvo = localStorage.getItem('cli_nome') || '';
-    const cpfSalvo = localStorage.getItem('cli_cpf') || '';
+    const telSalvo = localStorage.getItem('cli_telefone') || '';
     const setorSalvo = localStorage.getItem('cli_setor') || 'Beer';
     const detalheSalvo = localStorage.getItem('cli_detalhe') || '';
+    const logoLocal = localStorage.getItem('bar_logo_url') || '';
+
+    if (logoLocal) aplicarLogoCabecalho(logoLocal);
 
     if (numParam && numParam !== 'NOVO') {
-      document.getElementById('cliSemFicha').checked = false;
-      alternarSemFicha();
-      document.getElementById('cliFicha').value = normalizarFicha(numParam);
+      document.getElementById('cliSemComanda').checked = false;
+      alternarSemComanda();
+      document.getElementById('cliComanda').value = normalizarComanda(numParam);
     }
     if (nomeSalvo) document.getElementById('cliNome').value = nomeSalvo;
-    if (cpfSalvo) document.getElementById('cliCpf').value = cpfSalvo;
+    if (telSalvo) document.getElementById('cliTelefone').value = telSalvo;
     if (detalheSalvo) document.getElementById('cliDetalhe').value = detalheSalvo;
     selecionarSetorCliente(setorSalvo);
 
-    if (nomeSalvo && validarCpfBasico(cpfSalvo)) {
+    if (nomeSalvo && validarTelefoneBasico(telSalvo)) {
       state.cadastroClienteConcluido = true;
-      state.fichaCliente = {
-        numero: (numParam && numParam !== 'NOVO') ? normalizarFicha(numParam) : 'NOVO',
-        cpf: cpfSalvo,
+      state.comandaCliente = {
+        numero: (numParam && numParam !== 'NOVO') ? normalizarComanda(numParam) : 'NOVO',
+        telefone: telSalvo,
         nome_cliente: nomeSalvo,
         observacao: detalheSalvo ? `${setorSalvo} - ${detalheSalvo}` : setorSalvo
       };
       document.getElementById('secCatalogoCliente').classList.remove('hidden');
-      atualizarCardFichaClienteUI();
+      atualizarCardComandaClienteUI();
     }
 
     if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
-      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&nome=${encodeURIComponent(nomeSalvo)}&cpf=${encodeURIComponent(cpfSalvo)}`;
+      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.ok) return;
@@ -935,12 +1063,15 @@
       document.getElementById('admNomeBar').value = state.config.nome_estabelecimento || 'Café e Trago';
       document.getElementById('admTaxa').value = state.config.taxa_servico ?? 10;
       document.getElementById('admClientePede').checked = state.config.cliente_pede_direto !== false;
+      document.getElementById('admLogoUrl').value = state.config.logo_url || '';
+      aplicarLogoCabecalho(state.config.logo_url || '');
+      if (state.config.logo_url) localStorage.setItem('bar_logo_url', state.config.logo_url);
 
-      if (data.ficha && data.ficha.numero && data.ficha.numero !== 'NOVO') {
-        aplicarFichaVinculadaNoCliente(data.ficha, data.itens_ficha || [], !!token);
-      } else if (data.itens_ficha && data.itens_ficha.length) {
-        state.itensFichaCliente = data.itens_ficha;
-        atualizarCardFichaClienteUI();
+      if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
+        aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || [], !!token);
+      } else if (data.itens_comanda && data.itens_comanda.length) {
+        state.itensComandaCliente = data.itens_comanda;
+        atualizarCardComandaClienteUI();
       }
 
       renderizarCardapioCliente();
@@ -956,38 +1087,38 @@
     }, 10000);
   }
 
-  function aplicarFichaVinculadaNoCliente(fichaObj, itens, lockToken) {
-    state.fichaCliente = fichaObj;
-    state.itensFichaCliente = itens;
-    document.getElementById('cliSemFicha').checked = false;
-    alternarSemFicha();
-    document.getElementById('cliFicha').value = fichaObj.numero;
-    document.getElementById('cliFicha').readOnly = true;
-    document.getElementById('wrapSemFichaCheck').classList.add('hidden');
-    if (fichaObj.nome_cliente) {
-      document.getElementById('cliNome').value = fichaObj.nome_cliente;
-      localStorage.setItem('cli_nome', fichaObj.nome_cliente);
+  function aplicarComandaVinculadaNoCliente(comObj, itens, lockToken) {
+    state.comandaCliente = comObj;
+    state.itensComandaCliente = itens;
+    document.getElementById('cliSemComanda').checked = false;
+    alternarSemComanda();
+    document.getElementById('cliComanda').value = comObj.numero;
+    document.getElementById('cliComanda').readOnly = true;
+    document.getElementById('wrapSemComandaCheck').classList.add('hidden');
+    if (comObj.nome_cliente) {
+      document.getElementById('cliNome').value = comObj.nome_cliente;
+      localStorage.setItem('cli_nome', comObj.nome_cliente);
     }
-    if (fichaObj.cpf) {
-      document.getElementById('cliCpf').value = fichaObj.cpf;
-      localStorage.setItem('cli_cpf', fichaObj.cpf);
+    if (comObj.telefone) {
+      document.getElementById('cliTelefone').value = comObj.telefone;
+      localStorage.setItem('cli_telefone', comObj.telefone);
     }
-    if (fichaObj.observacao && !document.activeElement.id.startsWith('cli')) {
-      aplicarLocalNaUI(fichaObj.observacao, 'CLI');
+    if (comObj.observacao && !document.activeElement.id.startsWith('cli')) {
+      aplicarLocalNaUI(comObj.observacao, 'CLI');
     }
-    localStorage.setItem('cli_ficha', fichaObj.numero);
-    if (fichaObj.nome_cliente && validarCpfBasico(document.getElementById('cliCpf').value)) {
+    localStorage.setItem('cli_comanda', comObj.numero);
+    if (comObj.nome_cliente && validarTelefoneBasico(document.getElementById('cliTelefone').value)) {
       state.cadastroClienteConcluido = true;
       document.getElementById('secCatalogoCliente').classList.remove('hidden');
     }
-    atualizarCardFichaClienteUI();
+    atualizarCardComandaClienteUI();
   }
 
-  function alternarSemFicha() {
-    const semFicha = document.getElementById('cliSemFicha').checked;
-    const inp = document.getElementById('cliFicha');
-    inp.disabled = semFicha;
-    if (semFicha) {
+  function alternarSemComanda() {
+    const semCom = document.getElementById('cliSemComanda').checked;
+    const inp = document.getElementById('cliComanda');
+    inp.disabled = semCom;
+    if (semCom) {
       inp.value = '';
       inp.placeholder = 'Aguardando';
     } else {
@@ -1024,30 +1155,30 @@
   }
 
   async function salvarIdentificacaoCliente() {
-    const semFicha = document.getElementById('cliSemFicha').checked;
-    const num = semFicha ? 'NOVO' : normalizarFicha(document.getElementById('cliFicha').value);
+    const semCom = document.getElementById('cliSemComanda').checked;
+    const num = semCom ? 'NOVO' : normalizarComanda(document.getElementById('cliComanda').value);
     const nome = document.getElementById('cliNome').value.trim();
     const detalhe = document.getElementById('cliDetalhe').value.trim();
-    const cpf = document.getElementById('cliCpf').value.trim();
+    const telefone = document.getElementById('cliTelefone').value.trim();
 
-    if (!semFicha && !num) return toast('Informe um número de ficha válido (001 a 300).');
-    if (!nome) return toast('Por favor, informe seu nome completo.');
+    if (!semCom && !num) return toast('Informe um número de comanda válido (001 a 300).');
+    if (!nome) return toast('Por favor, informe seu Nome ou Apelido.');
     if (!detalhe) return toast('Informe o Nº da mesa ou detalhe de identificação.');
-    if (!validarCpfBasico(cpf)) return toast('Por favor, informe um CPF válido (11 dígitos).');
+    if (!validarTelefoneBasico(telefone)) return toast('Informe um Telefone / WhatsApp válido com DDD.');
 
     const localFinal = `${state.setorCliente} - ${detalhe}`;
 
-    localStorage.setItem('cli_ficha', num);
+    localStorage.setItem('cli_comanda', num);
     localStorage.setItem('cli_nome', nome);
-    localStorage.setItem('cli_cpf', cpf);
+    localStorage.setItem('cli_telefone', telefone);
     localStorage.setItem('cli_setor', state.setorCliente);
     localStorage.setItem('cli_detalhe', detalhe);
 
     state.cadastroClienteConcluido = true;
-    state.fichaCliente = { numero: num, cpf: cpf, nome_cliente: nome, observacao: localFinal };
+    state.comandaCliente = { numero: num, telefone: telefone, nome_cliente: nome, observacao: localFinal };
 
     document.getElementById('secCatalogoCliente').classList.remove('hidden');
-    atualizarCardFichaClienteUI();
+    atualizarCardComandaClienteUI();
     renderizarCardapioCliente();
     toast(`✅ Cadastro salvo! Cardápio liberado (${localFinal}).`);
 
@@ -1056,9 +1187,9 @@
       await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'identificar_ficha',
-          numero_ficha: num,
-          cpf: cpf,
+          action: 'identificar_comanda',
+          numero_comanda: num,
+          telefone: telefone,
           nome_cliente: nome,
           observacao: localFinal
         })
@@ -1069,33 +1200,33 @@
     }
   }
 
-  function atualizarCardFichaClienteUI() {
-    const f = state.fichaCliente;
+  function atualizarCardComandaClienteUI() {
+    const f = state.comandaCliente;
     if (!f || !f.nome_cliente) return;
 
-    const badge = document.getElementById('badgeFichaAtual');
+    const badge = document.getElementById('badgeComandaAtual');
     if (f.numero === 'NOVO') {
-      badge.textContent = 'Aguardando Ficha Física';
+      badge.textContent = 'Aguardando Comanda Física';
       badge.style.background = 'var(--amber)';
       badge.style.color = '#1f1300';
-      document.getElementById('lblFichaConsumo').textContent = `${f.nome_cliente} (Sem ficha física)`;
+      document.getElementById('lblComandaConsumo').textContent = `${f.nome_cliente} (Sem comanda física)`;
     } else {
-      badge.textContent = `✓ Ficha #${f.numero}`;
+      badge.textContent = `✓ Comanda #${f.numero}`;
       badge.style.background = 'var(--green)';
       badge.style.color = '#042f1e';
-      document.getElementById('lblFichaConsumo').textContent = `Ficha #${f.numero}`;
+      document.getElementById('lblComandaConsumo').textContent = `Comanda #${f.numero}`;
     }
 
     document.getElementById('boxConsumoCliente').classList.remove('hidden');
     const lista = document.getElementById('listaConsumoCliente');
-    if (!state.itensFichaCliente.length) {
+    if (!state.itensComandaCliente.length) {
       lista.innerHTML = 'Nenhum item lançado ainda.';
       document.getElementById('totalConsumoCliente').textContent = 'R$ 0,00';
       return;
     }
 
     let total = 0;
-    lista.innerHTML = state.itensFichaCliente.map(it => {
+    lista.innerHTML = state.itensComandaCliente.map(it => {
       total += Number(it.subtotal || 0);
       return `<div class="flex-between" style="padding:3px 0;">
         <span>${it.qtd}x ${it.nome} <small>(${it.status})</small></span>
@@ -1106,20 +1237,20 @@
   }
 
   async function atualizarDadosClienteSilencioso(mostrarToast) {
-    const num = (state.fichaCliente && state.fichaCliente.numero) || localStorage.getItem('cli_ficha') || '';
-    const nome = (state.fichaCliente && state.fichaCliente.nome_cliente) || localStorage.getItem('cli_nome') || '';
-    const cpf = (state.fichaCliente && state.fichaCliente.cpf) || localStorage.getItem('cli_cpf') || '';
+    const num = (state.comandaCliente && state.comandaCliente.numero) || localStorage.getItem('cli_comanda') || '';
+    const nome = (state.comandaCliente && state.comandaCliente.nome_cliente) || localStorage.getItem('cli_nome') || '';
+    const tel = (state.comandaCliente && state.comandaCliente.telefone) || localStorage.getItem('cli_telefone') || '';
     if (!num && !nome) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&nome=${encodeURIComponent(nome)}&cpf=${encodeURIComponent(cpf)}`);
+      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}`);
       const data = await res.json();
       if (data.ok) {
-        if (data.ficha && data.ficha.numero && data.ficha.numero !== 'NOVO') {
-          aplicarFichaVinculadaNoCliente(data.ficha, data.itens_ficha || [], false);
-        } else if (data.itens_ficha) {
-          state.itensFichaCliente = data.itens_ficha;
-          atualizarCardFichaClienteUI();
+        if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
+          aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || [], false);
+        } else if (data.itens_comanda) {
+          state.itensComandaCliente = data.itens_comanda;
+          atualizarCardComandaClienteUI();
         }
         if (mostrarToast) toast('Dados sincronizados');
       }
@@ -1194,28 +1325,28 @@
     state.origemCarrinhoAtual = origem;
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
 
-    let numFicha = '', nomeCli = '', localCli = '';
+    let numCom = '', nomeCli = '', localCli = '';
     if (origem === 'CLIENTE') {
       const detAtual = document.getElementById('cliDetalhe').value.trim();
       localCli = detAtual ? `${state.setorCliente} - ${detAtual}` : state.setorCliente;
       nomeCli = document.getElementById('cliNome').value.trim();
-      const cpfAtual = document.getElementById('cliCpf').value.trim();
-      if (!nomeCli || !validarCpfBasico(cpfAtual)) return toast('Conclua seu cadastro no topo antes de pedir.');
-      state.fichaCliente.nome_cliente = nomeCli;
-      state.fichaCliente.cpf = cpfAtual;
-      state.fichaCliente.observacao = localCli;
-      numFicha = state.fichaCliente.numero || 'NOVO';
+      const telAtual = document.getElementById('cliTelefone').value.trim();
+      if (!nomeCli || !validarTelefoneBasico(telAtual)) return toast('Conclua seu cadastro no topo antes de pedir.');
+      state.comandaCliente.nome_cliente = nomeCli;
+      state.comandaCliente.telefone = telAtual;
+      state.comandaCliente.observacao = localCli;
+      numCom = state.comandaCliente.numero || 'NOVO';
     } else {
-      numFicha = normalizarFicha(document.getElementById('garFicha').value);
+      numCom = normalizarComanda(document.getElementById('garComanda').value);
       nomeCli = document.getElementById('garNome').value.trim();
       const det = document.getElementById('garDetalhe').value.trim();
       localCli = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
-      if (!numFicha || numFicha === 'NOVO') return toast('Informe o número da ficha (001 a 300) antes de lançar.');
+      if (!numCom || numCom === 'NOVO') return toast('Informe o número da comanda (001 a 300) antes de lançar.');
     }
 
-    const labelFicha = numFicha === 'NOVO' ? 'Sem ficha física (Chegada)' : `Ficha #${numFicha}`;
-    document.getElementById('modalCarInfoFicha').innerHTML =
-      `<strong>${labelFicha}</strong> • ${nomeCli || 'Sem nome'} • <strong>${localCli}</strong>`;
+    const labelCom = numCom === 'NOVO' ? 'Sem comanda física (Chegada)' : `Comanda #${numCom}`;
+    document.getElementById('modalCarInfoComanda').innerHTML =
+      `<strong>${labelCom}</strong> • ${nomeCli || 'Sem nome'} • <strong>${localCli}</strong>`;
 
     let total = 0;
     document.getElementById('modalCarItens').innerHTML = Object.entries(car).map(([cod, qtd]) => {
@@ -1250,15 +1381,16 @@
 
     if (!itensPayload.length) return;
 
-    let numFicha = '', nomeCli = '', cpfCli = '', localCli = '';
+    let numCom = '', nomeCli = '', telCli = '', localCli = '';
     if (origem === 'CLIENTE') {
-      numFicha = state.fichaCliente.numero || 'NOVO';
-      nomeCli = state.fichaCliente.nome_cliente;
-      cpfCli = state.fichaCliente.cpf || '';
-      localCli = state.fichaCliente.observacao;
+      numCom = state.comandaCliente.numero || 'NOVO';
+      nomeCli = state.comandaCliente.nome_cliente;
+      telCli = state.comandaCliente.telefone || '';
+      localCli = state.comandaCliente.observacao;
     } else {
-      numFicha = normalizarFicha(document.getElementById('garFicha').value);
+      numCom = normalizarComanda(document.getElementById('garComanda').value);
       nomeCli = document.getElementById('garNome').value.trim();
+      telCli = document.getElementById('garTelefone').value.trim();
       const det = document.getElementById('garDetalhe').value.trim();
       localCli = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
     }
@@ -1271,11 +1403,11 @@
       renderizarCardapioCliente();
       atualizarBarraCarrinho('CLIENTE');
       itensPayload.forEach(it => {
-        state.itensFichaCliente.push({
+        state.itensComandaCliente.push({
           nome: it.nome, qtd: it.qtd, subtotal: it.qtd * it.preco, status: 'PENDENTE'
         });
       });
-      atualizarCardFichaClienteUI();
+      atualizarCardComandaClienteUI();
     } else {
       state.carrinhoGarcom = {};
       renderizarCardapioGarcom();
@@ -1283,7 +1415,8 @@
       itensPayload.forEach((it, i) => {
         state.pedidosEquipe.unshift({
           id: `${requestId}_${i+1}`,
-          ficha: numFicha,
+          comanda: numCom,
+          telefone: telCli,
           nome_cliente: nomeCli,
           observacao: localCli,
           nome: it.nome,
@@ -1312,8 +1445,8 @@
           request_id: requestId,
           origem: origem,
           pin: state.pinEquipe,
-          numero_ficha: numFicha,
-          cpf: cpfCli,
+          numero_comanda: numCom,
+          telefone: telCli,
           nome_cliente: nomeCli,
           observacao: localCli,
           itens: itensPayload
@@ -1379,7 +1512,7 @@
     document.getElementById('btnSairEquipe').classList.add('hidden');
     document.getElementById('tabBtnAdmin').classList.add('hidden');
     document.getElementById('badgePerfilAdmin').classList.add('hidden');
-    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Cardápio Digital`;
+    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Comanda Digital`;
   }
 
   async function carregarEquipe(mostrarToast) {
@@ -1421,12 +1554,12 @@
     renderizarAlertaClientesNovos();
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
-    renderizarFichasAbertas();
+    renderizarComandasAbertas();
     atualizarSelectCaixa();
   }
 
   function renderizarAlertaClientesNovos() {
-    const novos = state.pedidosEquipe.filter(p => p.ficha === 'NOVO');
+    const novos = state.pedidosEquipe.filter(p => p.comanda === 'NOVO');
     const el = document.getElementById('alertaClientesNovos');
     if (!novos.length) {
       el.classList.add('hidden');
@@ -1437,7 +1570,7 @@
     const grupos = {};
     novos.forEach(p => {
       const chave = p.nome_cliente || 'Cliente sem nome';
-      if (!grupos[chave]) grupos[chave] = { nome: chave, cpf: p.cpf || '', obs: p.observacao, qtd: 0 };
+      if (!grupos[chave]) grupos[chave] = { nome: chave, telefone: p.telefone || '', obs: p.observacao, qtd: 0 };
       grupos[chave].qtd += p.qtd;
     });
 
@@ -1445,60 +1578,60 @@
     el.innerHTML = Object.values(grupos).map(g => `
       <div class="card card-alert-novo flex-between" style="flex-wrap:wrap;">
         <div>
-          <span class="badge badge-client">🆕 CLIENTE AGUARDANDO FICHA FÍSICA</span>
+          <span class="badge badge-client">🆕 CLIENTE AGUARDANDO COMANDA FÍSICA</span>
           <div style="margin-top:4px;">
-            <strong>${g.nome}</strong> ${g.cpf ? `<small class="text-muted">(CPF: ${g.cpf})</small>` : ''} • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'})
+            <strong>${g.nome}</strong> ${g.telefone ? `<small class="text-muted">(Tel: ${g.telefone})</small>` : ''} • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'})
           </div>
         </div>
-        <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovo('${g.nome.replace(/'/g, "\\'")}', '${g.cpf}', '${(g.obs || '').replace(/'/g, "\\'")}')">
-          🎟️ Entregar Ficha Física
+        <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovo('${g.nome.replace(/'/g, "\\'")}', '${g.telefone}', '${(g.obs || '').replace(/'/g, "\\'")}')">
+          🎟️ Entregar Comanda Física
         </button>
       </div>
     `).join('');
   }
 
-  function abrirModalVincularNovo(nome, cpf, obs) {
-    state.clienteNovoAlvo = { nome, cpf, obs };
+  function abrirModalVincularNovo(nome, telefone, obs) {
+    state.clienteNovoAlvo = { nome, telefone, obs };
     document.getElementById('descVincularNovo').innerHTML =
-      `Cliente: <strong>${nome}</strong> (${obs || 'Sem setor'}). Digite o número da ficha física entregue:`;
-    document.getElementById('inputNovaFichaVincular').value = '';
+      `Cliente: <strong>${nome}</strong> (${obs || 'Sem setor'}). Digite o número da comanda física entregue:`;
+    document.getElementById('inputNovaComandaVincular').value = '';
     abrirModal('modalVincularNovo');
-    setTimeout(() => document.getElementById('inputNovaFichaVincular').focus(), 100);
+    setTimeout(() => document.getElementById('inputNovaComandaVincular').focus(), 100);
   }
 
   async function confirmarVinculoNovo() {
-    const novaFicha = normalizarFicha(document.getElementById('inputNovaFichaVincular').value);
-    if (!novaFicha || novaFicha === 'NOVO') return toast('Informe uma ficha válida (001 a 300).');
+    const novaCom = normalizarComanda(document.getElementById('inputNovaComandaVincular').value);
+    if (!novaCom || novaCom === 'NOVO') return toast('Informe uma comanda válida (001 a 300).');
 
     const alvo = state.clienteNovoAlvo;
     fecharModal('modalVincularNovo');
 
     state.pedidosEquipe.forEach(p => {
-      if (p.ficha === 'NOVO' && (p.nome_cliente || '').toLowerCase() === alvo.nome.toLowerCase()) {
-        p.ficha = novaFicha;
+      if (p.comanda === 'NOVO' && (p.nome_cliente || '').toLowerCase() === alvo.nome.toLowerCase()) {
+        p.comanda = novaCom;
         p.garcom = state.usuarioLogado.nome;
       }
     });
     state.comandasAtivas.push({
-      numero: novaFicha, cpf: alvo.cpf, nome_cliente: alvo.nome, observacao: alvo.obs, garcom: state.usuarioLogado.nome
+      numero: novaCom, telefone: alvo.telefone, nome_cliente: alvo.nome, observacao: alvo.obs, garcom: state.usuarioLogado.nome
     });
     renderizarAlertaClientesNovos();
     renderizarFilasCozinhaCopa();
-    renderizarFichasAbertas();
+    renderizarComandasAbertas();
     atualizarSelectCaixa();
-    toast(`✅ Ficha #${novaFicha} vinculada a ${alvo.nome}!`);
+    toast(`✅ Comanda #${novaCom} vinculada a ${alvo.nome}!`);
 
     setSaving(true);
     try {
       await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'vincular_ficha_novo',
+          action: 'vincular_comanda_novo',
           pin: state.pinEquipe,
           nome_cliente: alvo.nome,
-          cpf: alvo.cpf,
+          telefone: alvo.telefone,
           observacao: alvo.obs,
-          nova_ficha: novaFicha
+          nova_comanda: novaCom
         })
       });
     } finally {
@@ -1510,13 +1643,13 @@
     if (aba === 'admin' && !state.usuarioLogado.isAdmin) {
       return toast('⛔ Acesso restrito ao Administrador.');
     }
-    ['abaGarcom', 'abaCozinha', 'abaCopa', 'abaFichas', 'abaCaixa', 'abaAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    ['tabBtnGarcom', 'tabBtnCozinha', 'tabBtnCopa', 'tabBtnFichas', 'tabBtnCaixa', 'tabBtnAdmin'].forEach(id => document.getElementById(id).classList.remove('active'));
+    ['abaGarcom', 'abaCozinha', 'abaCopa', 'abaComandas', 'abaCaixa', 'abaAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['tabBtnGarcom', 'tabBtnCozinha', 'tabBtnCopa', 'tabBtnComandas', 'tabBtnCaixa', 'tabBtnAdmin'].forEach(id => document.getElementById(id).classList.remove('active'));
     const map = {
       garcom: ['abaGarcom', 'tabBtnGarcom'],
       cozinha: ['abaCozinha', 'tabBtnCozinha'],
       copa: ['abaCopa', 'tabBtnCopa'],
-      fichas: ['abaFichas', 'tabBtnFichas'],
+      comandas: ['abaComandas', 'tabBtnComandas'],
       caixa: ['abaCaixa', 'tabBtnCaixa'],
       admin: ['abaAdmin', 'tabBtnAdmin']
     };
@@ -1532,50 +1665,55 @@
     });
   }
 
-  function aoDigitarFichaGarcom() {
-    const num = normalizarFicha(document.getElementById('garFicha').value);
+  function aoDigitarComandaGarcom() {
+    const num = normalizarComanda(document.getElementById('garComanda').value);
     if (!num || num === 'NOVO') return;
     const existente = state.comandasAtivas.find(c => c.numero === num);
     if (existente) {
       if (existente.nome_cliente) document.getElementById('garNome').value = existente.nome_cliente;
+      if (existente.telefone) document.getElementById('garTelefone').value = existente.telefone;
       if (existente.observacao) aplicarLocalNaUI(existente.observacao, 'GAR');
     }
   }
 
   function limparFormGarcom() {
-    document.getElementById('garFicha').value = '';
+    document.getElementById('garComanda').value = '';
     document.getElementById('garNome').value = '';
+    document.getElementById('garTelefone').value = '';
     document.getElementById('garDetalhe').value = '';
     selecionarSetorGarcom('Beer');
   }
 
   async function salvarApenasIdentificacaoGarcom() {
-    const num = normalizarFicha(document.getElementById('garFicha').value);
+    const num = normalizarComanda(document.getElementById('garComanda').value);
     const nome = document.getElementById('garNome').value.trim();
+    const telefone = document.getElementById('garTelefone').value.trim();
     const det = document.getElementById('garDetalhe').value.trim();
-    if (!num || num === 'NOVO') return toast('Informe o número da ficha (001 a 300).');
-    if (!nome && !det) return toast('Informe o nome ou detalhe do local.');
+    if (!num || num === 'NOVO') return toast('Informe o número da comanda (001 a 300).');
+    if (!nome && !det && !telefone) return toast('Informe o nome, telefone ou detalhe do local.');
 
     const localFinal = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
     const idx = state.comandasAtivas.findIndex(c => c.numero === num);
     if (idx >= 0) {
       state.comandasAtivas[idx].nome_cliente = nome || state.comandasAtivas[idx].nome_cliente;
+      state.comandasAtivas[idx].telefone = telefone || state.comandasAtivas[idx].telefone;
       state.comandasAtivas[idx].observacao = localFinal;
       state.comandasAtivas[idx].garcom = state.usuarioLogado.nome;
     } else {
-      state.comandasAtivas.push({ numero: num, nome_cliente: nome, observacao: localFinal, garcom: state.usuarioLogado.nome });
+      state.comandasAtivas.push({ numero: num, nome_cliente: nome, telefone: telefone, observacao: localFinal, garcom: state.usuarioLogado.nome });
     }
-    renderizarFichasAbertas();
-    toast(`✅ Ficha #${num} identificada por ${state.usuarioLogado.nome}`);
+    renderizarComandasAbertas();
+    toast(`✅ Comanda #${num} identificada por ${state.usuarioLogado.nome}`);
     setSaving(true);
     try {
       await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'identificar_ficha',
+          action: 'identificar_comanda',
           pin: state.pinEquipe,
-          numero_ficha: num,
+          numero_comanda: num,
           nome_cliente: nome,
+          telefone: telefone,
           observacao: localFinal
         })
       });
@@ -1637,7 +1775,7 @@
 
     container.innerHTML = lista.map(p => {
       const isCliente = (p.origem || '').toUpperCase() === 'CLIENTE';
-      const labelFicha = p.ficha === 'NOVO' ? '🆕 SEM FICHA' : `Ficha #${p.ficha}`;
+      const labelCom = p.comanda === 'NOVO' ? '🆕 SEM COMANDA' : `Comanda #${p.comanda}`;
       const temaCard = destinoAlvo === 'COZINHA' ? 'theme-cozinha' : 'theme-copa';
 
       let stageClass = '', badgeStatus = '', proxStatus = '', btnTexto = '', btnClass = '';
@@ -1664,7 +1802,7 @@
         <div class="order-card ${temaCard} ${stageClass}">
           <div class="flex-between" style="flex-wrap:wrap;">
             <div>
-              <strong style="font-size:1.02rem;">${labelFicha}</strong>
+              <strong style="font-size:1.02rem;">${labelCom}</strong>
               ${p.nome_cliente ? ` — <strong>${p.nome_cliente}</strong>` : ''}
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
@@ -1704,7 +1842,7 @@
     }
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
-    renderizarFichasAbertas();
+    renderizarComandasAbertas();
 
     setSaving(true);
     try {
@@ -1722,49 +1860,49 @@
     }
   }
 
-  // ==================== FICHAS ABERTAS ====================
-  function renderizarFichasAbertas() {
-    const termo = (document.getElementById('buscaFichaInput').value || '').toLowerCase().trim();
+  // ==================== COMANDAS ABERTAS ====================
+  function renderizarComandasAbertas() {
+    const termo = (document.getElementById('buscaComandaInput').value || '').toLowerCase().trim();
     const filtradas = state.comandasAtivas.filter(c => {
-      const itensFicha = state.pedidosEquipe.filter(p => p.ficha === c.numero);
-      const garconsStr = [c.garcom, ...itensFicha.map(i => i.garcom)].join(' ').toLowerCase();
+      const itensCom = state.pedidosEquipe.filter(p => p.comanda === c.numero);
+      const garconsStr = [c.garcom, ...itensCom.map(i => i.garcom)].join(' ').toLowerCase();
       return !termo ||
         c.numero.includes(termo) ||
         (c.nome_cliente || '').toLowerCase().includes(termo) ||
-        (c.cpf || '').toLowerCase().includes(termo) ||
+        (c.telefone || '').toLowerCase().includes(termo) ||
         (c.observacao || '').toLowerCase().includes(termo) ||
         garconsStr.includes(termo);
     });
 
-    const el = document.getElementById('listaFichasAbertas');
+    const el = document.getElementById('listaComandasAbertas');
     if (!filtradas.length) {
-      el.innerHTML = `<div class="card text-muted" style="text-align:center;">Nenhuma ficha aberta encontrada.</div>`;
+      el.innerHTML = `<div class="card text-muted" style="text-align:center;">Nenhuma comanda aberta encontrada.</div>`;
       return;
     }
 
     el.innerHTML = filtradas.map(c => {
-      const itensFicha = state.pedidosEquipe.filter(p => p.ficha === c.numero);
-      const garconsUnicos = [...new Set([c.garcom, ...itensFicha.map(i => i.garcom)].filter(Boolean))];
-      const temCliente = itensFicha.some(p => p.origem === 'CLIENTE');
+      const itensCom = state.pedidosEquipe.filter(p => p.comanda === c.numero);
+      const garconsUnicos = [...new Set([c.garcom, ...itensCom.map(i => i.garcom)].filter(Boolean))];
+      const temCliente = itensCom.some(p => p.origem === 'CLIENTE');
 
       return `
         <div class="card">
           <div class="flex-between" style="flex-wrap:wrap;">
             <div>
-              <strong style="font-size:1rem;">Ficha #${c.numero}</strong> ${c.nome_cliente ? `— ${c.nome_cliente}` : ''}
+              <strong style="font-size:1rem;">Comanda #${c.numero}</strong> ${c.nome_cliente ? `— ${c.nome_cliente}` : ''}
               ${temCliente ? `<span class="badge badge-client" style="margin-left:6px;">📱 Pediu pelo celular</span>` : ''}
-              <div class="text-muted">📍 ${c.observacao || 'Sem local'} ${c.cpf ? `• CPF: ${c.cpf}` : ''}</div>
+              <div class="text-muted">📍 ${c.observacao || 'Sem local'} ${c.telefone ? `• 📱 ${c.telefone}` : ''}</div>
               <div class="text-muted">👤 Atendido/Entregue por: <strong style="color:#93c5fd;">${garconsUnicos.join(', ') || 'Não registrado'}</strong></div>
             </div>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-ghost btn-sm" onclick="irParaPedidoFicha('${c.numero}')">+ Pedido</button>
-              <button class="btn btn-green btn-sm" onclick="irParaCaixaFicha('${c.numero}')">Caixa</button>
+              <button class="btn btn-ghost btn-sm" onclick="irParaPedidoComanda('${c.numero}')">+ Pedido</button>
+              <button class="btn btn-green btn-sm" onclick="irParaCaixaComanda('${c.numero}')">Caixa</button>
             </div>
           </div>
 
-          ${itensFicha.length ? `
+          ${itensCom.length ? `
             <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.8rem;">
-              ${itensFicha.map(it => `
+              ${itensCom.map(it => `
                 <div class="flex-between" style="padding:2px 0;">
                   <span>${it.qtd}x ${it.nome} <span class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</span></span>
                   <span>${it.status}</span>
@@ -1777,52 +1915,52 @@
     }).join('');
   }
 
-  function irParaPedidoFicha(num) {
-    document.getElementById('garFicha').value = num;
-    aoDigitarFichaGarcom();
+  function irParaPedidoComanda(num) {
+    document.getElementById('garComanda').value = num;
+    aoDigitarComandaGarcom();
     mudarAbaEquipe('garcom');
   }
 
-  function irParaCaixaFicha(num) {
+  function irParaCaixaComanda(num) {
     mudarAbaEquipe('caixa');
-    document.getElementById('caixaFichaInput').value = num;
+    document.getElementById('caixaComandaInput').value = num;
     renderizarResumoCaixa();
   }
 
-  // ==================== CAIXA (CALCULADORA DE TROCO + POP-UP CONFIRMAÇÃO) ====================
+  // ==================== CAIXA ====================
   function atualizarSelectCaixa() {
-    const fichasComConsumo = [...new Set(state.pedidosEquipe.filter(p => p.ficha !== 'NOVO').map(p => p.ficha))].sort();
+    const comsComConsumo = [...new Set(state.pedidosEquipe.filter(p => p.comanda !== 'NOVO').map(p => p.comanda))].sort();
     const sel = document.getElementById('caixaSelectAbertas');
-    sel.innerHTML = `<option value="">-- Selecione (${fichasComConsumo.length} abertas) --</option>` +
-      fichasComConsumo.map(f => {
+    sel.innerHTML = `<option value="">-- Selecione (${comsComConsumo.length} abertas) --</option>` +
+      comsComConsumo.map(f => {
         const info = state.comandasAtivas.find(c => c.numero === f);
-        const label = info && info.nome_cliente ? `Ficha #${f} - ${info.nome_cliente}` : `Ficha #${f}`;
+        const label = info && info.nome_cliente ? `Comanda #${f} - ${info.nome_cliente}` : `Comanda #${f}`;
         return `<option value="${f}">${label}</option>`;
       }).join('');
   }
 
-  function selecionarFichaCaixa(val) {
+  function selecionarComandaCaixa(val) {
     if (!val) return;
-    document.getElementById('caixaFichaInput').value = val;
+    document.getElementById('caixaComandaInput').value = val;
     renderizarResumoCaixa();
   }
 
   function renderizarResumoCaixa() {
-    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     const box = document.getElementById('boxDetalhesCaixa');
     if (!num || num === 'NOVO') {
       box.classList.add('hidden');
       return;
     }
 
-    const itens = state.pedidosEquipe.filter(p => p.ficha === num);
+    const itens = state.pedidosEquipe.filter(p => p.comanda === num);
     if (!itens.length) {
       box.classList.add('hidden');
       return;
     }
 
     const info = state.comandasAtivas.find(c => c.numero === num) || {};
-    document.getElementById('cxTituloFicha').textContent = `Ficha #${num}`;
+    document.getElementById('cxTituloComanda').textContent = `Comanda #${num}`;
     document.getElementById('cxClienteLocal').textContent =
       `${info.nome_cliente || 'Cliente não identificado'} • ${info.observacao || 'Sem local'}`;
     document.getElementById('cxQtdItens').textContent = `${itens.length} lançamentos`;
@@ -1916,12 +2054,12 @@
   }
 
   function abrirModalConfirmacaoCaixa() {
-    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     if (!num || num === 'NOVO') return;
 
-    const itensFicha = state.pedidosEquipe.filter(p => p.ficha === num);
-    if (itensFicha.some(i => i.status !== 'ENTREGUE')) {
-      return toast('⛔ Existem itens pendentes de entrega nessa ficha.');
+    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
+    if (itensCom.some(i => i.status !== 'ENTREGUE')) {
+      return toast('⛔ Existem itens pendentes de entrega nessa comanda.');
     }
 
     const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
@@ -1941,7 +2079,7 @@
     }
 
     document.getElementById('resumoPopUpCaixa').innerHTML = `
-      🎟️ Ficha: <strong>#${num}</strong><br>
+      🎟️ Comanda: <strong>#${num}</strong><br>
       👤 Cliente: <strong>${info.nome_cliente || 'Não identificado'}</strong><br>
       💳 Pagamento: <strong>${pagamento}</strong><br>
       💰 Total Cobrado: <strong style="color:var(--green); font-size:1rem;">${formatarMoeda(totalPago)}</strong>${linhaTroco}
@@ -1952,39 +2090,39 @@
 
   async function executarFechamentoCaixa() {
     fecharModal('modalConfirmarCaixa');
-    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     if (!num || num === 'NOVO') return;
 
-    const itensFicha = state.pedidosEquipe.filter(p => p.ficha === num);
+    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
     const taxa = Number(document.getElementById('cxTaxa').value || 0);
     const desconto = Number(document.getElementById('cxDesconto').value || 0);
     const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
     const pagamento = document.getElementById('cxPagamento').value;
     const info = state.comandasAtivas.find(c => c.numero === num) || {};
 
-    state.pedidosEquipe = state.pedidosEquipe.filter(p => p.ficha !== num);
+    state.pedidosEquipe = state.pedidosEquipe.filter(p => p.comanda !== num);
     state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
     state.auditoria.faturamento += totalPago;
     state.auditoria.fechadas += 1;
     state.auditoria.comandas_fechadas.unshift({
       numero: num,
-      cpf: info.cpf || '',
+      telefone: info.telefone || '',
       nome_cliente: info.nome_cliente || '',
       garcom: info.garcom || state.usuarioLogado.nome,
       pagamento: pagamento,
       total: totalPago
     });
-    itensFicha.forEach(it => state.auditoria.itens_fechados.unshift(it));
+    itensCom.forEach(it => state.auditoria.itens_fechados.unshift(it));
 
-    document.getElementById('caixaFichaInput').value = '';
+    document.getElementById('caixaComandaInput').value = '';
     document.getElementById('boxDetalhesCaixa').classList.add('hidden');
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
-    renderizarFichasAbertas();
+    renderizarComandasAbertas();
     atualizarSelectCaixa();
     if (state.usuarioLogado.isAdmin) renderizarAuditoriaAdmin();
 
-    toast(`✅ Ficha #${num} fechada e liberada (${formatarMoeda(totalPago)})!`);
+    toast(`✅ Comanda #${num} fechada e liberada (${formatarMoeda(totalPago)})!`);
     setSaving(true);
 
     try {
@@ -1993,8 +2131,8 @@
         body: JSON.stringify({
           action: 'fechar_comanda',
           pin: state.pinEquipe,
-          numero_ficha: num,
-          cpf: info.cpf || '',
+          numero_comanda: num,
+          telefone: info.telefone || '',
           nome_cliente: info.nome_cliente || '',
           taxa_servico: taxa,
           desconto: desconto,
@@ -2011,11 +2149,79 @@
     }
   }
 
-  // ==================== ADMIN & AUDITORIA COM FILTROS ====================
+  // ==================== ADMIN, BACKUP DE TURNO & AUDITORIA ====================
+  function alternarCampoTurnoCustom() {
+    const val = document.getElementById('admTipoTurno').value;
+    document.getElementById('wrapTurnoCustom').classList.toggle('hidden', val !== 'CUSTOM');
+  }
+
+  function obterNomeTurnoSelecionado() {
+    const sel = document.getElementById('admTipoTurno').value;
+    if (sel === 'CUSTOM') {
+      return document.getElementById('admNomeTurnoCustom').value.trim() || 'Evento Personalizado';
+    }
+    return sel;
+  }
+
+  function abrirModalEncerrarTurno() {
+    if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
+    if (!state.auditoria.fechadas || state.auditoria.fechadas === 0) {
+      return toast('Não há comandas fechadas no turno atual para arquivar.');
+    }
+    const nomeTurno = obterNomeTurnoSelecionado();
+    document.getElementById('lblTurnoConfirmar').textContent = `"${nomeTurno}" (${state.auditoria.fechadas} comandas — ${formatarMoeda(state.auditoria.faturamento)})`;
+    abrirModal('modalConfirmarTurno');
+  }
+
+  async function executarEncerrarTurnoBackup() {
+    fecharModal('modalConfirmarTurno');
+    const nomeTurno = obterNomeTurnoSelecionado();
+    setSaving(true);
+    toast('📦 Salvando backup e encerrando turno...');
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'encerrar_turno_backup',
+          pin: state.pinEquipe,
+          nome_turno: nomeTurno
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        toast(data.erro || 'Erro ao encerrar turno.');
+        return;
+      }
+      toast(`✅ Turno "${data.nome_turno}" salvo no backup com sucesso!`);
+      await carregarEquipe(false);
+    } catch (e) {
+      toast('Erro de conexão ao salvar backup.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function renderizarAuditoriaAdmin() {
     if (!state.usuarioLogado.isAdmin) return;
     document.getElementById('admFaturamento').textContent = formatarMoeda(state.auditoria.faturamento);
     document.getElementById('admFechadas').textContent = state.auditoria.fechadas;
+
+    // Histórico de Turnos Salvos
+    const tbodyTurnos = document.getElementById('tabelaHistoricoTurnos');
+    const turnos = state.auditoria.historico_turnos || [];
+    if (!turnos.length) {
+      tbodyTurnos.innerHTML = `<tr><td colspan="4" class="text-muted">Nenhum turno encerrado no backup ainda.</td></tr>`;
+    } else {
+      tbodyTurnos.innerHTML = turnos.map(t => `
+        <tr>
+          <td><strong>${t.nome_turno}</strong></td>
+          <td>${t.data}</td>
+          <td>${t.qtd_comandas}</td>
+          <td style="color:var(--green); font-weight:700;">${formatarMoeda(t.faturamento)}</td>
+        </tr>
+      `).join('');
+    }
 
     const termoCom = (document.getElementById('filtroAuditoriaComandas').value || '').toLowerCase().trim();
     const pgtoFiltro = document.getElementById('filtroAuditoriaPgto').value;
@@ -2025,7 +2231,7 @@
       const matchTexto = !termoCom ||
         c.numero.includes(termoCom) ||
         (c.nome_cliente || '').toLowerCase().includes(termoCom) ||
-        (c.cpf || '').toLowerCase().includes(termoCom) ||
+        (c.telefone || '').toLowerCase().includes(termoCom) ||
         (c.garcom || '').toLowerCase().includes(termoCom);
       return matchPgto && matchTexto;
     });
@@ -2037,7 +2243,7 @@
       tbody.innerHTML = listaCom.map(c => `
         <tr>
           <td><strong>#${c.numero}</strong></td>
-          <td>${c.nome_cliente || '-'} ${c.cpf ? `<br><small class="text-muted">CPF: ${c.cpf}</small>` : ''}</td>
+          <td>${c.nome_cliente || '-'} ${c.telefone ? `<br><small class="text-muted">📱 ${c.telefone}</small>` : ''}</td>
           <td>${c.garcom || '-'}</td>
           <td>${c.pagamento}</td>
           <td style="color:var(--green); font-weight:700;">${formatarMoeda(c.total)}</td>
@@ -2048,7 +2254,7 @@
     const termoItens = (document.getElementById('filtroAuditoriaItens').value || '').toLowerCase().trim();
     const listaItens = (state.auditoria.itens_fechados || []).filter(it =>
       !termoItens ||
-      it.ficha.includes(termoItens) ||
+      it.comanda.includes(termoItens) ||
       (it.nome_cliente || '').toLowerCase().includes(termoItens) ||
       (it.nome || '').toLowerCase().includes(termoItens) ||
       (it.garcom || '').toLowerCase().includes(termoItens)
@@ -2061,7 +2267,7 @@
       itensEl.innerHTML = listaItens.map(it => `
         <div class="flex-between" style="padding:5px 0; border-bottom:1px dashed var(--border);">
           <span>
-            Ficha <strong>#${it.ficha}</strong> ${it.nome_cliente ? `(${it.nome_cliente})` : ''} •
+            Comanda <strong>#${it.comanda}</strong> ${it.nome_cliente ? `(${it.nome_cliente})` : ''} •
             <strong>${it.qtd}x ${it.nome}</strong>
             <small class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</small>
           </span>
@@ -2074,17 +2280,22 @@
   async function salvarConfigAdmin() {
     if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
     const nome = document.getElementById('admNomeBar').value.trim();
+    const logoUrl = document.getElementById('admLogoUrl').value.trim();
     const taxa = Number(document.getElementById('admTaxa').value || 0);
     const pede = document.getElementById('admClientePede').checked;
     const equipePins = document.getElementById('admEquipePins').value.trim();
     const novoPinAdmin = document.getElementById('admNovoPinAdmin').value.trim();
 
     state.config.nome_estabelecimento = nome;
+    state.config.logo_url = logoUrl;
     state.config.taxa_servico = taxa;
     state.config.cliente_pede_direto = pede;
     document.getElementById('headerNome').textContent = nome;
+    aplicarLogoCabecalho(logoUrl);
+    if (logoUrl) localStorage.setItem('bar_logo_url', logoUrl);
+    else localStorage.removeItem('bar_logo_url');
 
-    toast('✅ Configurações e PINs salvos!');
+    toast('✅ Configurações, Logo e PINs salvos!');
     setSaving(true);
     try {
       await fetch(API_URL, {
@@ -2093,6 +2304,7 @@
           action: 'salvar_config_sistema',
           pin: state.pinEquipe,
           nome_estabelecimento: nome,
+          logo_url: logoUrl,
           taxa_servico: taxa,
           cliente_pede_direto: pede,
           equipe_pins: equipePins,
