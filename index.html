@@ -223,7 +223,6 @@
     }
     .qty-val { min-width: 20px; text-align: center; font-weight: 700; }
 
-    /* Cards de Preparo (Cozinha Laranja / Copa Roxo Neon + Estágios) */
     .order-card {
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -277,6 +276,31 @@
       margin-top: 10px;
     }
 
+    .troco-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+    }
+    .notas-rapidas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .nota-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nota-btn:hover { border-color: var(--green); color: var(--green); }
+
     .floating-bar {
       position: fixed;
       bottom: 14px;
@@ -316,7 +340,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -373,8 +397,8 @@
       <span>🎟️ Sua Ficha e Localização</span>
       <span class="badge badge-staff" id="badgeFichaAtual">Chegada</span>
     </div>
-    <p class="text-muted" style="margin-bottom:10px;" id="descCardCliente">
-      Preencha seu nome e onde está sentado. Se mudou de espaço (Beer, Gourmet ou Tabacaria), basta selecionar o novo setor e atualizar.
+    <p class="text-muted" style="margin-bottom:10px;">
+      Preencha seus dados e o local onde está sentado para liberar o cardápio. Se mudar de setor (Beer, Gourmet ou Tabacaria), basta alterar e atualizar.
     </p>
 
     <div style="margin-bottom:10px;" id="wrapSemFichaCheck">
@@ -390,26 +414,32 @@
         <input type="text" id="cliFicha" inputmode="numeric" maxlength="3" placeholder="Aguardando" disabled />
       </div>
       <div>
-        <label>Seu Nome *</label>
+        <label>Seu Nome Completo *</label>
         <input type="text" id="cliNome" placeholder="Ex: João Silva" />
       </div>
       <div>
-        <label>Mesa / Detalhe</label>
-        <input type="text" id="cliDetalhe" placeholder="Ex: Mesa 4, Sofá..." />
+        <label>Nº Mesa / Detalhe de identificação *</label>
+        <input type="text" id="cliDetalhe" placeholder="Ex: Mesa 4 - Boné preto" />
       </div>
     </div>
 
-    <div class="mt-2">
-      <label>Setor onde você está agora (pode mudar a qualquer momento) *</label>
-      <div class="sector-pills" id="cliSetorPills">
-        <button type="button" class="sector-pill active" onclick="selecionarSetorCliente('Beer')">🍺 Beer</button>
-        <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Gourmet')">🍽️ Gourmet</button>
-        <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Tabacaria')">💨 Tabacaria</button>
+    <div class="grid-2 mt-2">
+      <div>
+        <label>CPF * (Cadastro de segurança)</label>
+        <input type="text" id="cliCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="mascaraCpf(this)" />
+      </div>
+      <div>
+        <label>Setor onde você está agora *</label>
+        <div class="sector-pills" id="cliSetorPills" style="margin-bottom:0;">
+          <button type="button" class="sector-pill active" onclick="selecionarSetorCliente('Beer')">🍺 Beer</button>
+          <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Gourmet')">🍽️ Gourmet</button>
+          <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Tabacaria')">💨 Tabacaria</button>
+        </div>
       </div>
     </div>
 
-    <button class="btn btn-green btn-block" id="btnSalvarCli" onclick="salvarIdentificacaoCliente()">
-      Salvar Dados / Atualizar Local
+    <button class="btn btn-green btn-block mt-3" onclick="salvarIdentificacaoCliente()">
+      ✅ Salvar Cadastro e Liberar Cardápio
     </button>
 
     <div id="boxConsumoCliente" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
@@ -425,8 +455,11 @@
     </div>
   </section>
 
-  <div class="tabs" id="cliCategorias"></div>
-  <div id="cliListaProdutos"></div>
+  <!-- Catálogo oculto até o cliente concluir o cadastro inicial -->
+  <div id="secCatalogoCliente" class="hidden">
+    <div class="tabs" id="cliCategorias"></div>
+    <div id="cliListaProdutos"></div>
+  </div>
 
   <div id="cliBarraCarrinho" class="floating-bar hidden" onclick="abrirModalCarrinho('CLIENTE')">
     <span id="cliCarrinhoQtd">0 itens</span>
@@ -437,32 +470,26 @@
 <!-- ==================== MODO EQUIPE ==================== -->
 <main id="viewEquipe" class="container hidden">
 
-  <!-- Barra de Identificação do Garçom/Atendente Logado para Auditoria -->
   <div class="card" style="padding:10px 14px; margin-bottom:10px;">
     <div class="flex-between" style="flex-wrap:wrap;">
       <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-size:0.82rem; color:var(--muted);">👤 Atendente ativo:</span>
-        <select id="selectGarcomAtivo" onchange="salvarGarcomAtivo(this.value)" style="width:auto; padding:6px 10px; font-size:0.84rem;">
-          <option value="Garçom 1">Garçom 1</option>
-          <option value="Garçom 2">Garçom 2</option>
-          <option value="Balcão">Balcão</option>
-        </select>
+        <span style="font-size:0.82rem; color:var(--muted);">🔐 Logado como:</span>
+        <strong id="lblUsuarioLogado" style="color:var(--green); font-size:0.92rem;">Atendente</strong>
+        <span class="badge badge-staff hidden" id="badgePerfilAdmin">ADMIN</span>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar Dados</button>
     </div>
   </div>
 
-  <!-- Abas Operacionais com Cores Distintas -->
   <div class="tabs">
     <button class="tab-btn active" id="tabBtnGarcom" onclick="mudarAbaEquipe('garcom')">🧾 Garçom</button>
     <button class="tab-btn tab-cozinha" id="tabBtnCozinha" onclick="mudarAbaEquipe('cozinha')">🍳 Cozinha <span id="badgeQtdCozinha"></span></button>
     <button class="tab-btn tab-copa" id="tabBtnCopa" onclick="mudarAbaEquipe('copa')">🍸 Copa <span id="badgeQtdCopa"></span></button>
     <button class="tab-btn" id="tabBtnFichas" onclick="mudarAbaEquipe('fichas')">📍 Fichas</button>
     <button class="tab-btn" id="tabBtnCaixa" onclick="mudarAbaEquipe('caixa')">💰 Caixa</button>
-    <button class="tab-btn" id="tabBtnAdmin" onclick="mudarAbaEquipe('admin')">📊 Admin</button>
+    <button class="tab-btn hidden" id="tabBtnAdmin" onclick="mudarAbaEquipe('admin')">📊 Admin</button>
   </div>
 
-  <!-- Alerta permanente quando há cliente novo aguardando ficha física -->
   <div id="alertaClientesNovos" class="hidden"></div>
 
   <!-- ABA 1: GARÇOM -->
@@ -482,7 +509,7 @@
           <input type="text" id="garNome" placeholder="Nome do cliente" />
         </div>
         <div>
-          <label>Mesa / Obs</label>
+          <label>Nº Mesa / Detalhe</label>
           <input type="text" id="garDetalhe" placeholder="Ex: Mesa 2" />
         </div>
       </div>
@@ -509,7 +536,7 @@
     </div>
   </section>
 
-  <!-- ABA 2: COZINHA (TEMA LARANJA) -->
+  <!-- ABA 2: COZINHA (LARANJA) -->
   <section id="abaCozinha" class="hidden">
     <div class="card card-cozinha">
       <div class="flex-between">
@@ -523,7 +550,7 @@
     <div id="listaFilaCozinha"></div>
   </section>
 
-  <!-- ABA 3: COPA (TEMA ROXO NEON) -->
+  <!-- ABA 3: COPA (ROXO NEON) -->
   <section id="abaCopa" class="hidden">
     <div class="card card-copa">
       <div class="flex-between">
@@ -537,19 +564,19 @@
     <div id="listaFilaCopa"></div>
   </section>
 
-  <!-- ABA 4: FICHAS ABERTAS + AUDITORIA DE ATENDIMENTO -->
+  <!-- ABA 4: FICHAS ABERTAS -->
   <section id="abaFichas" class="hidden">
     <div class="card">
       <div class="flex-between">
         <strong>📍 Fichas Abertas & Auditoria de Garçom</strong>
         <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
-      <input type="text" id="buscaFichaInput" class="mt-2" placeholder="Buscar por ficha, cliente, setor ou nome do garçom..." oninput="renderizarFichasAbertas()" />
+      <input type="text" id="buscaFichaInput" class="mt-2" placeholder="Buscar por ficha, cliente, CPF, setor ou garçom..." oninput="renderizarFichasAbertas()" />
     </div>
     <div id="listaFichasAbertas"></div>
   </section>
 
-  <!-- ABA 5: CAIXA (COM BLOQUEIO DE ESTÁGIOS) -->
+  <!-- ABA 5: CAIXA (COM CALCULADORA DE TROCO E POP-UP DE CONFIRMAÇÃO) -->
   <section id="abaCaixa" class="hidden">
     <div class="card">
       <div class="section-title"><span>💰 Fechamento de Comanda</span></div>
@@ -576,8 +603,6 @@
         </div>
 
         <div id="cxListaItens" class="mt-2" style="background:var(--bg); padding:10px; border-radius:10px; font-size:0.86rem;"></div>
-
-        <!-- Alerta de Bloqueio se houver item não entregue -->
         <div id="cxAlertaBloqueio" class="alert-box-red hidden"></div>
 
         <div id="cxControlesPagamento">
@@ -599,7 +624,7 @@
           <div class="grid-2 mt-2">
             <div>
               <label>Forma de Pagamento</label>
-              <select id="cxPagamento">
+              <select id="cxPagamento" onchange="alternarCalculadoraTroco()">
                 <option value="PIX">PIX</option>
                 <option value="CREDITO">Cartão de Crédito</option>
                 <option value="DEBITO">Cartão de Débito</option>
@@ -612,7 +637,29 @@
             </div>
           </div>
 
-          <button class="btn btn-green btn-block mt-3" id="btnConfirmarFechamento" onclick="confirmarFechamentoCaixa()">
+          <div id="boxCalculadoraTroco" class="troco-box hidden">
+            <div class="grid-2">
+              <div>
+                <label>💵 Valor Recebido em Dinheiro (R$)</label>
+                <input type="number" id="cxValorRecebido" step="0.50" placeholder="Ex: 100,00" oninput="calcularTrocoCaixa()" />
+              </div>
+              <div>
+                <label>Troco a Devolver</label>
+                <div id="cxValorTroco" style="padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--border); font-size:1.1rem; font-weight:800; color:var(--green);">
+                  R$ 0,00
+                </div>
+              </div>
+            </div>
+            <div class="notas-rapidas">
+              <button type="button" class="nota-btn" onclick="setNotaRecebida('EXATO')">Valor Exato</button>
+              <button type="button" class="nota-btn" onclick="setNotaRecebida(20)">R$ 20</button>
+              <button type="button" class="nota-btn" onclick="setNotaRecebida(50)">R$ 50</button>
+              <button type="button" class="nota-btn" onclick="setNotaRecebida(100)">R$ 100</button>
+              <button type="button" class="nota-btn" onclick="setNotaRecebida(200)">R$ 200</button>
+            </div>
+          </div>
+
+          <button class="btn btn-green btn-block mt-3" id="btnConfirmarFechamento" onclick="abrirModalConfirmacaoCaixa()">
             ✅ Confirmar Recebimento e Liberar Ficha
           </button>
         </div>
@@ -620,7 +667,7 @@
     </div>
   </section>
 
-  <!-- ABA 6: ADMIN & AUDITORIA COMPLETA -->
+  <!-- ABA 6: ADMIN & AUDITORIA (EXCLUSIVO PIN ADMIN) -->
   <section id="abaAdmin" class="hidden">
     <div class="grid-2">
       <div class="card">
@@ -636,15 +683,25 @@
     <div class="card">
       <div class="section-title">
         <span>📑 Auditoria de Comandas Fechadas</span>
-        <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Recarregar Auditoria</button>
+        <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Recarregar</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <input type="text" id="filtroAuditoriaComandas" placeholder="Filtrar por ficha, nome, CPF ou garçom..." oninput="renderizarAuditoriaAdmin()" />
+        <select id="filtroAuditoriaPgto" onchange="renderizarAuditoriaAdmin()">
+          <option value="">Todas as formas de pagamento</option>
+          <option value="PIX">PIX</option>
+          <option value="CREDITO">Crédito</option>
+          <option value="DEBITO">Débito</option>
+          <option value="DINHEIRO">Dinheiro</option>
+        </select>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
               <th>Ficha</th>
-              <th>Cliente</th>
-              <th>Garçom</th>
+              <th>Cliente / CPF</th>
+              <th>Atendente</th>
               <th>Pgto</th>
               <th>Total</th>
             </tr>
@@ -656,11 +713,12 @@
 
     <div class="card">
       <div class="section-title"><span>🍽️ Itens Consumidos (Comandas Fechadas)</span></div>
+      <input type="text" id="filtroAuditoriaItens" placeholder="Filtrar itens por ficha, nome do cliente, produto ou garçom..." oninput="renderizarAuditoriaAdmin()" style="margin-bottom:10px;" />
       <div id="listaAuditoriaItens" class="text-muted">Nenhum item fechado registrado ainda.</div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>⚙️ Configurações & Equipe</span></div>
+      <div class="section-title"><span>🔐 Controle de Senhas (PINs Individuais) & Sistema</span></div>
       <div class="grid-2">
         <div>
           <label>Nome do Estabelecimento</label>
@@ -671,29 +729,39 @@
           <input type="number" id="admTaxa" value="10" />
         </div>
       </div>
+
       <div class="mt-2">
-        <label>Nomes dos Garçons / Atendentes (separados por vírgula)</label>
-        <input type="text" id="admListaGarcons" value="Garçom 1, Garçom 2, Balcão" />
+        <label>PINs Individuais da Equipe (Formato: PIN:Nome, separados por vírgula)</label>
+        <input type="text" id="admEquipePins" value="1001:Garçom 1, 1002:Garçom 2, 2001:Balcão" />
+        <small class="text-muted">Cada funcionário digita o próprio PIN ao entrar e fica travado no nome dele.</small>
       </div>
-      <div class="mt-2">
-        <label>
-          <input type="checkbox" id="admClientePede" checked style="width:auto; margin-right:6px;" />
-          Permitir que o cliente faça pedidos direto pelo celular
-        </label>
+
+      <div class="grid-2 mt-2">
+        <div>
+          <label>Alterar PIN Exclusivo do Admin (opcional)</label>
+          <input type="password" id="admNovoPinAdmin" inputmode="numeric" maxlength="6" placeholder="Deixe vazio para manter atual" />
+        </div>
+        <div style="display:flex; align-items:center; padding-top:18px;">
+          <label style="margin:0; cursor:pointer; color:#fff;">
+            <input type="checkbox" id="admClientePede" checked style="width:auto; margin-right:6px;" />
+            Cliente pode pedir pelo celular
+          </label>
+        </div>
       </div>
-      <button class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">Salvar Configurações</button>
+
+      <button class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">💾 Salvar Configurações e Senhas</button>
     </div>
   </section>
 </main>
 
-<!-- MODAL PIN EQUIPE -->
+<!-- MODAL PIN EQUIPE / ADMIN -->
 <div id="modalPin" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
-      <span>🔐 Acesso da Equipe</span>
+      <span>🔐 Acesso Restrito (Equipe / Admin)</span>
       <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalPin')">✕</button>
     </div>
-    <p class="text-muted">Digite o PIN operacional para acessar o painel.</p>
+    <p class="text-muted">Digite seu PIN individual de atendente ou o PIN de Administrador.</p>
     <input type="password" id="inputPin" inputmode="numeric" maxlength="6" placeholder="••••" class="mt-2" style="text-align:center; font-size:1.3rem; letter-spacing:6px;" onkeyup="if(event.key==='Enter') confirmarPin()" />
     <button class="btn btn-green btn-block mt-3" onclick="confirmarPin()">Entrar</button>
   </div>
@@ -732,13 +800,32 @@
   </div>
 </div>
 
+<!-- MODAL POP-UP CONFIRMAÇÃO DE FECHAMENTO DO CAIXA -->
+<div id="modalConfirmarCaixa" class="modal-backdrop">
+  <div class="modal" style="border: 1.5px solid var(--green);">
+    <div class="section-title">
+      <span>⚠️ Confirmar Encerramento</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarCaixa')">✕</button>
+    </div>
+    <p style="font-size:0.92rem; line-height:1.45; margin-bottom:12px;">
+      Você confirma que recebeu o pagamento e deseja <strong>finalizar a comanda e liberar esta ficha</strong> para um próximo cliente?
+    </p>
+    <div id="resumoPopUpCaixa" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.88rem; line-height:1.6;"></div>
+    <div class="grid-2 mt-3">
+      <button class="btn btn-ghost" onclick="fecharModal('modalConfirmarCaixa')">Cancelar</button>
+      <button class="btn btn-green" onclick="executarFechamentoCaixa()">✅ Sim, Finalizar e Liberar</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
   let state = {
-    config: { nome_estabelecimento: 'Café e Trago', taxa_servico: 10, cliente_pede_direto: true, garcons: ['Garçom 1', 'Garçom 2', 'Balcão'] },
+    config: { nome_estabelecimento: 'Café e Trago', taxa_servico: 10, cliente_pede_direto: true },
     cardapio: [],
     fichaCliente: null,
+    cadastroClienteConcluido: false,
     itensFichaCliente: [],
     setorCliente: 'Beer',
     setorGarcom: 'Beer',
@@ -748,11 +835,10 @@
     carrinhoGarcom: {},
     origemCarrinhoAtual: 'CLIENTE',
     pinEquipe: sessionStorage.getItem('pin_equipe') || '',
-    garcomAtivo: localStorage.getItem('garcom_ativo') || 'Garçom 1',
+    usuarioLogado: { nome: 'Atendente', isAdmin: false },
     pedidosEquipe: [],
     comandasAtivas: [],
     auditoria: { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [] },
-    fichaLockToken: false,
     clienteNovoAlvo: null
   };
 
@@ -764,6 +850,20 @@
     return String(num).padStart(3, '0');
   }
 
+  function mascaraCpf(inp) {
+    let v = inp.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    inp.value = v;
+  }
+
+  function validarCpfBasico(cpfStr) {
+    const nums = String(cpfStr || '').replace(/\D/g, '');
+    if (nums.length !== 11 || /^(\d)\1{10}$/.test(nums)) return false;
+    return true;
+  }
+
   function formatarMoeda(v) {
     return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
@@ -773,7 +873,7 @@
     el.textContent = msg;
     el.style.display = 'block';
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
   }
 
   function setSaving(isSaving) {
@@ -795,6 +895,7 @@
     const token = params.get('f') || '';
     const numParam = params.get('num') || localStorage.getItem('cli_ficha') || '';
     const nomeSalvo = localStorage.getItem('cli_nome') || '';
+    const cpfSalvo = localStorage.getItem('cli_cpf') || '';
     const setorSalvo = localStorage.getItem('cli_setor') || 'Beer';
     const detalheSalvo = localStorage.getItem('cli_detalhe') || '';
 
@@ -804,22 +905,26 @@
       document.getElementById('cliFicha').value = normalizarFicha(numParam);
     }
     if (nomeSalvo) document.getElementById('cliNome').value = nomeSalvo;
+    if (cpfSalvo) document.getElementById('cliCpf').value = cpfSalvo;
     if (detalheSalvo) document.getElementById('cliDetalhe').value = detalheSalvo;
     selecionarSetorCliente(setorSalvo);
 
-    if (nomeSalvo) {
+    if (nomeSalvo && validarCpfBasico(cpfSalvo)) {
+      state.cadastroClienteConcluido = true;
       state.fichaCliente = {
         numero: (numParam && numParam !== 'NOVO') ? normalizarFicha(numParam) : 'NOVO',
+        cpf: cpfSalvo,
         nome_cliente: nomeSalvo,
         observacao: detalheSalvo ? `${setorSalvo} - ${detalheSalvo}` : setorSalvo
       };
+      document.getElementById('secCatalogoCliente').classList.remove('hidden');
       atualizarCardFichaClienteUI();
     }
 
     if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
-      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&nome=${encodeURIComponent(nomeSalvo)}`;
+      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&nome=${encodeURIComponent(nomeSalvo)}&cpf=${encodeURIComponent(cpfSalvo)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.ok) return;
@@ -830,7 +935,6 @@
       document.getElementById('admNomeBar').value = state.config.nome_estabelecimento || 'Café e Trago';
       document.getElementById('admTaxa').value = state.config.taxa_servico ?? 10;
       document.getElementById('admClientePede').checked = state.config.cliente_pede_direto !== false;
-      atualizarSelectGarcons(state.config.garcons);
 
       if (data.ficha && data.ficha.numero && data.ficha.numero !== 'NOVO') {
         aplicarFichaVinculadaNoCliente(data.ficha, data.itens_ficha || [], !!token);
@@ -845,9 +949,8 @@
       toast('Erro de conexão ao carregar cardápio.');
     }
 
-    // Polling automático leve a cada 10s para detectar ficha vinculada pelo garçom
     setInterval(() => {
-      if (!state.pinEquipe && state.fichaCliente && state.fichaCliente.nome_cliente) {
+      if (!state.pinEquipe && state.cadastroClienteConcluido) {
         atualizarDadosClienteSilencioso(false);
       }
     }, 10000);
@@ -865,10 +968,18 @@
       document.getElementById('cliNome').value = fichaObj.nome_cliente;
       localStorage.setItem('cli_nome', fichaObj.nome_cliente);
     }
+    if (fichaObj.cpf) {
+      document.getElementById('cliCpf').value = fichaObj.cpf;
+      localStorage.setItem('cli_cpf', fichaObj.cpf);
+    }
     if (fichaObj.observacao && !document.activeElement.id.startsWith('cli')) {
       aplicarLocalNaUI(fichaObj.observacao, 'CLI');
     }
     localStorage.setItem('cli_ficha', fichaObj.numero);
+    if (fichaObj.nome_cliente && validarCpfBasico(document.getElementById('cliCpf').value)) {
+      state.cadastroClienteConcluido = true;
+      document.getElementById('secCatalogoCliente').classList.remove('hidden');
+    }
     atualizarCardFichaClienteUI();
   }
 
@@ -917,21 +1028,28 @@
     const num = semFicha ? 'NOVO' : normalizarFicha(document.getElementById('cliFicha').value);
     const nome = document.getElementById('cliNome').value.trim();
     const detalhe = document.getElementById('cliDetalhe').value.trim();
+    const cpf = document.getElementById('cliCpf').value.trim();
 
     if (!semFicha && !num) return toast('Informe um número de ficha válido (001 a 300).');
-    if (!nome) return toast('Por favor, informe seu nome.');
+    if (!nome) return toast('Por favor, informe seu nome completo.');
+    if (!detalhe) return toast('Informe o Nº da mesa ou detalhe de identificação.');
+    if (!validarCpfBasico(cpf)) return toast('Por favor, informe um CPF válido (11 dígitos).');
 
-    const localFinal = detalhe ? `${state.setorCliente} - ${detalhe}` : state.setorCliente;
+    const localFinal = `${state.setorCliente} - ${detalhe}`;
 
     localStorage.setItem('cli_ficha', num);
     localStorage.setItem('cli_nome', nome);
+    localStorage.setItem('cli_cpf', cpf);
     localStorage.setItem('cli_setor', state.setorCliente);
     localStorage.setItem('cli_detalhe', detalhe);
 
-    state.fichaCliente = { numero: num, nome_cliente: nome, observacao: localFinal };
+    state.cadastroClienteConcluido = true;
+    state.fichaCliente = { numero: num, cpf: cpf, nome_cliente: nome, observacao: localFinal };
+
+    document.getElementById('secCatalogoCliente').classList.remove('hidden');
     atualizarCardFichaClienteUI();
     renderizarCardapioCliente();
-    toast(`✅ Local e dados salvos: ${localFinal}`);
+    toast(`✅ Cadastro salvo! Cardápio liberado (${localFinal}).`);
 
     setSaving(true);
     try {
@@ -940,6 +1058,7 @@
         body: JSON.stringify({
           action: 'identificar_ficha',
           numero_ficha: num,
+          cpf: cpf,
           nome_cliente: nome,
           observacao: localFinal
         })
@@ -989,10 +1108,11 @@
   async function atualizarDadosClienteSilencioso(mostrarToast) {
     const num = (state.fichaCliente && state.fichaCliente.numero) || localStorage.getItem('cli_ficha') || '';
     const nome = (state.fichaCliente && state.fichaCliente.nome_cliente) || localStorage.getItem('cli_nome') || '';
+    const cpf = (state.fichaCliente && state.fichaCliente.cpf) || localStorage.getItem('cli_cpf') || '';
     if (!num && !nome) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&nome=${encodeURIComponent(nome)}`);
+      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&nome=${encodeURIComponent(nome)}&cpf=${encodeURIComponent(cpf)}`);
       const data = await res.json();
       if (data.ok) {
         if (data.ficha && data.ficha.numero && data.ficha.numero !== 'NOVO') {
@@ -1001,7 +1121,7 @@
           state.itensFichaCliente = data.itens_ficha;
           atualizarCardFichaClienteUI();
         }
-        if (mostrarToast) toast('Consumo atualizado');
+        if (mostrarToast) toast('Dados sincronizados');
       }
     } finally {
       setSaving(false);
@@ -1009,12 +1129,13 @@
   }
 
   function renderizarCardapioCliente() {
+    if (!state.cadastroClienteConcluido) return;
     const cats = ['TODAS', ...new Set(state.cardapio.map(p => p.categoria))];
     document.getElementById('cliCategorias').innerHTML = cats.map(c =>
       `<button class="tab-btn ${state.catCliente === c ? 'active' : ''}" onclick="state.catCliente='${c}'; renderizarCardapioCliente()">${c}</button>`
     ).join('');
 
-    const podePedir = state.config.cliente_pede_direto !== false && state.fichaCliente && state.fichaCliente.nome_cliente;
+    const podePedir = state.config.cliente_pede_direto !== false;
     const filtrados = state.catCliente === 'TODAS' ? state.cardapio : state.cardapio.filter(p => p.categoria === state.catCliente);
 
     document.getElementById('cliListaProdutos').innerHTML = filtrados.map(p => {
@@ -1075,12 +1196,13 @@
 
     let numFicha = '', nomeCli = '', localCli = '';
     if (origem === 'CLIENTE') {
-      // Pega sempre o setor/detalhe atual selecionado na tela pelo cliente
       const detAtual = document.getElementById('cliDetalhe').value.trim();
       localCli = detAtual ? `${state.setorCliente} - ${detAtual}` : state.setorCliente;
-      nomeCli = document.getElementById('cliNome').value.trim() || (state.fichaCliente && state.fichaCliente.nome_cliente) || '';
-      if (!nomeCli) return toast('Preencha seu nome no topo antes de pedir.');
+      nomeCli = document.getElementById('cliNome').value.trim();
+      const cpfAtual = document.getElementById('cliCpf').value.trim();
+      if (!nomeCli || !validarCpfBasico(cpfAtual)) return toast('Conclua seu cadastro no topo antes de pedir.');
       state.fichaCliente.nome_cliente = nomeCli;
+      state.fichaCliente.cpf = cpfAtual;
       state.fichaCliente.observacao = localCli;
       numFicha = state.fichaCliente.numero || 'NOVO';
     } else {
@@ -1128,10 +1250,11 @@
 
     if (!itensPayload.length) return;
 
-    let numFicha = '', nomeCli = '', localCli = '';
+    let numFicha = '', nomeCli = '', cpfCli = '', localCli = '';
     if (origem === 'CLIENTE') {
       numFicha = state.fichaCliente.numero || 'NOVO';
       nomeCli = state.fichaCliente.nome_cliente;
+      cpfCli = state.fichaCliente.cpf || '';
       localCli = state.fichaCliente.observacao;
     } else {
       numFicha = normalizarFicha(document.getElementById('garFicha').value);
@@ -1171,7 +1294,7 @@
           status: 'PENDENTE',
           hora: 'Agora',
           origem: 'EQUIPE',
-          garcom: state.garcomAtivo
+          garcom: state.usuarioLogado.nome
         });
       });
       atualizarBadgesFilas();
@@ -1189,8 +1312,8 @@
           request_id: requestId,
           origem: origem,
           pin: state.pinEquipe,
-          garcom: origem === 'EQUIPE' ? state.garcomAtivo : '',
           numero_ficha: numFicha,
+          cpf: cpfCli,
           nome_cliente: nomeCli,
           observacao: localCli,
           itens: itensPayload
@@ -1206,7 +1329,7 @@
     }
   }
 
-  // ==================== MODO EQUIPE ====================
+  // ==================== MODO EQUIPE & ADMIN ====================
   function abrirModalPin() {
     document.getElementById('inputPin').value = '';
     abrirModal('modalPin');
@@ -1229,30 +1352,12 @@
       sessionStorage.setItem('pin_equipe', pin);
       aplicarDadosEquipe(data);
       entrarModoEquipeUI();
-      toast('✅ Painel da Equipe ativo');
+      toast(`✅ Bem-vindo, ${state.usuarioLogado.nome}!`);
     } catch (e) {
       toast('Erro ao validar PIN.');
     } finally {
       setSaving(false);
     }
-  }
-
-  function atualizarSelectGarcons(lista) {
-    if (!lista || !lista.length) return;
-    document.getElementById('admListaGarcons').value = lista.join(', ');
-    const sel = document.getElementById('selectGarcomAtivo');
-    sel.innerHTML = lista.map(g => `<option value="${g}">${g}</option>`).join('');
-    if (lista.includes(state.garcomAtivo)) sel.value = state.garcomAtivo;
-    else {
-      state.garcomAtivo = lista[0];
-      sel.value = lista[0];
-    }
-  }
-
-  function salvarGarcomAtivo(nome) {
-    state.garcomAtivo = nome;
-    localStorage.setItem('garcom_ativo', nome);
-    toast(`Atendente ativo: ${nome}`);
   }
 
   function entrarModoEquipeUI() {
@@ -1266,11 +1371,14 @@
 
   function sairEquipe() {
     state.pinEquipe = '';
+    state.usuarioLogado = { nome: 'Atendente', isAdmin: false };
     sessionStorage.removeItem('pin_equipe');
     document.getElementById('viewEquipe').classList.add('hidden');
     document.getElementById('viewCliente').classList.remove('hidden');
     document.getElementById('btnAbrirEquipe').classList.remove('hidden');
     document.getElementById('btnSairEquipe').classList.add('hidden');
+    document.getElementById('tabBtnAdmin').classList.add('hidden');
+    document.getElementById('badgePerfilAdmin').classList.add('hidden');
     document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Cardápio Digital`;
   }
 
@@ -1290,17 +1398,31 @@
   }
 
   function aplicarDadosEquipe(data) {
-    if (data.garcons) atualizarSelectGarcons(data.garcons);
+    if (data.usuario) {
+      state.usuarioLogado = data.usuario;
+      document.getElementById('lblUsuarioLogado').textContent = data.usuario.nome;
+      if (data.usuario.isAdmin) {
+        document.getElementById('tabBtnAdmin').classList.remove('hidden');
+        document.getElementById('badgePerfilAdmin').classList.remove('hidden');
+        if (data.equipe_pins) document.getElementById('admEquipePins').value = data.equipe_pins;
+      } else {
+        document.getElementById('tabBtnAdmin').classList.add('hidden');
+        document.getElementById('badgePerfilAdmin').classList.add('hidden');
+      }
+    }
+
     state.pedidosEquipe = data.pedidos || [];
     state.comandasAtivas = data.comandas_ativas || [];
-    state.auditoria = data.auditoria || { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [] };
+    if (data.auditoria) {
+      state.auditoria = data.auditoria;
+      renderizarAuditoriaAdmin();
+    }
 
     renderizarAlertaClientesNovos();
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
     renderizarFichasAbertas();
     atualizarSelectCaixa();
-    renderizarAuditoriaAdmin();
   }
 
   function renderizarAlertaClientesNovos() {
@@ -1315,7 +1437,7 @@
     const grupos = {};
     novos.forEach(p => {
       const chave = p.nome_cliente || 'Cliente sem nome';
-      if (!grupos[chave]) grupos[chave] = { nome: chave, obs: p.observacao, qtd: 0 };
+      if (!grupos[chave]) grupos[chave] = { nome: chave, cpf: p.cpf || '', obs: p.observacao, qtd: 0 };
       grupos[chave].qtd += p.qtd;
     });
 
@@ -1325,18 +1447,18 @@
         <div>
           <span class="badge badge-client">🆕 CLIENTE AGUARDANDO FICHA FÍSICA</span>
           <div style="margin-top:4px;">
-            <strong>${g.nome}</strong> • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'})
+            <strong>${g.nome}</strong> ${g.cpf ? `<small class="text-muted">(CPF: ${g.cpf})</small>` : ''} • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'})
           </div>
         </div>
-        <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovo('${g.nome.replace(/'/g, "\\'")}', '${(g.obs || '').replace(/'/g, "\\'")}')">
+        <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovo('${g.nome.replace(/'/g, "\\'")}', '${g.cpf}', '${(g.obs || '').replace(/'/g, "\\'")}')">
           🎟️ Entregar Ficha Física
         </button>
       </div>
     `).join('');
   }
 
-  function abrirModalVincularNovo(nome, obs) {
-    state.clienteNovoAlvo = { nome, obs };
+  function abrirModalVincularNovo(nome, cpf, obs) {
+    state.clienteNovoAlvo = { nome, cpf, obs };
     document.getElementById('descVincularNovo').innerHTML =
       `Cliente: <strong>${nome}</strong> (${obs || 'Sem setor'}). Digite o número da ficha física entregue:`;
     document.getElementById('inputNovaFichaVincular').value = '';
@@ -1354,11 +1476,11 @@
     state.pedidosEquipe.forEach(p => {
       if (p.ficha === 'NOVO' && (p.nome_cliente || '').toLowerCase() === alvo.nome.toLowerCase()) {
         p.ficha = novaFicha;
-        p.garcom = state.garcomAtivo;
+        p.garcom = state.usuarioLogado.nome;
       }
     });
     state.comandasAtivas.push({
-      numero: novaFicha, nome_cliente: alvo.nome, observacao: alvo.obs, garcom: state.garcomAtivo
+      numero: novaFicha, cpf: alvo.cpf, nome_cliente: alvo.nome, observacao: alvo.obs, garcom: state.usuarioLogado.nome
     });
     renderizarAlertaClientesNovos();
     renderizarFilasCozinhaCopa();
@@ -1373,8 +1495,8 @@
         body: JSON.stringify({
           action: 'vincular_ficha_novo',
           pin: state.pinEquipe,
-          garcom: state.garcomAtivo,
           nome_cliente: alvo.nome,
+          cpf: alvo.cpf,
           observacao: alvo.obs,
           nova_ficha: novaFicha
         })
@@ -1385,6 +1507,9 @@
   }
 
   function mudarAbaEquipe(aba) {
+    if (aba === 'admin' && !state.usuarioLogado.isAdmin) {
+      return toast('⛔ Acesso restrito ao Administrador.');
+    }
     ['abaGarcom', 'abaCozinha', 'abaCopa', 'abaFichas', 'abaCaixa', 'abaAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
     ['tabBtnGarcom', 'tabBtnCozinha', 'tabBtnCopa', 'tabBtnFichas', 'tabBtnCaixa', 'tabBtnAdmin'].forEach(id => document.getElementById(id).classList.remove('active'));
     const map = {
@@ -1436,12 +1561,12 @@
     if (idx >= 0) {
       state.comandasAtivas[idx].nome_cliente = nome || state.comandasAtivas[idx].nome_cliente;
       state.comandasAtivas[idx].observacao = localFinal;
-      state.comandasAtivas[idx].garcom = state.garcomAtivo;
+      state.comandasAtivas[idx].garcom = state.usuarioLogado.nome;
     } else {
-      state.comandasAtivas.push({ numero: num, nome_cliente: nome, observacao: localFinal, garcom: state.garcomAtivo });
+      state.comandasAtivas.push({ numero: num, nome_cliente: nome, observacao: localFinal, garcom: state.usuarioLogado.nome });
     }
     renderizarFichasAbertas();
-    toast(`✅ Ficha #${num} identificada por ${state.garcomAtivo}`);
+    toast(`✅ Ficha #${num} identificada por ${state.usuarioLogado.nome}`);
     setSaving(true);
     try {
       await fetch(API_URL, {
@@ -1449,7 +1574,6 @@
         body: JSON.stringify({
           action: 'identificar_ficha',
           pin: state.pinEquipe,
-          garcom: state.garcomAtivo,
           numero_ficha: num,
           nome_cliente: nome,
           observacao: localFinal
@@ -1489,7 +1613,7 @@
     }).join('');
   }
 
-  // ==================== FILAS SEPARADAS: COZINHA (LARANJA) & COPA (ROXO NEON) ====================
+  // ==================== FILAS SEPARADAS: COZINHA & COPA ====================
   function atualizarBadgesFilas() {
     const coz = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COZINHA').length;
     const copa = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COPA').length;
@@ -1516,7 +1640,6 @@
       const labelFicha = p.ficha === 'NOVO' ? '🆕 SEM FICHA' : `Ficha #${p.ficha}`;
       const temaCard = destinoAlvo === 'COZINHA' ? 'theme-cozinha' : 'theme-copa';
 
-      // Fluxo de 3 estágios: PENDENTE -> EM PREPARO (Vermelho) -> PRONTO (Verde) -> ENTREGUE
       let stageClass = '', badgeStatus = '', proxStatus = '', btnTexto = '', btnClass = '';
       if (p.status === 'PENDENTE') {
         badgeStatus = `<span class="badge badge-st-pend">⏳ Pendente</span>`;
@@ -1576,7 +1699,7 @@
     if (item) {
       item.status = novoStatus;
       if (novoStatus === 'ENTREGUE') {
-        item.garcom = item.garcom ? `${item.garcom} (Entregue: ${state.garcomAtivo})` : `Entregue: ${state.garcomAtivo}`;
+        item.garcom = item.garcom ? `${item.garcom} (Entregue: ${state.usuarioLogado.nome})` : `Entregue: ${state.usuarioLogado.nome}`;
       }
     }
     atualizarBadgesFilas();
@@ -1590,7 +1713,6 @@
         body: JSON.stringify({
           action: 'atualizar_status_preparo',
           pin: state.pinEquipe,
-          garcom: state.garcomAtivo,
           id_pedido: idPedido,
           novo_status: novoStatus
         })
@@ -1600,7 +1722,7 @@
     }
   }
 
-  // ==================== FICHAS ABERTAS & AUDITORIA DE GARÇOM ====================
+  // ==================== FICHAS ABERTAS ====================
   function renderizarFichasAbertas() {
     const termo = (document.getElementById('buscaFichaInput').value || '').toLowerCase().trim();
     const filtradas = state.comandasAtivas.filter(c => {
@@ -1609,6 +1731,7 @@
       return !termo ||
         c.numero.includes(termo) ||
         (c.nome_cliente || '').toLowerCase().includes(termo) ||
+        (c.cpf || '').toLowerCase().includes(termo) ||
         (c.observacao || '').toLowerCase().includes(termo) ||
         garconsStr.includes(termo);
     });
@@ -1630,7 +1753,7 @@
             <div>
               <strong style="font-size:1rem;">Ficha #${c.numero}</strong> ${c.nome_cliente ? `— ${c.nome_cliente}` : ''}
               ${temCliente ? `<span class="badge badge-client" style="margin-left:6px;">📱 Pediu pelo celular</span>` : ''}
-              <div class="text-muted">📍 ${c.observacao || 'Sem local'}</div>
+              <div class="text-muted">📍 ${c.observacao || 'Sem local'} ${c.cpf ? `• CPF: ${c.cpf}` : ''}</div>
               <div class="text-muted">👤 Atendido/Entregue por: <strong style="color:#93c5fd;">${garconsUnicos.join(', ') || 'Não registrado'}</strong></div>
             </div>
             <div style="display:flex; gap:6px;">
@@ -1666,7 +1789,7 @@
     renderizarResumoCaixa();
   }
 
-  // ==================== CAIXA (COM BLOQUEIO DE ESTÁGIOS) ====================
+  // ==================== CAIXA (CALCULADORA DE TROCO + POP-UP CONFIRMAÇÃO) ====================
   function atualizarSelectCaixa() {
     const fichasComConsumo = [...new Set(state.pedidosEquipe.filter(p => p.ficha !== 'NOVO').map(p => p.ficha))].sort();
     const sel = document.getElementById('caixaSelectAbertas');
@@ -1719,7 +1842,6 @@
       </div>`;
     }).join('');
 
-    // Regra 7: Bloqueio se houver itens ainda não entregues ao cliente
     const alertaEl = document.getElementById('cxAlertaBloqueio');
     const btnFechar = document.getElementById('btnConfirmarFechamento');
     if (pendentesEntrega.length > 0) {
@@ -1738,7 +1860,9 @@
     document.getElementById('cxSubtotal').value = formatarMoeda(sub);
     document.getElementById('cxTaxa').value = taxaSugerida;
     document.getElementById('cxDesconto').value = 0;
+    document.getElementById('cxValorRecebido').value = '';
     recalcularTotalCaixa();
+    alternarCalculadoraTroco();
     box.classList.remove('hidden');
   }
 
@@ -1749,9 +1873,49 @@
     const total = Math.max(0, sub + taxa - desc);
     document.getElementById('cxTotalFinal').dataset.valor = total;
     document.getElementById('cxTotalFinal').value = formatarMoeda(total);
+    calcularTrocoCaixa();
   }
 
-  async function confirmarFechamentoCaixa() {
+  function alternarCalculadoraTroco() {
+    const pgto = document.getElementById('cxPagamento').value;
+    const box = document.getElementById('boxCalculadoraTroco');
+    if (pgto === 'DINHEIRO') {
+      box.classList.remove('hidden');
+      calcularTrocoCaixa();
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function setNotaRecebida(valor) {
+    const total = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const inp = document.getElementById('cxValorRecebido');
+    inp.value = valor === 'EXATO' ? total.toFixed(2) : Number(valor).toFixed(2);
+    calcularTrocoCaixa();
+  }
+
+  function calcularTrocoCaixa() {
+    const total = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const recebido = Number(document.getElementById('cxValorRecebido').value || 0);
+    const elTroco = document.getElementById('cxValorTroco');
+
+    if (!recebido) {
+      elTroco.textContent = 'R$ 0,00';
+      elTroco.style.color = 'var(--muted)';
+      return;
+    }
+
+    const diff = Number((recebido - total).toFixed(2));
+    if (diff < 0) {
+      elTroco.textContent = `Falta ${formatarMoeda(Math.abs(diff))}`;
+      elTroco.style.color = 'var(--red)';
+    } else {
+      elTroco.textContent = formatarMoeda(diff);
+      elTroco.style.color = 'var(--green)';
+    }
+  }
+
+  function abrirModalConfirmacaoCaixa() {
     const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
     if (!num || num === 'NOVO') return;
 
@@ -1760,22 +1924,53 @@
       return toast('⛔ Existem itens pendentes de entrega nessa ficha.');
     }
 
-    const sub = Number(document.getElementById('cxSubtotal').dataset.valor || 0);
+    const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const pagamento = document.getElementById('cxPagamento').value;
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+
+    let linhaTroco = '';
+    if (pagamento === 'DINHEIRO') {
+      const recebido = Number(document.getElementById('cxValorRecebido').value || 0);
+      if (recebido > 0 && recebido < totalPago) {
+        return toast('⚠️ O valor recebido em dinheiro é menor que o total a cobrar.');
+      }
+      if (recebido >= totalPago) {
+        const troco = Number((recebido - totalPago).toFixed(2));
+        linhaTroco = `<br>💵 Recebido: <strong>${formatarMoeda(recebido)}</strong> • Troco: <strong style="color:var(--green);">${formatarMoeda(troco)}</strong>`;
+      }
+    }
+
+    document.getElementById('resumoPopUpCaixa').innerHTML = `
+      🎟️ Ficha: <strong>#${num}</strong><br>
+      👤 Cliente: <strong>${info.nome_cliente || 'Não identificado'}</strong><br>
+      💳 Pagamento: <strong>${pagamento}</strong><br>
+      💰 Total Cobrado: <strong style="color:var(--green); font-size:1rem;">${formatarMoeda(totalPago)}</strong>${linhaTroco}
+    `;
+
+    abrirModal('modalConfirmarCaixa');
+  }
+
+  async function executarFechamentoCaixa() {
+    fecharModal('modalConfirmarCaixa');
+    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    if (!num || num === 'NOVO') return;
+
+    const itensFicha = state.pedidosEquipe.filter(p => p.ficha === num);
     const taxa = Number(document.getElementById('cxTaxa').value || 0);
     const desconto = Number(document.getElementById('cxDesconto').value || 0);
     const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
     const pagamento = document.getElementById('cxPagamento').value;
     const info = state.comandasAtivas.find(c => c.numero === num) || {};
 
-    // Optimistic UI: Atualiza imediatamente Caixa e Auditoria Admin
     state.pedidosEquipe = state.pedidosEquipe.filter(p => p.ficha !== num);
     state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
     state.auditoria.faturamento += totalPago;
     state.auditoria.fechadas += 1;
     state.auditoria.comandas_fechadas.unshift({
       numero: num,
+      cpf: info.cpf || '',
       nome_cliente: info.nome_cliente || '',
-      garcom: info.garcom || state.garcomAtivo,
+      garcom: info.garcom || state.usuarioLogado.nome,
       pagamento: pagamento,
       total: totalPago
     });
@@ -1787,9 +1982,9 @@
     renderizarFilasCozinhaCopa();
     renderizarFichasAbertas();
     atualizarSelectCaixa();
-    renderizarAuditoriaAdmin();
+    if (state.usuarioLogado.isAdmin) renderizarAuditoriaAdmin();
 
-    toast(`✅ Ficha #${num} fechada (${formatarMoeda(totalPago)})!`);
+    toast(`✅ Ficha #${num} fechada e liberada (${formatarMoeda(totalPago)})!`);
     setSaving(true);
 
     try {
@@ -1798,8 +1993,8 @@
         body: JSON.stringify({
           action: 'fechar_comanda',
           pin: state.pinEquipe,
-          garcom: state.garcomAtivo,
           numero_ficha: num,
+          cpf: info.cpf || '',
           nome_cliente: info.nome_cliente || '',
           taxa_servico: taxa,
           desconto: desconto,
@@ -1816,20 +2011,33 @@
     }
   }
 
-  // ==================== ADMIN & AUDITORIA ====================
+  // ==================== ADMIN & AUDITORIA COM FILTROS ====================
   function renderizarAuditoriaAdmin() {
+    if (!state.usuarioLogado.isAdmin) return;
     document.getElementById('admFaturamento').textContent = formatarMoeda(state.auditoria.faturamento);
     document.getElementById('admFechadas').textContent = state.auditoria.fechadas;
 
+    const termoCom = (document.getElementById('filtroAuditoriaComandas').value || '').toLowerCase().trim();
+    const pgtoFiltro = document.getElementById('filtroAuditoriaPgto').value;
+
+    const listaCom = (state.auditoria.comandas_fechadas || []).filter(c => {
+      const matchPgto = !pgtoFiltro || c.pagamento === pgtoFiltro;
+      const matchTexto = !termoCom ||
+        c.numero.includes(termoCom) ||
+        (c.nome_cliente || '').toLowerCase().includes(termoCom) ||
+        (c.cpf || '').toLowerCase().includes(termoCom) ||
+        (c.garcom || '').toLowerCase().includes(termoCom);
+      return matchPgto && matchTexto;
+    });
+
     const tbody = document.getElementById('tabelaAuditoriaComandas');
-    const listaCom = state.auditoria.comandas_fechadas || [];
     if (!listaCom.length) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-muted">Nenhuma comanda encerrada ainda.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="text-muted">Nenhuma comanda encontrada neste filtro.</td></tr>`;
     } else {
       tbody.innerHTML = listaCom.map(c => `
         <tr>
           <td><strong>#${c.numero}</strong></td>
-          <td>${c.nome_cliente || '-'}</td>
+          <td>${c.nome_cliente || '-'} ${c.cpf ? `<br><small class="text-muted">CPF: ${c.cpf}</small>` : ''}</td>
           <td>${c.garcom || '-'}</td>
           <td>${c.pagamento}</td>
           <td style="color:var(--green); font-weight:700;">${formatarMoeda(c.total)}</td>
@@ -1837,14 +2045,26 @@
       `).join('');
     }
 
+    const termoItens = (document.getElementById('filtroAuditoriaItens').value || '').toLowerCase().trim();
+    const listaItens = (state.auditoria.itens_fechados || []).filter(it =>
+      !termoItens ||
+      it.ficha.includes(termoItens) ||
+      (it.nome_cliente || '').toLowerCase().includes(termoItens) ||
+      (it.nome || '').toLowerCase().includes(termoItens) ||
+      (it.garcom || '').toLowerCase().includes(termoItens)
+    );
+
     const itensEl = document.getElementById('listaAuditoriaItens');
-    const listaItens = state.auditoria.itens_fechados || [];
     if (!listaItens.length) {
-      itensEl.innerHTML = 'Nenhum item fechado registrado ainda.';
+      itensEl.innerHTML = 'Nenhum item encontrado neste filtro.';
     } else {
       itensEl.innerHTML = listaItens.map(it => `
-        <div class="flex-between" style="padding:4px 0; border-bottom:1px dashed var(--border);">
-          <span>Ficha #${it.ficha} • <strong>${it.qtd}x ${it.nome}</strong> (${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</span>
+        <div class="flex-between" style="padding:5px 0; border-bottom:1px dashed var(--border);">
+          <span>
+            Ficha <strong>#${it.ficha}</strong> ${it.nome_cliente ? `(${it.nome_cliente})` : ''} •
+            <strong>${it.qtd}x ${it.nome}</strong>
+            <small class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</small>
+          </span>
           <span>${formatarMoeda(it.subtotal)}</span>
         </div>
       `).join('');
@@ -1852,18 +2072,19 @@
   }
 
   async function salvarConfigAdmin() {
+    if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
     const nome = document.getElementById('admNomeBar').value.trim();
     const taxa = Number(document.getElementById('admTaxa').value || 0);
     const pede = document.getElementById('admClientePede').checked;
-    const garconsStr = document.getElementById('admListaGarcons').value.trim();
+    const equipePins = document.getElementById('admEquipePins').value.trim();
+    const novoPinAdmin = document.getElementById('admNovoPinAdmin').value.trim();
 
     state.config.nome_estabelecimento = nome;
     state.config.taxa_servico = taxa;
     state.config.cliente_pede_direto = pede;
     document.getElementById('headerNome').textContent = nome;
-    atualizarSelectGarcons(garconsStr.split(',').map(s => s.trim()).filter(Boolean));
 
-    toast('✅ Configurações salvas!');
+    toast('✅ Configurações e PINs salvos!');
     setSaving(true);
     try {
       await fetch(API_URL, {
@@ -1874,9 +2095,11 @@
           nome_estabelecimento: nome,
           taxa_servico: taxa,
           cliente_pede_direto: pede,
-          garcons: garconsStr
+          equipe_pins: equipePins,
+          novo_pin_admin: novoPinAdmin
         })
       });
+      document.getElementById('admNovoPinAdmin').value = '';
     } finally {
       setSaving(false);
     }
