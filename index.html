@@ -1,810 +1,1614 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Comanda Digital</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Café e Trago — Comanda Digital</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
+      --bg: #0b1120;
+      --card: #151f32;
+      --card-2: #1e293b;
+      --border: #2b3952;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #22c55e;
-      --primary-dark: #16a34a;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --border: rgba(255,255,255,0.08);
+      --green: #10b981;
+      --green-dark: #059669;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --blue: #3b82f6;
+      --red: #ef4444;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 90px;
       min-height: 100vh;
+      padding-bottom: 90px;
     }
+
     header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .brand { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
-    .badge-ficha {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .cor-CINZA { background: #475569; color: #fff; }
-    .cor-VERDE { background: #16a34a; color: #fff; }
-    .cor-PRETO { background: #020617; color: #f8fafc; border: 1px solid #475569; }
-    .btn-icon {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    .btn:active { transform: scale(0.97); }
+    .btn-green { background: var(--green); color: #042f1e; }
+    .btn-green:hover { background: var(--green-dark); color: #fff; }
+    .btn-amber { background: var(--amber); color: #1f1300; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
-    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    .card-highlight {
+      border: 1.5px solid var(--green);
+      background: linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--card) 100%);
+    }
+    .card-alert-novo {
+      border: 1.5px solid var(--amber);
+      background: linear-gradient(90deg, var(--amber-bg) 0%, var(--card) 75%);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+    input[readonly], input:disabled { opacity: 0.6; background: #0f172a; }
+
+    .sector-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .sector-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sector-pill.active {
+      background: var(--green);
+      color: #042f1e;
+      border-color: var(--green);
+    }
+
     .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
-      white-space: nowrap; cursor: pointer;
+    .tab-btn {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .tab.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    .tab-btn.active { background: var(--green); color: #042f1e; border-color: var(--green); }
+    .tab-btn.active-amber { background: var(--amber); color: #1f1300; border-color: var(--amber); }
+    .tab-btn.active-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .prod-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .item-prod {
-      display: flex; gap: 12px; align-items: center; justify-content: space-between;
+    .prod-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      overflow: hidden;
     }
-    .prod-img {
-      width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
-      background: var(--card-light); flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 24px;
-    }
+    .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
     .prod-info { flex: 1; min-width: 0; }
-    .prod-nome { font-weight: 700; font-size: 15px; margin-bottom: 3px; }
-    .prod-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.3; }
-    .prod-preco { font-weight: 800; color: var(--primary); font-size: 15px; }
-    .qtd-ctrl { display: flex; align-items: center; gap: 8px; }
-    .btn-qtd {
-      width: 32px; height: 32px; border-radius: 10px; border: none;
-      background: var(--card-light); color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+    .prod-name { font-weight: 700; font-size: 0.96rem; margin-bottom: 2px; }
+    .prod-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .prod-price { font-weight: 700; color: var(--green); font-size: 0.94rem; }
+    .prod-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--muted);
+      margin-left: 6px;
     }
-    .btn-qtd.add { background: var(--primary); color: #052e16; }
-    .btn {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      font-weight: 700; font-size: 15px; cursor: pointer; text-align: center;
+
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-secondary { background: var(--card-light); color: #fff; }
-    .input, select {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      background: var(--bg); border: 1px solid var(--border); color: #fff;
-      font-size: 15px; margin-bottom: 10px;
+    .qty-val { min-width: 20px; text-align: center; font-weight: 700; }
+
+    /* Destaque permanente de cor diferente para Pedidos do Cliente */
+    .order-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-    .row-between { display: flex; justify-content: space-between; align-items: center; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .status-pill {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+    .order-card.from-client {
+      border-color: var(--amber);
+      border-left: 6px solid var(--amber);
+      background: linear-gradient(90deg, var(--amber-bg) 0%, var(--card) 55%);
     }
-    .st-PENDENTE { background: rgba(245,158,11,0.2); color: #fbbf24; }
-    .st-PRONTO { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .badge-client { background: var(--amber); color: #1f1300; }
+    .badge-staff { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-dest-bar { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+    .badge-dest-coz { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
     .floating-bar {
-      position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 648px; margin: 0 auto;
-      background: var(--primary); color: #052e16; padding: 14px 18px; border-radius: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      font-weight: 800; box-shadow: 0 10px 25px rgba(0,0,0,0.4); cursor: pointer; z-index: 40;
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 792px;
+      background: var(--green);
+      color: #042f1e;
+      padding: 14px 18px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 45;
     }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50;
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-box {
-      background: var(--card); width: 100%; max-width: 420px; border-radius: 20px;
-      padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
-    }
-    .loader-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 60;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .spinner {
-      width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
-      border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi { background: var(--bg); padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
-    .kpi-val { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
     .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; z-index: 70; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-      display: none; white-space: nowrap;
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      border: 1px solid var(--green);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      display: none;
     }
-    .toast.erro { background: var(--danger); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); font-size: 0.82rem; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
+    }
+    .sync-dot.saving { background: var(--amber); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
   </style>
 </head>
 <body>
 
-<div id="toastMsg" class="toast"></div>
-
-<div id="loaderScreen" class="loader-screen">
-  <div class="spinner"></div>
-  <div style="font-weight:700;">Carregando sistema...</div>
-</div>
-
 <header>
-  <div>
-    <div id="headerNome" class="brand">Comanda Digital</div>
-    <div id="headerSub" class="muted" style="font-size:12px;">Cardápio & Consumo</div>
+  <div class="brand">
+    <h1 id="headerNome">Café e Trago</h1>
+    <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Cardápio Digital</p>
   </div>
-  <div style="display:flex; align-items:center; gap:8px;">
-    <span id="badgeFicha" class="badge-ficha" style="display:none;"></span>
-    <button id="btnEquipe" class="btn-icon" onclick="abrirModalLogin()">Equipe</button>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button class="btn btn-ghost btn-sm hidden" id="btnSairEquipe" onclick="sairEquipe()">Sair Equipe</button>
+    <button class="btn btn-ghost btn-sm" id="btnAbrirEquipe" onclick="abrirModalPin()">Equipe</button>
   </div>
 </header>
 
-<div class="container" id="appContainer"></div>
+<div id="toast" class="toast"></div>
 
-<div id="floatingCart" class="floating-bar" style="display:none;" onclick="abrirCarrinho()">
-  <span id="cartCount">0 itens</span>
-  <span id="cartTotal">Ver Pedido • R$ 0,00</span>
-</div>
+<!-- ==================== MODO CLIENTE ==================== -->
+<main id="viewCliente" class="container">
 
-<!-- MODAL LOGIN EQUIPE -->
-<div id="modalLogin" class="modal-bg">
-  <div class="modal-box">
-    <div class="row-between" style="margin-bottom:14px;">
-      <h3>Acesso da Equipe</h3>
-      <button class="btn-icon" onclick="fecharModal('modalLogin')">✕</button>
+  <section class="card card-highlight" id="cardIdentificacaoCliente">
+    <div class="section-title">
+      <span>🎟️ Identifique-se para Pedir</span>
+      <span class="badge badge-staff" id="badgeFichaAtual">Chegada</span>
     </div>
-    <p class="muted" style="margin-bottom:12px;">Digite o PIN de 4 dígitos para abrir Garçom, Cozinha, Caixa ou Admin.</p>
-    <input id="inputPin" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (ex: 0203)" style="text-align:center; font-size:22px; letter-spacing:8px;">
-    <button class="btn btn-primary" onclick="entrarEquipe()">Entrar</button>
+    <p class="text-muted" style="margin-bottom:10px;">
+      Acabou de chegar? Preencha seu nome e setor para fazer seu pedido agora — nosso garçom entregará sua ficha física no atendimento.
+    </p>
+
+    <div style="margin-bottom:10px;" id="wrapSemFichaCheck">
+      <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; color:#fff; font-size:0.84rem;">
+        <input type="checkbox" id="cliSemFicha" checked onchange="alternarSemFicha()" style="width:auto;" />
+        Ainda não recebi minha ficha física (solicitar atendimento / 1º pedido)
+      </label>
+    </div>
+
+    <div class="grid-3">
+      <div>
+        <label>Nº Ficha</label>
+        <input type="text" id="cliFicha" inputmode="numeric" maxlength="3" placeholder="Aguardando" disabled />
+      </div>
+      <div>
+        <label>Seu Nome *</label>
+        <input type="text" id="cliNome" placeholder="Ex: João Silva" />
+      </div>
+      <div>
+        <label>Mesa / Detalhe</label>
+        <input type="text" id="cliDetalhe" placeholder="Ex: Mesa 4, Sofá..." />
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <label>Setor onde você está *</label>
+      <div class="sector-pills" id="cliSetorPills">
+        <button type="button" class="sector-pill active" onclick="selecionarSetorCliente('Beer')">🍺 Beer</button>
+        <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Gourmet')">🍽️ Gourmet</button>
+        <button type="button" class="sector-pill" onclick="selecionarSetorCliente('Tabacaria')">💨 Tabacaria</button>
+      </div>
+    </div>
+
+    <button class="btn btn-green btn-block" onclick="salvarIdentificacaoCliente()">
+      Confirmar Dados e Liberar Cardápio
+    </button>
+
+    <div id="boxConsumoCliente" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
+      <div class="flex-between">
+        <strong style="font-size:0.9rem;">📋 Seu Consumo (<span id="lblFichaConsumo"></span>)</strong>
+        <button class="btn btn-ghost btn-sm" onclick="atualizarDadosClienteSilencioso()">↻ Atualizar</button>
+      </div>
+      <div id="listaConsumoCliente" class="mt-2 text-muted">Nenhum item lançado ainda.</div>
+      <div class="flex-between mt-2" style="padding-top:8px; border-top:1px dashed var(--border);">
+        <span>Total parcial:</span>
+        <strong style="color:var(--green); font-size:1.05rem;" id="totalConsumoCliente">R$ 0,00</strong>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" id="cliCategorias"></div>
+  <div id="cliListaProdutos"></div>
+
+  <div id="cliBarraCarrinho" class="floating-bar hidden" onclick="abrirModalCarrinho('CLIENTE')">
+    <span id="cliCarrinhoQtd">0 itens</span>
+    <span>Ver Pedido e Enviar →</span>
+  </div>
+</main>
+
+<!-- ==================== MODO EQUIPE ==================== -->
+<main id="viewEquipe" class="container hidden">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnGarcom" onclick="mudarAbaEquipe('garcom')">🧾 Identificar & Pedir</button>
+    <button class="tab-btn" id="tabBtnFila" onclick="mudarAbaEquipe('fila')">🔥 Fila Preparo <span id="badgeQtdFila"></span></button>
+    <button class="tab-btn" id="tabBtnFichas" onclick="mudarAbaEquipe('fichas')">📍 Fichas Abertas</button>
+    <button class="tab-btn" id="tabBtnCaixa" onclick="mudarAbaEquipe('caixa')">💰 Caixa</button>
+    <button class="tab-btn" id="tabBtnAdmin" onclick="mudarAbaEquipe('admin')">⚙️ Admin</button>
+  </div>
+
+  <!-- Alerta permanente quando há cliente novo aguardando ficha física -->
+  <div id="alertaClientesNovos" class="hidden"></div>
+
+  <!-- ABA 1: GARÇOM -->
+  <section id="abaGarcom">
+    <div class="card card-highlight">
+      <div class="section-title">
+        <span>1. Identificar Cliente e Setor</span>
+        <button class="btn btn-ghost btn-sm" onclick="limparFormGarcom()">Limpar</button>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Nº Ficha *</label>
+          <input type="text" id="garFicha" inputmode="numeric" maxlength="3" placeholder="001" oninput="aoDigitarFichaGarcom()" />
+        </div>
+        <div>
+          <label>Nome do Cliente *</label>
+          <input type="text" id="garNome" placeholder="Nome do cliente" />
+        </div>
+        <div>
+          <label>Mesa / Obs</label>
+          <input type="text" id="garDetalhe" placeholder="Ex: Mesa 2" />
+        </div>
+      </div>
+
+      <div class="mt-2 flex-between" style="flex-wrap:wrap;">
+        <div class="sector-pills" style="margin-bottom:0;" id="garSetorPills">
+          <button type="button" class="sector-pill active" onclick="selecionarSetorGarcom('Beer')">🍺 Beer</button>
+          <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Gourmet')">🍽️ Gourmet</button>
+          <button type="button" class="sector-pill" onclick="selecionarSetorGarcom('Tabacaria')">💨 Tabacaria</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="salvarApenasIdentificacaoGarcom()">💾 Salvar só Identificação</button>
+      </div>
+    </div>
+
+    <div class="section-title"><span>2. Adicionar Itens (Pedido da Equipe)</span></div>
+    <div class="tabs" id="garCategorias"></div>
+    <div id="garListaProdutos"></div>
+
+    <div id="garBarraCarrinho" class="floating-bar hidden" onclick="abrirModalCarrinho('EQUIPE')">
+      <span id="garCarrinhoQtd">0 itens</span>
+      <span>Revisar e Lançar Pedido →</span>
+    </div>
+  </section>
+
+  <!-- ABA 2: FILA DE PREPARO -->
+  <section id="abaFila" class="hidden">
+    <div class="card">
+      <div class="flex-between" style="flex-wrap:wrap;">
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" id="filtroDestTodos" onclick="setFiltroFila('TODOS')">Todos</button>
+          <button class="tab-btn" id="filtroDestCozinha" onclick="setFiltroFila('COZINHA')">🍳 Cozinha</button>
+          <button class="tab-btn" id="filtroDestBar" onclick="setFiltroFila('BAR')">🍺 Bar / Bebidas</button>
+          <button class="tab-btn" id="filtroDestCliente" onclick="setFiltroFila('SO_CLIENTE')">📱 Só Clientes</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; font-size:0.78rem;">
+        <span><span class="badge badge-client">📱 PEDIDO DO CLIENTE</span> = Feito pelo celular do cliente</span>
+        <span><span class="badge badge-staff">🧾 Garçom / Equipe</span> = Lançado pela equipe</span>
+      </div>
+    </div>
+
+    <div id="listaFilaPreparo"></div>
+  </section>
+
+  <!-- ABA 3: FICHAS ABERTAS -->
+  <section id="abaFichas" class="hidden">
+    <div class="card">
+      <div class="flex-between">
+        <strong>📍 Clientes Ativos no Espaço</strong>
+        <button class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+      </div>
+      <input type="text" id="buscaFichaInput" class="mt-2" placeholder="Buscar por número, nome ou setor (Beer, Gourmet, Tabacaria)..." oninput="renderizarFichasAbertas()" />
+    </div>
+    <div id="listaFichasAbertas"></div>
+  </section>
+
+  <!-- ABA 4: CAIXA -->
+  <section id="abaCaixa" class="hidden">
+    <div class="card">
+      <div class="section-title"><span>💰 Fechamento de Comanda</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Selecione ou digite a Ficha</label>
+          <input type="text" id="caixaFichaInput" inputmode="numeric" maxlength="3" placeholder="Ex: 015" oninput="renderizarResumoCaixa()" />
+        </div>
+        <div>
+          <label>Fichas com consumo aberto</label>
+          <select id="caixaSelectAbertas" onchange="selecionarFichaCaixa(this.value)">
+            <option value="">-- Selecione --</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="boxDetalhesCaixa" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:12px;">
+        <div class="flex-between">
+          <div>
+            <strong id="cxTituloFicha" style="font-size:1.05rem;">Ficha #000</strong>
+            <div class="text-muted" id="cxClienteLocal">Cliente não identificado</div>
+          </div>
+          <span class="badge badge-staff" id="cxQtdItens">0 itens</span>
+        </div>
+
+        <div id="cxListaItens" class="mt-2" style="background:var(--bg); padding:10px; border-radius:10px; font-size:0.86rem;"></div>
+
+        <div class="grid-3 mt-3">
+          <div>
+            <label>Subtotal (R$)</label>
+            <input type="text" id="cxSubtotal" readonly />
+          </div>
+          <div>
+            <label>Taxa Serviço (R$)</label>
+            <input type="number" id="cxTaxa" step="0.50" value="0" oninput="recalcularTotalCaixa()" />
+          </div>
+          <div>
+            <label>Desconto (R$)</label>
+            <input type="number" id="cxDesconto" step="0.50" value="0" oninput="recalcularTotalCaixa()" />
+          </div>
+        </div>
+
+        <div class="grid-2 mt-2">
+          <div>
+            <label>Forma de Pagamento</label>
+            <select id="cxPagamento">
+              <option value="PIX">PIX</option>
+              <option value="CREDITO">Cartão de Crédito</option>
+              <option value="DEBITO">Cartão de Débito</option>
+              <option value="DINHEIRO">Dinheiro</option>
+            </select>
+          </div>
+          <div>
+            <label>Total a Cobrar</label>
+            <input type="text" id="cxTotalFinal" readonly style="color:var(--green); font-weight:700; font-size:1.05rem;" />
+          </div>
+        </div>
+
+        <button class="btn btn-green btn-block mt-3" onclick="confirmarFechamentoCaixa()">
+          ✅ Confirmar Recebimento e Liberar Ficha
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 5: ADMIN -->
+  <section id="abaAdmin" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="text-muted">Faturamento Hoje</div>
+        <div style="font-size:1.4rem; font-weight:700; color:var(--green);" id="admFaturamento">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="text-muted">Comandas Fechadas</div>
+        <div style="font-size:1.4rem; font-weight:700;" id="admFechadas">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>⚙️ Configurações Rápidas</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Nome do Estabelecimento</label>
+          <input type="text" id="admNomeBar" value="Café e Trago" />
+        </div>
+        <div>
+          <label>Taxa de Serviço Padrão (%)</label>
+          <input type="number" id="admTaxa" value="10" />
+        </div>
+      </div>
+      <div class="mt-2">
+        <label>
+          <input type="checkbox" id="admClientePede" checked style="width:auto; margin-right:6px;" />
+          Permitir que o cliente faça pedidos direto pelo celular
+        </label>
+      </div>
+      <button class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">Salvar Configurações</button>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL PIN EQUIPE -->
+<div id="modalPin" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>🔐 Acesso da Equipe</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalPin')">✕</button>
+    </div>
+    <p class="text-muted">Digite o PIN operacional para acessar Garçom, Fila de Preparo e Caixa.</p>
+    <input type="password" id="inputPin" inputmode="numeric" maxlength="6" placeholder="••••" class="mt-2" style="text-align:center; font-size:1.3rem; letter-spacing:6px;" onkeyup="if(event.key==='Enter') confirmarPin()" />
+    <button class="btn btn-green btn-block mt-3" onclick="confirmarPin()">Entrar</button>
   </div>
 </div>
 
-<!-- MODAL CARRINHO / CONFIRMAR PEDIDO -->
-<div id="modalCarrinho" class="modal-bg">
-  <div class="modal-box">
-    <div class="row-between" style="margin-bottom:14px;">
-      <h3>Resumo do Pedido</h3>
-      <button class="btn-icon" onclick="fecharModal('modalCarrinho')">✕</button>
+<!-- MODAL CARRINHO -->
+<div id="modalCarrinho" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>🛒 Resumo do Pedido</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalCarrinho')">✕</button>
     </div>
-    <div id="listaCarrinho"></div>
-    <div id="boxFichaGarcom" style="margin-top:12px; display:none;">
-      <label class="muted">Número da Ficha (001 a 300):</label>
-      <input id="inputFichaPedido" class="input" type="number" min="1" max="300" placeholder="Ex: 042">
+    <div id="modalCarInfoFicha" class="text-muted" style="margin-bottom:10px;"></div>
+    <div id="modalCarItens"></div>
+    <div class="flex-between mt-3" style="padding-top:10px; border-top:1px solid var(--border);">
+      <strong>Total do Pedido:</strong>
+      <strong style="color:var(--green); font-size:1.1rem;" id="modalCarTotal">R$ 0,00</strong>
     </div>
-    <button id="btnConfirmarPedido" class="btn btn-primary" style="margin-top:10px;" onclick="enviarPedido()">Confirmar e Enviar</button>
+    <button class="btn btn-green btn-block mt-3" onclick="enviarPedidoConfirmado()">🚀 Enviar Pedido Agora</button>
+  </div>
+</div>
+
+<!-- MODAL VINCULAR FICHA FÍSICA A CLIENTE NOVO -->
+<div id="modalVincularNovo" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>🎟️ Entregar Ficha Física</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalVincularNovo')">✕</button>
+    </div>
+    <p class="text-muted" id="descVincularNovo"></p>
+    <div class="mt-2">
+      <label>Número da Ficha Física entregue (001 a 300) *</label>
+      <input type="text" id="inputNovaFichaVincular" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
+    </div>
+    <button class="btn btn-green btn-block mt-3" onclick="confirmarVinculoNovo()">✅ Vincular Ficha e Transferir Pedidos</button>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec";
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
-  let STATE = {
-    modo: 'CLIENTE',
-    abaCliente: 'CARDAPIO',
-    abaEquipe: 'GARCOM',
-    categoriaAtiva: 'TODAS',
-    pin: sessionStorage.getItem('comanda_pin') || '',
-    config: { nome_estabelecimento: 'Comanda Digital', taxa_servico: 10, cliente_pede_direto: false },
+  let state = {
+    config: { nome_estabelecimento: 'Café e Trago', taxa_servico: 10, cliente_pede_direto: true },
     cardapio: [],
-    ficha: null,
-    itensFicha: [],
-    carrinho: {},
-    dadosEquipe: { pedidos: [], fichas: [], resumo: { faturamento: 0, fechadas: 0 } },
-    sincronizando: false
+    fichaCliente: null,
+    itensFichaCliente: [],
+    setorCliente: 'Beer',
+    setorGarcom: 'Beer',
+    catCliente: 'TODAS',
+    catGarcom: 'TODAS',
+    carrinhoCliente: {},
+    carrinhoGarcom: {},
+    origemCarrinhoAtual: 'CLIENTE',
+    pinEquipe: sessionStorage.getItem('pin_equipe') || '',
+    pedidosEquipe: [],
+    comandasAtivas: [],
+    resumoCaixa: { faturamento: 0, fechadas: 0 },
+    filtroFila: 'TODOS',
+    fichaLockToken: false,
+    clienteNovoAlvo: null
   };
 
-  let syncTimer = null;
-
-  const moeda = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-
-  function mostrarToast(texto, isErro = false) {
-    const el = document.getElementById('toastMsg');
-    el.textContent = texto;
-    el.className = isErro ? 'toast erro' : 'toast';
-    el.style.display = 'block';
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+  function normalizarFicha(v) {
+    const str = String(v || '').trim().toUpperCase();
+    if (!str || str === 'NOVO') return 'NOVO';
+    const num = parseInt(str.replace(/\D/g, ''), 10);
+    if (isNaN(num) || num <= 0 || num > 300) return '';
+    return String(num).padStart(3, '0');
   }
 
-  async function init() {
-    const cache = localStorage.getItem('cache_comanda_v1');
-    if (cache) {
-      try {
-        const parsed = JSON.parse(cache);
-        STATE.config = parsed.config || STATE.config;
-        STATE.cardapio = parsed.cardapio || [];
-        render();
-        document.getElementById('loaderScreen').style.display = 'none';
-      } catch(e) {}
-    }
+  function formatarMoeda(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
 
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
+
+  function setSaving(isSaving) {
+    const dot = document.getElementById('syncDot');
+    if (dot) dot.classList.toggle('saving', !!isSaving);
+  }
+
+  function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+  function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+
+  // ==================== INICIALIZAÇÃO ====================
+  async function init() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('f') || '';
+    const numParam = params.get('num') || localStorage.getItem('cli_ficha') || '';
+
+    const nomeSalvo = localStorage.getItem('cli_nome') || '';
+    const setorSalvo = localStorage.getItem('cli_setor') || 'Beer';
+    const detalheSalvo = localStorage.getItem('cli_detalhe') || '';
+
+    if (numParam && numParam !== 'NOVO') {
+      document.getElementById('cliSemFicha').checked = false;
+      alternarSemFicha();
+      document.getElementById('cliFicha').value = normalizarFicha(numParam);
+    }
+    if (nomeSalvo) document.getElementById('cliNome').value = nomeSalvo;
+    if (detalheSalvo) document.getElementById('cliDetalhe').value = detalheSalvo;
+    selecionarSetorCliente(setorSalvo);
+
+    if (nomeSalvo) {
+      state.fichaCliente = {
+        numero: (numParam && numParam !== 'NOVO') ? normalizarFicha(numParam) : 'NOVO',
+        nome_cliente: nomeSalvo,
+        observacao: detalheSalvo ? `${setorSalvo} - ${detalheSalvo}` : setorSalvo
+      };
+      atualizarCardFichaClienteUI();
+    }
+
+    if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
-      const res = await fetch(`${API_URL}?action=init&f=${encodeURIComponent(token)}`);
+      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}`;
+      const res = await fetch(url);
       const data = await res.json();
-      if (data.ok) {
-        STATE.config = data.config;
-        STATE.cardapio = data.cardapio;
-        STATE.ficha = data.ficha;
-        STATE.itensFicha = data.itens_ficha || [];
-        localStorage.setItem('cache_comanda_v1', JSON.stringify({ config: data.config, cardapio: data.cardapio }));
-      }
-    } catch (err) {
-      console.error(err);
-    }
+      if (!data.ok) return;
 
-    document.getElementById('loaderScreen').style.display = 'none';
-    if (STATE.pin && !token) {
-      await carregarDadosEquipe(true);
-    } else {
-      render();
+      state.config = data.config || state.config;
+      state.cardapio = (data.cardapio || []).filter(p => p.ativo);
+      document.getElementById('headerNome').textContent = state.config.nome_estabelecimento || 'Café e Trago';
+      document.getElementById('admNomeBar').value = state.config.nome_estabelecimento || 'Café e Trago';
+      document.getElementById('admTaxa').value = state.config.taxa_servico ?? 10;
+      document.getElementById('admClientePede').checked = state.config.cliente_pede_direto !== false;
+
+      if (data.ficha && data.ficha.numero && data.ficha.numero !== 'NOVO') {
+        state.fichaCliente = data.ficha;
+        state.itensFichaCliente = data.itens_ficha || [];
+        document.getElementById('cliSemFicha').checked = false;
+        alternarSemFicha();
+        document.getElementById('cliFicha').value = data.ficha.numero;
+        if (token) {
+          state.fichaLockToken = true;
+          document.getElementById('cliFicha').readOnly = true;
+          document.getElementById('wrapSemFichaCheck').classList.add('hidden');
+        }
+        if (data.ficha.nome_cliente) {
+          document.getElementById('cliNome').value = data.ficha.nome_cliente;
+          localStorage.setItem('cli_nome', data.ficha.nome_cliente);
+        }
+        if (data.ficha.observacao) aplicarLocalNaUI(data.ficha.observacao, 'CLI');
+        localStorage.setItem('cli_ficha', data.ficha.numero);
+        atualizarCardFichaClienteUI();
+      }
+
+      renderizarCardapioCliente();
+      renderizarCardapioGarcom();
+    } catch (e) {
+      toast('Erro de conexão ao carregar cardápio.');
     }
   }
 
-  function render() {
-    document.getElementById('headerNome').textContent = STATE.config.nome_estabelecimento;
-    const badge = document.getElementById('badgeFicha');
-    const btnEq = document.getElementById('btnEquipe');
-
-    if (STATE.modo === 'EQUIPE') {
-      badge.style.display = 'none';
-      btnEq.textContent = 'Sair';
-      btnEq.onclick = sairEquipe;
-      document.getElementById('headerSub').textContent = STATE.sincronizando ? 'Sincronizando...' : 'Painel Operacional';
-      renderEquipe();
+  function alternarSemFicha() {
+    const semFicha = document.getElementById('cliSemFicha').checked;
+    const inp = document.getElementById('cliFicha');
+    inp.disabled = semFicha;
+    if (semFicha) {
+      inp.value = '';
+      inp.placeholder = 'Aguardando';
     } else {
-      btnEq.textContent = 'Equipe';
-      btnEq.onclick = abrirModalLogin;
-      if (STATE.ficha) {
-        badge.style.display = 'inline-flex';
-        badge.className = 'badge-ficha cor-' + STATE.ficha.cor;
-        badge.textContent = `Ficha #${STATE.ficha.numero} (${STATE.ficha.cor})`;
-        document.getElementById('headerSub').textContent = 'Comanda Individual';
-      } else {
-        badge.style.display = 'none';
-        document.getElementById('headerSub').textContent = 'Cardápio Digital';
-      }
-      renderCliente();
+      inp.placeholder = 'Ex: 015';
+      inp.focus();
     }
-    atualizarBarraCarrinho();
   }
 
-  function renderCliente() {
-    const el = document.getElementById('appContainer');
-    let html = '';
-
-    if (STATE.ficha) {
-      const totalGasto = STATE.itensFicha.reduce((s, i) => s + i.subtotal, 0);
-      html += `
-        <div class="card row-between" style="background:linear-gradient(135deg,#1e293b,#0f172a);">
-          <div>
-            <div class="muted">Consumo atual da Ficha #${STATE.ficha.numero}</div>
-            <div style="font-size:24px; font-weight:800; color:var(--primary); margin-top:2px;">${moeda(totalGasto)}</div>
-          </div>
-          <button class="btn-icon" onclick="STATE.abaCliente = STATE.abaCliente==='CARDAPIO'?'EXTRATO':'CARDAPIO'; render();">
-            ${STATE.abaCliente === 'CARDAPIO' ? `Ver Extrato (${STATE.itensFicha.length})` : 'Ver Cardápio'}
-          </button>
-        </div>
-      `;
+  function aplicarLocalNaUI(obsCompleta, alvo) {
+    const setores = ['Beer', 'Gourmet', 'Tabacaria'];
+    let setorEncontrado = 'Beer';
+    let detalhe = obsCompleta;
+    for (const s of setores) {
+      if (obsCompleta.toLowerCase().startsWith(s.toLowerCase())) {
+        setorEncontrado = s;
+        detalhe = obsCompleta.slice(s.length).replace(/^[\s\-:]+/, '').trim();
+        break;
+      }
     }
+    if (alvo === 'CLI') {
+      selecionarSetorCliente(setorEncontrado);
+      document.getElementById('cliDetalhe').value = detalhe;
+    } else {
+      selecionarSetorGarcom(setorEncontrado);
+      document.getElementById('garDetalhe').value = detalhe;
+    }
+  }
 
-    if (STATE.ficha && STATE.abaCliente === 'EXTRATO') {
-      html += `<h3 style="margin-bottom:10px;">Itens Lançados</h3>`;
-      if (!STATE.itensFicha.length) {
-        html += `<div class="card muted">Nenhum item lançado nesta ficha até o momento.</div>`;
-      } else {
-        STATE.itensFicha.forEach(it => {
-          html += `
-            <div class="card row-between">
-              <div>
-                <div class="prod-nome">${it.qtd}x ${it.nome}</div>
-                <div class="muted">${it.hora} • <span class="status-pill st-${it.status}">${it.status}</span></div>
-              </div>
-              <div class="prod-preco">${moeda(it.subtotal)}</div>
-            </div>
-          `;
+  // ==================== MODO CLIENTE ====================
+  function selecionarSetorCliente(setor) {
+    state.setorCliente = setor;
+    document.querySelectorAll('#cliSetorPills .sector-pill').forEach(b => {
+      b.classList.toggle('active', b.textContent.includes(setor));
+    });
+  }
+
+  async function salvarIdentificacaoCliente() {
+    const semFicha = document.getElementById('cliSemFicha').checked;
+    const num = semFicha ? 'NOVO' : normalizarFicha(document.getElementById('cliFicha').value);
+    const nome = document.getElementById('cliNome').value.trim();
+    const detalhe = document.getElementById('cliDetalhe').value.trim();
+
+    if (!semFicha && !num) return toast('Informe um número de ficha válido (001 a 300) ou marque "Ainda não recebi minha ficha".');
+    if (!nome) return toast('Por favor, informe seu nome.');
+
+    const localFinal = detalhe ? `${state.setorCliente} - ${detalhe}` : state.setorCliente;
+
+    localStorage.setItem('cli_ficha', num);
+    localStorage.setItem('cli_nome', nome);
+    localStorage.setItem('cli_setor', state.setorCliente);
+    localStorage.setItem('cli_detalhe', detalhe);
+
+    state.fichaCliente = { numero: num, nome_cliente: nome, observacao: localFinal };
+    atualizarCardFichaClienteUI();
+    renderizarCardapioCliente();
+    toast(num === 'NOVO'
+      ? `✅ Bem-vindo, ${nome}! Pode escolher seu pedido no cardápio.`
+      : `✅ Ficha #${num} vinculada (${localFinal})!`
+    );
+
+    if (num !== 'NOVO') {
+      setSaving(true);
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'identificar_ficha',
+            numero_ficha: num,
+            nome_cliente: nome,
+            observacao: localFinal
+          })
         });
+        await atualizarDadosClienteSilencioso();
+      } finally {
+        setSaving(false);
       }
-      html += `<button class="btn btn-secondary" onclick="init()">Atualizar Consumo</button>`;
-      el.innerHTML = html;
+    }
+  }
+
+  function atualizarCardFichaClienteUI() {
+    const f = state.fichaCliente;
+    if (!f || !f.nome_cliente) return;
+
+    const badge = document.getElementById('badgeFichaAtual');
+    if (f.numero === 'NOVO') {
+      badge.textContent = 'Aguardando Ficha Física';
+      badge.style.background = 'var(--amber)';
+      badge.style.color = '#1f1300';
+      document.getElementById('lblFichaConsumo').textContent = `${f.nome_cliente} (Sem ficha física)`;
+    } else {
+      badge.textContent = `Ficha #${f.numero}`;
+      badge.style.background = 'var(--green)';
+      badge.style.color = '#042f1e';
+      document.getElementById('lblFichaConsumo').textContent = `Ficha #${f.numero}`;
+    }
+
+    document.getElementById('boxConsumoCliente').classList.remove('hidden');
+    const lista = document.getElementById('listaConsumoCliente');
+    if (!state.itensFichaCliente.length) {
+      lista.innerHTML = 'Nenhum item lançado ainda.';
+      document.getElementById('totalConsumoCliente').textContent = 'R$ 0,00';
       return;
     }
 
-    const cats = ['TODAS', ...new Set(STATE.cardapio.filter(p => p.ativo).map(p => p.categoria))];
-    html += `<div class="tabs">` + cats.map(c =>
-      `<button class="tab ${STATE.categoriaAtiva === c ? 'active' : ''}" onclick="STATE.categoriaAtiva='${c}'; render();">${c}</button>`
-    ).join('') + `</div>`;
+    let total = 0;
+    lista.innerHTML = state.itensFichaCliente.map(it => {
+      total += Number(it.subtotal || 0);
+      return `<div class="flex-between" style="padding:3px 0;">
+        <span>${it.qtd}x ${it.nome} <small>(${it.status})</small></span>
+        <span>${formatarMoeda(it.subtotal)}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('totalConsumoCliente').textContent = formatarMoeda(total);
+  }
 
-    if (STATE.ficha && !STATE.config.cliente_pede_direto) {
-      html += `<div class="card muted" style="font-size:12px; padding:10px 14px;">Consulte o cardápio abaixo e chame um garçom informando sua <strong>Ficha #${STATE.ficha.numero}</strong> para pedir.</div>`;
-    }
+  async function atualizarDadosClienteSilencioso() {
+    if (!state.fichaCliente || !state.fichaCliente.numero || state.fichaCliente.numero === 'NOVO') return;
+    try {
+      const res = await fetch(`${API_URL}?action=init&num=${state.fichaCliente.numero}`);
+      const data = await res.json();
+      if (data.ok && data.ficha) {
+        state.itensFichaCliente = data.itens_ficha || [];
+        atualizarCardFichaClienteUI();
+      }
+    } catch (e) {}
+  }
 
-    const itensVisiveis = STATE.cardapio.filter(p => p.ativo && (STATE.categoriaAtiva === 'TODAS' || p.categoria === STATE.categoriaAtiva));
-    const podePedir = STATE.ficha && STATE.config.cliente_pede_direto;
+  function renderizarCardapioCliente() {
+    const cats = ['TODAS', ...new Set(state.cardapio.map(p => p.categoria))];
+    document.getElementById('cliCategorias').innerHTML = cats.map(c =>
+      `<button class="tab-btn ${state.catCliente === c ? 'active' : ''}" onclick="state.catCliente='${c}'; renderizarCardapioCliente()">${c}</button>`
+    ).join('');
 
-    itensVisiveis.forEach(p => {
-      const qtd = STATE.carrinho[p.codigo] || 0;
-      html += `
-        <div class="card item-prod">
-          ${p.foto ? `<img class="prod-img" src="${p.foto}" loading="lazy" alt="${p.nome}">` : `<div class="prod-img">🍽️</div>`}
+    const podePedir = state.config.cliente_pede_direto !== false && state.fichaCliente && state.fichaCliente.nome_cliente;
+    const filtrados = state.catCliente === 'TODAS' ? state.cardapio : state.cardapio.filter(p => p.categoria === state.catCliente);
+
+    document.getElementById('cliListaProdutos').innerHTML = filtrados.map(p => {
+      const qtd = state.carrinhoCliente[p.codigo] || 0;
+      return `
+        <div class="prod-card">
+          <div class="prod-icon">${p.foto ? `<img src="${p.foto}" alt="">` : '🍽️'}</div>
           <div class="prod-info">
-            <div class="prod-nome">${p.nome}</div>
-            <div class="prod-desc">${p.descricao}</div>
-            <div class="prod-preco">${moeda(p.preco)}</div>
+            <div class="prod-name">${p.nome}</div>
+            <div class="prod-desc">${p.descricao || ''}</div>
+            <div class="prod-price">${formatarMoeda(p.preco)}</div>
           </div>
           ${podePedir ? `
-            <div class="qtd-ctrl">
-              ${qtd > 0 ? `<button class="btn-qtd" onclick="alterarQtd('${p.codigo}', -1)">-</button><span>${qtd}</span>` : ''}
-              <button class="btn-qtd add" onclick="alterarQtd('${p.codigo}', 1)">+</button>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="alterarCarrinho('CLIENTE', '${p.codigo}', -1)">-</button>
+              <span class="qty-val">${qtd}</span>
+              <button class="qty-btn" onclick="alterarCarrinho('CLIENTE', '${p.codigo}', 1)">+</button>
             </div>
           ` : ''}
         </div>
       `;
-    });
-
-    el.innerHTML = html;
+    }).join('');
   }
 
-  function renderEquipe() {
-    const el = document.getElementById('appContainer');
-    const abas = [
-      { id: 'GARCOM', nome: 'Garçom' },
-      { id: 'COZINHA', nome: 'Cozinha/Bar' },
-      { id: 'CAIXA', nome: 'Caixa' },
-      { id: 'ADMIN', nome: 'Admin' }
-    ];
+  // ==================== CARRINHO & ENVIO ====================
+  function alterarCarrinho(origem, codigo, delta) {
+    const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const novaQtd = (car[codigo] || 0) + delta;
+    if (novaQtd <= 0) delete car[codigo];
+    else car[codigo] = novaQtd;
 
-    let html = `<div class="tabs">` + abas.map(a =>
-      `<button class="tab ${STATE.abaEquipe === a.id ? 'active' : ''}" onclick="STATE.abaEquipe='${a.id}'; render();">${a.nome}</button>`
-    ).join('') + `</div>`;
-
-    if (STATE.abaEquipe === 'GARCOM') {
-      const cats = ['TODAS', ...new Set(STATE.cardapio.filter(p => p.ativo).map(p => p.categoria))];
-      html += `<div class="tabs">` + cats.map(c =>
-        `<button class="tab ${STATE.categoriaAtiva === c ? 'active' : ''}" onclick="STATE.categoriaAtiva='${c}'; render();">${c}</button>`
-      ).join('') + `</div>`;
-
-      const prods = STATE.cardapio.filter(p => p.ativo && (STATE.categoriaAtiva === 'TODAS' || p.categoria === STATE.categoriaAtiva));
-      prods.forEach(p => {
-        const qtd = STATE.carrinho[p.codigo] || 0;
-        html += `
-          <div class="card item-prod">
-            <div class="prod-info">
-              <div class="prod-nome">${p.nome}</div>
-              <div class="prod-preco">${moeda(p.preco)}</div>
-            </div>
-            <div class="qtd-ctrl">
-              ${qtd > 0 ? `<button class="btn-qtd" onclick="alterarQtd('${p.codigo}', -1)">-</button><span>${qtd}</span>` : ''}
-              <button class="btn-qtd add" onclick="alterarQtd('${p.codigo}', 1)">+</button>
-            </div>
-          </div>
-        `;
-      });
+    if (origem === 'CLIENTE') {
+      renderizarCardapioCliente();
+      atualizarBarraCarrinho('CLIENTE');
+    } else {
+      renderizarCardapioGarcom();
+      atualizarBarraCarrinho('EQUIPE');
     }
+  }
 
-    if (STATE.abaEquipe === 'COZINHA') {
-      const pendentes = STATE.dadosEquipe.pedidos.filter(p => p.status === 'PENDENTE');
-      html += `<div class="row-between" style="margin-bottom:10px;"><h3>Fila de Preparo (${pendentes.length})</h3><button class="btn-icon" onclick="carregarDadosEquipe(true)">Atualizar</button></div>`;
-      if (!pendentes.length) {
-        html += `<div class="card muted">Nenhum pedido pendente no momento.</div>`;
-      } else {
-        pendentes.forEach(p => {
-          html += `
-            <div class="card row-between">
-              <div>
-                <span class="badge-ficha cor-VERDE" style="margin-bottom:6px;">Ficha #${p.ficha}</span>
-                <div class="prod-nome">${p.qtd}x ${p.nome}</div>
-                <div class="muted">${p.destino} • ${p.hora}</div>
-              </div>
-              <button class="btn btn-primary" style="width:auto; padding:10px 14px;" onclick="marcarPronto('${p.id}')">Pronto ✓</button>
-            </div>
-          `;
-        });
+  function atualizarBarraCarrinho(origem) {
+    const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const totalItens = Object.values(car).reduce((a, b) => a + b, 0);
+    const barra = document.getElementById(origem === 'CLIENTE' ? 'cliBarraCarrinho' : 'garBarraCarrinho');
+    const lbl = document.getElementById(origem === 'CLIENTE' ? 'cliCarrinhoQtd' : 'garCarrinhoQtd');
+
+    if (totalItens > 0) {
+      barra.classList.remove('hidden');
+      lbl.textContent = `${totalItens} ${totalItens === 1 ? 'item' : 'itens'} no pedido`;
+    } else {
+      barra.classList.add('hidden');
+    }
+  }
+
+  function abrirModalCarrinho(origem) {
+    state.origemCarrinhoAtual = origem;
+    const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+
+    let numFicha = '', nomeCli = '', localCli = '';
+    if (origem === 'CLIENTE') {
+      if (!state.fichaCliente || !state.fichaCliente.nome_cliente) {
+        return toast('Confirme seu nome e setor no topo antes de pedir.');
       }
+      numFicha = state.fichaCliente.numero || 'NOVO';
+      nomeCli = state.fichaCliente.nome_cliente;
+      localCli = state.fichaCliente.observacao;
+    } else {
+      numFicha = normalizarFicha(document.getElementById('garFicha').value);
+      nomeCli = document.getElementById('garNome').value.trim();
+      const det = document.getElementById('garDetalhe').value.trim();
+      localCli = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
+      if (!numFicha || numFicha === 'NOVO') return toast('Informe o número da ficha (001 a 300) antes de lançar.');
     }
 
-    if (STATE.abaEquipe === 'CAIXA') {
-      html += `
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Consultar e Fechar Ficha</h3>
-          <div style="display:flex; gap:8px;">
-            <input id="buscaFichaCaixa" class="input" type="number" min="1" max="300" placeholder="Nº da Ficha (ex: 15)" style="margin:0;">
-            <button class="btn btn-primary" style="width:auto; padding:0 20px;" onclick="verFichaCaixa()">Buscar</button>
-          </div>
-        </div>
-        <div id="resultadoCaixa"></div>
-      `;
+    const labelFicha = numFicha === 'NOVO' ? 'Sem ficha física (Chegada)' : `Ficha #${numFicha}`;
+    document.getElementById('modalCarInfoFicha').innerHTML =
+      `<strong>${labelFicha}</strong> • ${nomeCli || 'Sem nome'} • <strong>${localCli}</strong>`;
 
-      const abertas = {};
-      STATE.dadosEquipe.pedidos.forEach(p => {
-        abertas[p.ficha] = (abertas[p.ficha] || 0) + p.subtotal;
-      });
-      const listaAbertas = Object.entries(abertas);
-      html += `<h4 style="margin:14px 0 8px;">Fichas com Consumo Aberto (${listaAbertas.length})</h4>`;
-      listaAbertas.forEach(([num, tot]) => {
-        html += `
-          <div class="card row-between" style="cursor:pointer;" onclick="document.getElementById('buscaFichaCaixa').value='${Number(num)}'; verFichaCaixa();">
-            <strong>Ficha #${num}</strong>
-            <span class="prod-preco">${moeda(tot)}</span>
-          </div>
-        `;
-      });
-    }
+    let total = 0;
+    document.getElementById('modalCarItens').innerHTML = Object.entries(car).map(([cod, qtd]) => {
+      const prod = state.cardapio.find(p => p.codigo === cod);
+      if (!prod) return '';
+      const sub = prod.preco * qtd;
+      total += sub;
+      return `<div class="flex-between" style="padding:6px 0; border-bottom:1px solid var(--border);">
+        <span><strong>${qtd}x</strong> ${prod.nome}</span>
+        <span>${formatarMoeda(sub)}</span>
+      </div>`;
+    }).join('');
 
-    if (STATE.abaEquipe === 'ADMIN') {
-      html += `
-        <div class="grid-2" style="margin-bottom:12px;">
-          <div class="kpi"><div class="muted">Faturamento Atual</div><div class="kpi-val">${moeda(STATE.dadosEquipe.resumo.faturamento)}</div></div>
-          <div class="kpi"><div class="muted">Comandas Fechadas</div><div class="kpi-val">${STATE.dadosEquipe.resumo.fechadas}</div></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Configurações do Sistema</h3>
-          <label class="muted">Nome do Bar / Restaurante</label>
-          <input id="cfgNome" class="input" value="${STATE.config.nome_estabelecimento}">
-          <label class="muted">Taxa de Serviço Padrão (%)</label>
-          <input id="cfgTaxa" class="input" type="number" value="${STATE.config.taxa_servico}">
-          <label style="display:flex; align-items:center; gap:8px; margin:10px 0; cursor:pointer;">
-            <input id="cfgClientePede" type="checkbox" ${STATE.config.cliente_pede_direto ? 'checked' : ''}>
-            <span>Permitir que o cliente faça pedidos direto pelo QR Code</span>
-          </label>
-          <button class="btn btn-primary" onclick="salvarConfigs()">Salvar Configurações</button>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Adicionar / Editar Item do Cardápio</h3>
-          <input id="itemCod" class="input" placeholder="Código (ex: PROD05 - deixe vazio para gerar)">
-          <input id="itemNome" class="input" placeholder="Nome do produto">
-          <input id="itemCat" class="input" placeholder="Categoria (ex: Bebidas, Porções, Lanches)">
-          <input id="itemDesc" class="input" placeholder="Descrição curta">
-          <div class="grid-2">
-            <input id="itemPreco" class="input" type="number" step="0.01" placeholder="Preço (R$)">
-            <select id="itemDest" class="input">
-              <option value="COZINHA">Cozinha</option>
-              <option value="BAR">Bar</option>
-            </select>
-          </div>
-          <input id="itemFoto" class="input" placeholder="Link da foto (opcional)">
-          <button class="btn btn-primary" onclick="salvarItemCardapio()">Salvar no Cardápio</button>
-        </div>
-
-        <div class="card" style="border-color:rgba(239,68,68,0.4);">
-          <h3 style="color:#f87171; margin-bottom:6px;">Encerrar Evento / Semana</h3>
-          <p class="muted" style="margin-bottom:12px;">Cria backup automático na planilha, zera o histórico atual e libera todas as 300 fichas para o próximo evento.</p>
-          <button class="btn btn-danger" onclick="encerrarEvento()">Encerrar Evento e Limpar Dados</button>
-        </div>
-      `;
-    }
-
-    el.innerHTML = html;
+    document.getElementById('modalCarTotal').textContent = formatarMoeda(total);
+    abrirModal('modalCarrinho');
   }
 
-  function alterarQtd(codigo, delta) {
-    const atual = STATE.carrinho[codigo] || 0;
-    const novo = atual + delta;
-    if (novo <= 0) delete STATE.carrinho[codigo];
-    else STATE.carrinho[codigo] = novo;
-    render();
-  }
-
-  function atualizarBarraCarrinho() {
-    const bar = document.getElementById('floatingCart');
-    const entries = Object.entries(STATE.carrinho);
-    if (!entries.length) {
-      bar.style.display = 'none';
-      return;
-    }
-    let qtdTotal = 0, valorTotal = 0;
-    entries.forEach(([cod, qtd]) => {
-      const prod = STATE.cardapio.find(p => p.codigo === cod);
-      if (prod) {
-        qtdTotal += qtd;
-        valorTotal += prod.preco * qtd;
-      }
-    });
-    document.getElementById('cartCount').textContent = `${qtdTotal} ${qtdTotal === 1 ? 'item' : 'itens'}`;
-    document.getElementById('cartTotal').textContent = `Enviar Pedido • ${moeda(valorTotal)}`;
-    bar.style.display = 'flex';
-  }
-
-  function abrirCarrinho() {
-    const lista = document.getElementById('listaCarrinho');
-    let html = '';
-    Object.entries(STATE.carrinho).forEach(([cod, qtd]) => {
-      const prod = STATE.cardapio.find(p => p.codigo === cod);
-      if (prod) {
-        html += `<div class="row-between" style="padding:8px 0; border-bottom:1px solid var(--border);">
-          <span>${qtd}x ${prod.nome}</span>
-          <strong>${moeda(prod.preco * qtd)}</strong>
-        </div>`;
-      }
-    });
-    lista.innerHTML = html;
-    document.getElementById('boxFichaGarcom').style.display = STATE.modo === 'EQUIPE' ? 'block' : 'none';
-    document.getElementById('modalCarrinho').style.display = 'flex';
-  }
-
-  async function enviarPedido() {
-    const numRaw = STATE.modo === 'EQUIPE'
-      ? document.getElementById('inputFichaPedido').value
-      : (STATE.ficha ? STATE.ficha.numero : '');
-
-    const numInt = parseInt(String(numRaw).replace(/\D/g, ''), 10);
-    if (!numInt || numInt < 1 || numInt > 300) {
-      mostrarToast('Informe uma ficha válida (001 a 300)', true);
-      return;
-    }
-    const numFicha = String(numInt).padStart(3, '0');
-
-    const itens = [];
-    Object.entries(STATE.carrinho).forEach(([cod, qtd]) => {
-      const prod = STATE.cardapio.find(p => p.codigo === cod);
-      if (prod) itens.push({ codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria, destino: prod.destino, qtd, preco: prod.preco });
-    });
-    if (!itens.length) return;
-
-    // 1. Atualização Otimista Instantânea (libera o garçom na hora!)
-    const carrinhoBackup = { ...STATE.carrinho };
-    const reqId = 'REQ' + Date.now();
-    const agora = new Date();
-    const horaLocal = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
-
-    itens.forEach((it, idx) => {
-      const itemLocal = {
-        id: reqId + '_' + (idx + 1),
-        ficha: numFicha,
-        codigo: it.codigo,
-        nome: it.nome,
-        categoria: it.categoria,
-        destino: it.destino,
-        qtd: it.qtd,
-        preco: it.preco,
-        subtotal: it.qtd * it.preco,
-        status: 'PENDENTE',
-        hora: horaLocal
+  async function enviarPedidoConfirmado() {
+    const origem = state.origemCarrinhoAtual;
+    const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const itensPayload = Object.entries(car).map(([cod, qtd]) => {
+      const prod = state.cardapio.find(p => p.codigo === cod);
+      return {
+        codigo: prod.codigo,
+        nome: prod.nome,
+        categoria: prod.categoria,
+        destino: prod.destino || 'COZINHA',
+        qtd: qtd,
+        preco: prod.preco
       };
-      if (STATE.modo === 'EQUIPE') {
-        STATE.dadosEquipe.pedidos.push(itemLocal);
-      } else {
-        STATE.itensFicha.push(itemLocal);
-      }
     });
 
-    STATE.carrinho = {};
-    if (document.getElementById('inputFichaPedido')) {
-      document.getElementById('inputFichaPedido').value = '';
-    }
-    fecharModal('modalCarrinho');
-    STATE.sincronizando = true;
-    render();
-    mostrarToast(`✓ Ficha #${numFicha} enviada!`);
+    if (!itensPayload.length) return;
 
-    // 2. Grava na planilha em segundo plano sem travar a tela
+    let numFicha = '', nomeCli = '', localCli = '';
+    if (origem === 'CLIENTE') {
+      numFicha = state.fichaCliente.numero || 'NOVO';
+      nomeCli = state.fichaCliente.nome_cliente;
+      localCli = state.fichaCliente.observacao;
+    } else {
+      numFicha = normalizarFicha(document.getElementById('garFicha').value);
+      nomeCli = document.getElementById('garNome').value.trim();
+      const det = document.getElementById('garDetalhe').value.trim();
+      localCli = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
+    }
+
+    const requestId = 'REQ' + Date.now();
+    fecharModal('modalCarrinho');
+
+    if (origem === 'CLIENTE') {
+      state.carrinhoCliente = {};
+      renderizarCardapioCliente();
+      atualizarBarraCarrinho('CLIENTE');
+      itensPayload.forEach(it => {
+        state.itensFichaCliente.push({
+          nome: it.nome, qtd: it.qtd, subtotal: it.qtd * it.preco, status: 'PENDENTE'
+        });
+      });
+      atualizarCardFichaClienteUI();
+    } else {
+      state.carrinhoGarcom = {};
+      renderizarCardapioGarcom();
+      atualizarBarraCarrinho('EQUIPE');
+      itensPayload.forEach((it, i) => {
+        state.pedidosEquipe.unshift({
+          id: `${requestId}_${i+1}`,
+          ficha: numFicha,
+          nome_cliente: nomeCli,
+          observacao: localCli,
+          nome: it.nome,
+          destino: it.destino,
+          qtd: it.qtd,
+          preco: it.preco,
+          subtotal: it.qtd * it.preco,
+          status: 'PENDENTE',
+          hora: 'Agora',
+          origem: 'EQUIPE'
+        });
+      });
+      atualizarBadgeFila();
+    }
+
+    toast('🚀 Pedido enviado! Nosso atendente já recebeu.');
+    setSaving(true);
+
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'lancar_pedido',
-          request_id: reqId,
+          request_id: requestId,
+          origem: origem,
+          pin: state.pinEquipe,
           numero_ficha: numFicha,
-          itens,
-          origem: STATE.modo === 'EQUIPE' ? 'GARCOM' : 'CLIENTE',
-          pin: STATE.pin
+          nome_cliente: nomeCli,
+          observacao: localCli,
+          itens: itensPayload
         })
       });
       const data = await res.json();
-      if (!data.ok) {
-        STATE.carrinho = carrinhoBackup;
-        mostrarToast(data.erro || 'Erro ao salvar na planilha!', true);
-      }
+      if (!data.ok) toast(data.erro || 'Erro ao salvar pedido.');
+      else if (origem === 'EQUIPE') carregarEquipe(false);
     } catch (e) {
-      STATE.carrinho = carrinhoBackup;
-      mostrarToast('Sem conexão! Pedido voltou para o carrinho.', true);
+      toast('Falha de rede ao sincronizar pedido.');
     } finally {
-      STATE.sincronizando = false;
-      render();
+      setSaving(false);
     }
   }
 
-  function abrirModalLogin() {
+  // ==================== MODO EQUIPE ====================
+  function abrirModalPin() {
     document.getElementById('inputPin').value = '';
-    document.getElementById('modalLogin').style.display = 'flex';
+    abrirModal('modalPin');
+    setTimeout(() => document.getElementById('inputPin').focus(), 100);
   }
 
-  function fecharModal(id) {
-    document.getElementById(id).style.display = 'none';
-  }
-
-  async function entrarEquipe() {
+  async function confirmarPin() {
     const pin = document.getElementById('inputPin').value.trim();
-    if (pin.length !== 4) return mostrarToast('Digite os 4 dígitos do PIN', true);
-    STATE.pin = pin;
-    await carregarDadosEquipe();
+    if (!pin) return toast('Digite o PIN.');
+    fecharModal('modalPin');
+    setSaving(true);
+    try {
+      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(pin)}`);
+      const data = await res.json();
+      if (!data.ok) {
+        toast(data.erro || 'PIN incorreto.');
+        return;
+      }
+      state.pinEquipe = pin;
+      sessionStorage.setItem('pin_equipe', pin);
+      aplicarDadosEquipe(data);
+      entrarModoEquipeUI();
+      toast('✅ Modo Equipe ativado');
+    } catch (e) {
+      toast('Erro ao validar PIN.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function entrarModoEquipeUI() {
+    document.getElementById('viewCliente').classList.add('hidden');
+    document.getElementById('viewEquipe').classList.remove('hidden');
+    document.getElementById('btnAbrirEquipe').classList.add('hidden');
+    document.getElementById('btnSairEquipe').classList.remove('hidden');
+    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Painel da Equipe`;
+    carregarEquipe(false);
   }
 
   function sairEquipe() {
-    STATE.pin = '';
-    STATE.modo = 'CLIENTE';
-    sessionStorage.removeItem('comanda_pin');
-    clearInterval(syncTimer);
-    render();
+    state.pinEquipe = '';
+    sessionStorage.removeItem('pin_equipe');
+    document.getElementById('viewEquipe').classList.add('hidden');
+    document.getElementById('viewCliente').classList.remove('hidden');
+    document.getElementById('btnAbrirEquipe').classList.remove('hidden');
+    document.getElementById('btnSairEquipe').classList.add('hidden');
+    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Cardápio Digital`;
   }
 
-  async function carregarDadosEquipe(silencioso = false) {
-    if (!silencioso) document.getElementById('loaderScreen').style.display = 'flex';
+  async function carregarEquipe(mostrarToast) {
+    if (!state.pinEquipe) return;
+    setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(STATE.pin)}`);
+      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(state.pinEquipe)}`);
       const data = await res.json();
       if (data.ok) {
-        STATE.dadosEquipe = data;
-        STATE.modo = 'EQUIPE';
-        sessionStorage.setItem('comanda_pin', STATE.pin);
-        fecharModal('modalLogin');
-        render();
-
-        // Inicia sincronização automática silenciosa a cada 15s
-        if (!syncTimer) {
-          syncTimer = setInterval(() => {
-            if (STATE.modo === 'EQUIPE' && !STATE.sincronizando) {
-              carregarDadosEquipe(true);
-            }
-          }, 15000);
-        }
-      } else {
-        mostrarToast(data.erro || 'PIN incorreto', true);
-        STATE.pin = '';
+        aplicarDadosEquipe(data);
+        if (mostrarToast) toast('Dados atualizados');
       }
-    } catch (e) {
-      if (!silencioso) mostrarToast('Erro ao conectar com o servidor', true);
     } finally {
-      document.getElementById('loaderScreen').style.display = 'none';
+      setSaving(false);
     }
   }
 
-  async function marcarPronto(idPedido) {
-    // Atualiza imediatamente na tela
-    const item = STATE.dadosEquipe.pedidos.find(p => p.id === idPedido);
-    if (item) item.status = 'PRONTO';
-    render();
-    mostrarToast('✓ Pedido marcado como pronto');
+  function aplicarDadosEquipe(data) {
+    state.pedidosEquipe = data.pedidos || [];
+    state.comandasAtivas = data.comandas_ativas || [];
+    state.resumoCaixa = data.resumo || { faturamento: 0, fechadas: 0 };
 
-    // Salva na planilha em segundo plano
-    fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'atualizar_status_preparo', id_pedido: idPedido, novo_status: 'PRONTO', pin: STATE.pin })
-    });
+    renderizarAlertaClientesNovos();
+    atualizarBadgeFila();
+    renderizarFilaPreparo();
+    renderizarFichasAbertas();
+    atualizarSelectCaixa();
+    document.getElementById('admFaturamento').textContent = formatarMoeda(state.resumoCaixa.faturamento);
+    document.getElementById('admFechadas').textContent = state.resumoCaixa.fechadas;
   }
 
-  function verFichaCaixa() {
-    const num = String(document.getElementById('buscaFichaCaixa').value || '').padStart(3, '0');
-    const itens = STATE.dadosEquipe.pedidos.filter(p => p.ficha === num);
-    const box = document.getElementById('resultadoCaixa');
-
-    if (!itens.length) {
-      box.innerHTML = `<div class="card muted">Ficha #${num} está livre (sem consumo).</div>`;
+  function renderizarAlertaClientesNovos() {
+    const novos = state.pedidosEquipe.filter(p => p.ficha === 'NOVO');
+    const el = document.getElementById('alertaClientesNovos');
+    if (!novos.length) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
       return;
     }
 
-    const subtotal = itens.reduce((s, i) => s + i.subtotal, 0);
-    const taxa = subtotal * (STATE.config.taxa_servico / 100);
+    // Agrupa por nome do cliente
+    const grupos = {};
+    novos.forEach(p => {
+      const chave = p.nome_cliente || 'Cliente sem nome';
+      if (!grupos[chave]) grupos[chave] = { nome: chave, obs: p.observacao, qtd: 0 };
+      grupos[chave].qtd += p.qtd;
+    });
 
-    box.innerHTML = `
-      <div class="card">
-        <div class="row-between" style="margin-bottom:10px;">
-          <h3>Ficha #${num}</h3>
-          <span class="prod-preco">Subtotal: ${moeda(subtotal)}</span>
+    el.classList.remove('hidden');
+    el.innerHTML = Object.values(grupos).map(g => `
+      <div class="card card-alert-novo flex-between" style="flex-wrap:wrap;">
+        <div>
+          <span class="badge badge-client">🆕 CLIENTE AGUARDANDO FICHA FÍSICA</span>
+          <div style="margin-top:4px;">
+            <strong>${g.nome}</strong> • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item pedido' : 'itens pedidos'})
+          </div>
         </div>
-        ${itens.map(i => `<div class="row-between muted" style="padding:4px 0;"><span>${i.qtd}x ${i.nome}</span><span>${moeda(i.subtotal)}</span></div>`).join('')}
-        <hr style="border-color:var(--border); margin:12px 0;">
-        <label class="muted">Taxa de Serviço (${STATE.config.taxa_servico}% sugerida):</label>
-        <input id="cxTaxa" class="input" type="number" step="0.01" value="${taxa.toFixed(2)}">
-        <label class="muted">Desconto (R$):</label>
-        <input id="cxDesc" class="input" type="number" step="0.01" value="0">
-        <select id="cxPagto" class="input">
-          <option value="PIX">PIX</option>
-          <option value="CREDITO">Cartão de Crédito</option>
-          <option value="DEBITO">Cartão de Débito</option>
-          <option value="DINHEIRO">Dinheiro</option>
-        </select>
-        <button class="btn btn-primary" onclick="confirmarFechamento('${num}')">Receber e Liberar Ficha #${num}</button>
+        <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovo('${g.nome.replace(/'/g, "\\'")}', '${(g.obs || '').replace(/'/g, "\\'")}')">
+          🎟️ Entregar Ficha Física
+        </button>
       </div>
-    `;
+    `).join('');
   }
 
-  async function confirmarFechamento(numFicha) {
-    const taxa = Number(document.getElementById('cxTaxa').value || 0);
-    const desconto = Number(document.getElementById('cxDesc').value || 0);
-    const forma = document.getElementById('cxPagto').value;
+  function abrirModalVincularNovo(nome, obs) {
+    state.clienteNovoAlvo = { nome, obs };
+    document.getElementById('descVincularNovo').innerHTML =
+      `Cliente: <strong>${nome}</strong> (${obs || 'Sem setor'}). Digite o número da ficha física entregue a ele:`;
+    document.getElementById('inputNovaFichaVincular').value = '';
+    abrirModal('modalVincularNovo');
+    setTimeout(() => document.getElementById('inputNovaFichaVincular').focus(), 100);
+  }
 
-    document.getElementById('loaderScreen').style.display = 'flex';
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'fechar_comanda', numero_ficha: numFicha, taxa_servico: taxa, desconto, forma_pagamento: forma, pin: STATE.pin })
+  async function confirmarVinculoNovo() {
+    const novaFicha = normalizarFicha(document.getElementById('inputNovaFichaVincular').value);
+    if (!novaFicha || novaFicha === 'NOVO') return toast('Informe uma ficha válida (001 a 300).');
+
+    const alvo = state.clienteNovoAlvo;
+    fecharModal('modalVincularNovo');
+
+    // Optimistic UI: Atualiza imediatamente na tela
+    state.pedidosEquipe.forEach(p => {
+      if (p.ficha === 'NOVO' && (p.nome_cliente || '').toLowerCase() === alvo.nome.toLowerCase()) {
+        p.ficha = novaFicha;
+      }
     });
-    const data = await res.json();
-    if (data.ok) {
-      mostrarToast(`✓ Ficha #${numFicha} fechada (${moeda(data.total_pago)})`);
-      await carregarDadosEquipe(true);
-    } else {
-      mostrarToast(data.erro || 'Erro ao fechar', true);
-      document.getElementById('loaderScreen').style.display = 'none';
+    state.comandasAtivas.push({ numero: novaFicha, nome_cliente: alvo.nome, observacao: alvo.obs });
+    renderizarAlertaClientesNovos();
+    renderizarFilaPreparo();
+    renderizarFichasAbertas();
+    atualizarSelectCaixa();
+    toast(`✅ Ficha #${novaFicha} vinculada a ${alvo.nome}!`);
+
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'vincular_ficha_novo',
+          pin: state.pinEquipe,
+          nome_cliente: alvo.nome,
+          observacao: alvo.obs,
+          nova_ficha: novaFicha
+        })
+      });
+    } finally {
+      setSaving(false);
     }
   }
 
-  async function salvarConfigs() {
-    document.getElementById('loaderScreen').style.display = 'flex';
-    await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'salvar_config_sistema',
-        pin: STATE.pin,
-        nome_estabelecimento: document.getElementById('cfgNome').value,
-        taxa_servico: Number(document.getElementById('cfgTaxa').value || 0),
-        cliente_pede_direto: document.getElementById('cfgClientePede').checked
-      })
-    });
-    localStorage.removeItem('cache_comanda_v1');
-    mostrarToast('✓ Configurações salvas!');
-    await init();
-    await carregarDadosEquipe(true);
+  function mudarAbaEquipe(aba) {
+    ['abaGarcom', 'abaFila', 'abaFichas', 'abaCaixa', 'abaAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['tabBtnGarcom', 'tabBtnFila', 'tabBtnFichas', 'tabBtnCaixa', 'tabBtnAdmin'].forEach(id => document.getElementById(id).classList.remove('active'));
+    const map = {
+      garcom: ['abaGarcom', 'tabBtnGarcom'],
+      fila: ['abaFila', 'tabBtnFila'],
+      fichas: ['abaFichas', 'tabBtnFichas'],
+      caixa: ['abaCaixa', 'tabBtnCaixa'],
+      admin: ['abaAdmin', 'tabBtnAdmin']
+    };
+    document.getElementById(map[aba][0]).classList.remove('hidden');
+    document.getElementById(map[aba][1]).classList.add('active');
   }
 
-  async function salvarItemCardapio() {
-    const nome = document.getElementById('itemNome').value.trim();
-    const preco = Number(document.getElementById('itemPreco').value || 0);
-    if (!nome || preco <= 0) return mostrarToast('Preencha nome e preço', true);
-
-    document.getElementById('loaderScreen').style.display = 'flex';
-    await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'salvar_item_cardapio',
-        pin: STATE.pin,
-        item: {
-          codigo: document.getElementById('itemCod').value.trim(),
-          nome,
-          categoria: document.getElementById('itemCat').value.trim() || 'Geral',
-          descricao: document.getElementById('itemDesc').value.trim(),
-          preco,
-          destino: document.getElementById('itemDest').value,
-          foto: document.getElementById('itemFoto').value.trim(),
-          ativo: true
-        }
-      })
+  // ==================== GARÇOM ====================
+  function selecionarSetorGarcom(setor) {
+    state.setorGarcom = setor;
+    document.querySelectorAll('#garSetorPills .sector-pill').forEach(b => {
+      b.classList.toggle('active', b.textContent.includes(setor));
     });
-    localStorage.removeItem('cache_comanda_v1');
-    mostrarToast('✓ Item salvo no cardápio!');
-    await init();
-    await carregarDadosEquipe(true);
   }
 
-  async function encerrarEvento() {
-    if (!confirm('Tem certeza? Isso vai arquivar o histórico atual e zerar o consumo de todas as 300 fichas.')) return;
-    document.getElementById('loaderScreen').style.display = 'flex';
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'encerrar_evento', pin: STATE.pin })
-    });
-    const data = await res.json();
-    mostrarToast(`✓ Backup criado: ${data.backup}`);
-    await carregarDadosEquipe(true);
+  function aoDigitarFichaGarcom() {
+    const num = normalizarFicha(document.getElementById('garFicha').value);
+    if (!num || num === 'NOVO') return;
+    const existente = state.comandasAtivas.find(c => c.numero === num);
+    if (existente) {
+      if (existente.nome_cliente) document.getElementById('garNome').value = existente.nome_cliente;
+      if (existente.observacao) aplicarLocalNaUI(existente.observacao, 'GAR');
+    }
+  }
+
+  function limparFormGarcom() {
+    document.getElementById('garFicha').value = '';
+    document.getElementById('garNome').value = '';
+    document.getElementById('garDetalhe').value = '';
+    selecionarSetorGarcom('Beer');
+  }
+
+  async function salvarApenasIdentificacaoGarcom() {
+    const num = normalizarFicha(document.getElementById('garFicha').value);
+    const nome = document.getElementById('garNome').value.trim();
+    const det = document.getElementById('garDetalhe').value.trim();
+    if (!num || num === 'NOVO') return toast('Informe o número da ficha (001 a 300).');
+    if (!nome && !det) return toast('Informe o nome ou detalhe do local.');
+
+    const localFinal = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
+    const idx = state.comandasAtivas.findIndex(c => c.numero === num);
+    if (idx >= 0) {
+      state.comandasAtivas[idx].nome_cliente = nome || state.comandasAtivas[idx].nome_cliente;
+      state.comandasAtivas[idx].observacao = localFinal;
+    } else {
+      state.comandasAtivas.push({ numero: num, nome_cliente: nome, observacao: localFinal });
+    }
+    renderizarFichasAbertas();
+    toast(`✅ Ficha #${num} identificada (${localFinal})`);
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'identificar_ficha',
+          pin: state.pinEquipe,
+          numero_ficha: num,
+          nome_cliente: nome,
+          observacao: localFinal
+        })
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function renderizarCardapioGarcom() {
+    const cats = ['TODAS', ...new Set(state.cardapio.map(p => p.categoria))];
+    document.getElementById('garCategorias').innerHTML = cats.map(c =>
+      `<button class="tab-btn ${state.catGarcom === c ? 'active' : ''}" onclick="state.catGarcom='${c}'; renderizarCardapioGarcom()">${c}</button>`
+    ).join('');
+
+    const filtrados = state.catGarcom === 'TODAS' ? state.cardapio : state.cardapio.filter(p => p.categoria === state.catGarcom);
+    document.getElementById('garListaProdutos').innerHTML = filtrados.map(p => {
+      const qtd = state.carrinhoGarcom[p.codigo] || 0;
+      const destLabel = (p.destino || 'COZINHA').toUpperCase();
+      return `
+        <div class="prod-card">
+          <div class="prod-info">
+            <div class="prod-name">${p.nome} <span class="prod-badge">${destLabel}</span></div>
+            <div class="prod-price">${formatarMoeda(p.preco)}</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="alterarCarrinho('EQUIPE', '${p.codigo}', -1)">-</button>
+            <span class="qty-val">${qtd}</span>
+            <button class="qty-btn" onclick="alterarCarrinho('EQUIPE', '${p.codigo}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ==================== FILA DE PREPARO ====================
+  function setFiltroFila(filtro) {
+    state.filtroFila = filtro;
+    document.getElementById('filtroDestTodos').className = 'tab-btn ' + (filtro === 'TODOS' ? 'active' : '');
+    document.getElementById('filtroDestCozinha').className = 'tab-btn ' + (filtro === 'COZINHA' ? 'active-blue' : '');
+    document.getElementById('filtroDestBar').className = 'tab-btn ' + (filtro === 'BAR' ? 'active' : '');
+    document.getElementById('filtroDestCliente').className = 'tab-btn ' + (filtro === 'SO_CLIENTE' ? 'active-amber' : '');
+    renderizarFilaPreparo();
+  }
+
+  function atualizarBadgeFila() {
+    const pendentes = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE').length;
+    document.getElementById('badgeQtdFila').textContent = pendentes > 0 ? `(${pendentes})` : '';
+  }
+
+  function renderizarFilaPreparo() {
+    let lista = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE');
+
+    if (state.filtroFila === 'COZINHA') lista = lista.filter(p => (p.destino || '').toUpperCase() === 'COZINHA');
+    else if (state.filtroFila === 'BAR') lista = lista.filter(p => (p.destino || '').toUpperCase() === 'BAR');
+    else if (state.filtroFila === 'SO_CLIENTE') lista = lista.filter(p => (p.origem || '').toUpperCase() === 'CLIENTE');
+
+    const container = document.getElementById('listaFilaPreparo');
+    if (!lista.length) {
+      container.innerHTML = `<div class="card text-muted" style="text-align:center;">Nenhum pedido pendente neste filtro.</div>`;
+      return;
+    }
+
+    container.innerHTML = lista.map(p => {
+      const isCliente = (p.origem || '').toUpperCase() === 'CLIENTE';
+      const isBar = (p.destino || '').toUpperCase() === 'BAR';
+      const proxStatus = p.status === 'PENDENTE' ? 'PREPARANDO' : 'ENTREGUE';
+      const btnTexto = p.status === 'PENDENTE' ? '🔥 Iniciar Preparo' : '✅ Marcar Entregue';
+      const btnClass = p.status === 'PENDENTE' ? 'btn-amber' : 'btn-green';
+      const labelFicha = p.ficha === 'NOVO' ? '🆕 SEM FICHA' : `Ficha #${p.ficha}`;
+
+      return `
+        <div class="order-card ${isCliente ? 'from-client' : ''}">
+          <div class="flex-between" style="flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:1rem;">${labelFicha}</strong>
+              ${p.nome_cliente ? ` — <strong>${p.nome_cliente}</strong>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge ${isBar ? 'badge-dest-bar' : 'badge-dest-coz'}">${isBar ? '🍺 BAR' : '🍳 COZINHA'}</span>
+              ${isCliente
+                ? `<span class="badge badge-client">📱 PEDIDO DO CLIENTE</span>`
+                : `<span class="badge badge-staff">🧾 Garçom</span>`
+              }
+            </div>
+          </div>
+
+          <div class="text-muted mt-2">
+            📍 Local: <strong style="color:#fff;">${p.observacao || 'Não informado'}</strong> • 🕒 ${p.hora}
+          </div>
+
+          <div style="font-size:1.05rem; font-weight:700; margin:8px 0;">
+            ${p.qtd}x ${p.nome}
+          </div>
+
+          <div class="flex-between">
+            <span class="badge" style="background:var(--card-2); color:var(--muted);">Status: ${p.status}</span>
+            <button class="btn ${btnClass} btn-sm" onclick="avancarStatusPedido('${p.id}', '${proxStatus}')">
+              ${btnTexto}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function avancarStatusPedido(idPedido, novoStatus) {
+    const item = state.pedidosEquipe.find(p => p.id === idPedido);
+    if (item) item.status = novoStatus;
+    atualizarBadgeFila();
+    renderizarFilaPreparo();
+
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'atualizar_status_preparo',
+          pin: state.pinEquipe,
+          id_pedido: idPedido,
+          novo_status: novoStatus
+        })
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // ==================== FICHAS ABERTAS ====================
+  function renderizarFichasAbertas() {
+    const termo = (document.getElementById('buscaFichaInput').value || '').toLowerCase().trim();
+    const filtradas = state.comandasAtivas.filter(c =>
+      !termo ||
+      c.numero.includes(termo) ||
+      (c.nome_cliente || '').toLowerCase().includes(termo) ||
+      (c.observacao || '').toLowerCase().includes(termo)
+    );
+
+    const el = document.getElementById('listaFichasAbertas');
+    if (!filtradas.length) {
+      el.innerHTML = `<div class="card text-muted" style="text-align:center;">Nenhuma ficha aberta encontrada.</div>`;
+      return;
+    }
+
+    el.innerHTML = filtradas.map(c => {
+      const temPedidoCliente = state.pedidosEquipe.some(p => p.ficha === c.numero && (p.origem || '').toUpperCase() === 'CLIENTE');
+      return `
+        <div class="card flex-between ${temPedidoCliente ? 'card-alert-novo' : ''}">
+          <div>
+            <strong>Ficha #${c.numero}</strong> ${c.nome_cliente ? `— ${c.nome_cliente}` : ''}
+            ${temPedidoCliente ? `<span class="badge badge-client" style="margin-left:6px;">📱 Pediu pelo celular</span>` : ''}
+            <div class="text-muted">📍 ${c.observacao || 'Sem local'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="irParaPedidoFicha('${c.numero}')">+ Pedido</button>
+            <button class="btn btn-green btn-sm" onclick="irParaCaixaFicha('${c.numero}')">Caixa</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function irParaPedidoFicha(num) {
+    document.getElementById('garFicha').value = num;
+    aoDigitarFichaGarcom();
+    mudarAbaEquipe('garcom');
+  }
+
+  function irParaCaixaFicha(num) {
+    mudarAbaEquipe('caixa');
+    document.getElementById('caixaFichaInput').value = num;
+    renderizarResumoCaixa();
+  }
+
+  // ==================== CAIXA ====================
+  function atualizarSelectCaixa() {
+    const fichasComConsumo = [...new Set(state.pedidosEquipe.filter(p => p.ficha !== 'NOVO').map(p => p.ficha))].sort();
+    const sel = document.getElementById('caixaSelectAbertas');
+    sel.innerHTML = `<option value="">-- Selecione (${fichasComConsumo.length} abertas) --</option>` +
+      fichasComConsumo.map(f => {
+        const info = state.comandasAtivas.find(c => c.numero === f);
+        const label = info && info.nome_cliente ? `Ficha #${f} - ${info.nome_cliente}` : `Ficha #${f}`;
+        return `<option value="${f}">${label}</option>`;
+      }).join('');
+  }
+
+  function selecionarFichaCaixa(val) {
+    if (!val) return;
+    document.getElementById('caixaFichaInput').value = val;
+    renderizarResumoCaixa();
+  }
+
+  function renderizarResumoCaixa() {
+    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    const box = document.getElementById('boxDetalhesCaixa');
+    if (!num || num === 'NOVO') {
+      box.classList.add('hidden');
+      return;
+    }
+
+    const itens = state.pedidosEquipe.filter(p => p.ficha === num);
+    if (!itens.length) {
+      box.classList.add('hidden');
+      return;
+    }
+
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+    document.getElementById('cxTituloFicha').textContent = `Ficha #${num}`;
+    document.getElementById('cxClienteLocal').textContent =
+      `${info.nome_cliente || 'Cliente não identificado'} • ${info.observacao || 'Sem local'}`;
+    document.getElementById('cxQtdItens').textContent = `${itens.length} lançamentos`;
+
+    let sub = 0;
+    document.getElementById('cxListaItens').innerHTML = itens.map(it => {
+      const valorLinha = Number(it.subtotal || (it.qtd * it.preco) || 0);
+      sub += valorLinha;
+      const tagOrigem = (it.origem || '').toUpperCase() === 'CLIENTE'
+        ? `<span class="badge badge-client" style="font-size:0.65rem;">📱 Cliente</span>`
+        : `<span class="badge badge-staff" style="font-size:0.65rem;">🧾 Garçom</span>`;
+      return `<div class="flex-between" style="padding:4px 0; border-bottom:1px dashed var(--border);">
+        <span>${it.qtd}x ${it.nome} ${tagOrigem}</span>
+        <span>${formatarMoeda(valorLinha)}</span>
+      </div>`;
+    }).join('');
+
+    const taxaPerc = Number(state.config.taxa_servico || 0);
+    const taxaSugerida = Number(((sub * taxaPerc) / 100).toFixed(2));
+
+    document.getElementById('cxSubtotal').dataset.valor = sub;
+    document.getElementById('cxSubtotal').value = formatarMoeda(sub);
+    document.getElementById('cxTaxa').value = taxaSugerida;
+    document.getElementById('cxDesconto').value = 0;
+    recalcularTotalCaixa();
+    box.classList.remove('hidden');
+  }
+
+  function recalcularTotalCaixa() {
+    const sub = Number(document.getElementById('cxSubtotal').dataset.valor || 0);
+    const taxa = Number(document.getElementById('cxTaxa').value || 0);
+    const desc = Number(document.getElementById('cxDesconto').value || 0);
+    const total = Math.max(0, sub + taxa - desc);
+    document.getElementById('cxTotalFinal').dataset.valor = total;
+    document.getElementById('cxTotalFinal').value = formatarMoeda(total);
+  }
+
+  async function confirmarFechamentoCaixa() {
+    const num = normalizarFicha(document.getElementById('caixaFichaInput').value);
+    if (!num || num === 'NOVO') return;
+
+    const taxa = Number(document.getElementById('cxTaxa').value || 0);
+    const desconto = Number(document.getElementById('cxDesconto').value || 0);
+    const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const pagamento = document.getElementById('cxPagamento').value;
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+
+    state.pedidosEquipe = state.pedidosEquipe.filter(p => p.ficha !== num);
+    state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
+    state.resumoCaixa.faturamento += totalPago;
+    state.resumoCaixa.fechadas += 1;
+
+    document.getElementById('caixaFichaInput').value = '';
+    document.getElementById('boxDetalhesCaixa').classList.add('hidden');
+    atualizarBadgeFila();
+    renderizarFilaPreparo();
+    renderizarFichasAbertas();
+    atualizarSelectCaixa();
+    document.getElementById('admFaturamento').textContent = formatarMoeda(state.resumoCaixa.faturamento);
+    document.getElementById('admFechadas').textContent = state.resumoCaixa.fechadas;
+
+    toast(`✅ Ficha #${num} fechada (${formatarMoeda(totalPago)} no ${pagamento})!`);
+    setSaving(true);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'fechar_comanda',
+          pin: state.pinEquipe,
+          numero_ficha: num,
+          nome_cliente: info.nome_cliente || '',
+          taxa_servico: taxa,
+          desconto: desconto,
+          forma_pagamento: pagamento
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) toast(data.erro || 'Aviso ao sincronizar fechamento.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // ==================== ADMIN ====================
+  async function salvarConfigAdmin() {
+    const nome = document.getElementById('admNomeBar').value.trim();
+    const taxa = Number(document.getElementById('admTaxa').value || 0);
+    const pede = document.getElementById('admClientePede').checked;
+
+    state.config.nome_estabelecimento = nome;
+    state.config.taxa_servico = taxa;
+    state.config.cliente_pede_direto = pede;
+    document.getElementById('headerNome').textContent = nome;
+
+    toast('✅ Configurações salvas!');
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'salvar_config_sistema',
+          pin: state.pinEquipe,
+          nome_estabelecimento: nome,
+          taxa_servico: taxa,
+          cliente_pede_direto: pede
+        })
+      });
+    } finally {
+      setSaving(false);
+    }
   }
 
   init();
