@@ -6,7 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Café e Trago — Comanda Digital</title>
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Café e Trago — Comanda Digital v3.5</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -16,7 +18,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #10b981;
-      --green-dark: #059669;
       --amber: #f59e0b;
       --orange: #f97316;
       --orange-bg: rgba(249, 115, 22, 0.14);
@@ -59,48 +60,20 @@
       align-items: center;
       gap: 8px;
     }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--green);
-      background: var(--card-2);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      overflow: hidden;
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--green); background: var(--card-2); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden;
     }
-    .brand-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-    .brand h1 { font-size: 1.08rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand p { font-size: 0.74rem; color: var(--muted); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .brand h1 { font-size: 1.06rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      -webkit-appearance: none;
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.08s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; -webkit-appearance: none;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -118,11 +91,7 @@
     .container { max-width: 880px; margin: 0 auto; padding: 12px; }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .card-highlight {
       border: 1.5px solid var(--green);
@@ -147,14 +116,8 @@
     }
 
     .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -164,92 +127,45 @@
     }
 
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    /* font-size: 16px evita zoom automático no iPhone / iOS Safari */
     input, select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 16px;
-      outline: none;
-      -webkit-appearance: none;
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 16px; outline: none; -webkit-appearance: none;
     }
     input:focus, select:focus { border-color: var(--green); }
     input[readonly], input:disabled { opacity: 0.65; background: #0f172a; }
 
     .sector-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .sector-pill {
-      padding: 9px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 0.86rem; font-weight: 600; cursor: pointer;
     }
-    .sector-pill.active {
-      background: var(--green);
-      color: #042f1e;
-      border-color: var(--green);
-    }
+    .sector-pill.active { background: var(--green); color: #042f1e; border-color: var(--green); }
 
     .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      white-space: nowrap;
-      padding: 9px 14px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
+      white-space: nowrap; padding: 9px 14px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--border); color: var(--muted); font-size: 0.84rem; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--green); color: #042f1e; border-color: var(--green); }
     .tab-btn.tab-cozinha { border-color: rgba(249,115,22,0.5); color: #fdba74; }
     .tab-btn.tab-cozinha.active { background: var(--orange); color: #fff; border-color: var(--orange); }
     .tab-btn.tab-copa { border-color: rgba(232,121,249,0.5); color: #f0abfc; }
     .tab-btn.tab-copa.active {
-      background: var(--neon-purple);
-      color: #fff;
-      border-color: var(--neon-purple-bright);
+      background: var(--neon-purple); color: #fff; border-color: var(--neon-purple-bright);
       box-shadow: 0 0 12px rgba(192,38,211,0.55);
     }
 
     .prod-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .prod-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: var(--card-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 52px; height: 52px; border-radius: 12px; background: var(--card-2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; overflow: hidden;
     }
     .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
     .prod-info { flex: 1; min-width: 0; }
@@ -259,66 +175,34 @@
 
     .qty-box { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .qty-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: #fff;
-      font-size: 1.15rem;
-      font-weight: 700;
-      cursor: pointer;
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
     }
     .qty-btn-mini {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: #fff;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .qty-val { min-width: 22px; text-align: center; font-weight: 700; }
 
     .order-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 11px;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px;
     }
     .order-card.theme-cozinha {
-      border-color: var(--orange);
-      border-left: 6px solid var(--orange);
+      border-color: var(--orange); border-left: 6px solid var(--orange);
       background: linear-gradient(90deg, var(--orange-bg) 0%, var(--card) 55%);
     }
     .order-card.theme-copa {
-      border-color: var(--neon-purple);
-      border-left: 6px solid var(--neon-purple-bright);
+      border-color: var(--neon-purple); border-left: 6px solid var(--neon-purple-bright);
       background: linear-gradient(90deg, var(--neon-purple-bg) 0%, var(--card) 55%);
       box-shadow: 0 0 14px rgba(192,38,211,0.16);
     }
-    .order-card.stage-preparo {
-      border-color: var(--red) !important;
-      box-shadow: 0 0 14px rgba(239,68,68,0.22);
-    }
-    .order-card.stage-pronto {
-      border-color: var(--green) !important;
-      box-shadow: 0 0 14px rgba(16,185,129,0.25);
-    }
+    .order-card.stage-preparo { border-color: var(--red) !important; box-shadow: 0 0 14px rgba(239,68,68,0.22); }
+    .order-card.stage-pronto { border-color: var(--green) !important; box-shadow: 0 0 14px rgba(16,185,129,0.25); }
 
     .badge {
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      display: inline-block;
+      font-size: 0.71rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      text-transform: uppercase; display: inline-block;
     }
     .badge-client { background: var(--amber); color: #1f1300; }
     .badge-staff { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
@@ -329,107 +213,47 @@
     .badge-st-pronto { background: var(--green); color: #042f1e; }
 
     .alert-box-red {
-      background: var(--red-bg);
-      border: 1.5px solid var(--red);
-      color: #fecaca;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      margin-top: 10px;
+      background: var(--red-bg); border: 1.5px solid var(--red); color: #fecaca;
+      padding: 12px; border-radius: 12px; font-size: 0.86rem; margin-top: 10px;
     }
 
     .troco-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08); border: 1.5px solid rgba(16, 185, 129, 0.45);
     }
-    .notas-rapidas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .notas-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .nota-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
-    .nota-btn:hover { border-color: var(--green); color: var(--green); }
 
     .floating-bar {
-      position: fixed;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 856px;
-      background: var(--green);
-      color: #042f1e;
-      padding: 14px 18px;
-      border-radius: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.55);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      cursor: pointer;
-      z-index: 45;
+      position: fixed; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 856px; background: var(--green); color: #042f1e;
+      padding: 14px 18px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700; cursor: pointer; z-index: 45;
     }
 
     .toast {
-      position: fixed;
-      top: calc(70px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid var(--green);
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      z-index: 120;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-      display: none;
-      max-width: 92vw;
-      text-align: center;
+      position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--green); color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 0.86rem; font-weight: 600; z-index: 120;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45); display: none; max-width: 92vw; text-align: center;
     }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 90;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 90;
     }
     .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 440px;
-      padding: 18px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 440px; padding: 18px; max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     .hidden { display: none !important; }
     .text-muted { color: var(--muted); font-size: 0.82rem; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sync-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
-    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
     .sync-dot.saving { background: var(--amber); animation: pulse 0.7s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
@@ -445,7 +269,11 @@
     <div class="brand-logo" id="headerLogoBox">🍺</div>
     <div class="brand">
       <h1 id="headerNome">Café e Trago</h1>
-      <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Comanda Digital v3.4</p>
+      <p id="headerSub">
+        <span class="sync-dot" id="syncDot"></span>
+        <span>App v3.5</span>
+        <span id="statusConexaoBackend" style="color:var(--amber);">• Conectando Sheets...</span>
+      </p>
     </div>
   </div>
   <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
@@ -456,6 +284,13 @@
 </header>
 
 <div id="toast" class="toast"></div>
+
+<!-- BANNER DE ALERTA SE O APPS SCRIPT ESTIVER DESATUALIZADO -->
+<div id="bannerAvisoVersao" class="container hidden" style="padding-bottom:0;">
+  <div class="alert-box-red" style="margin-top:0;">
+    ⚠️ <strong>Atenção:</strong> O link do Google Sheets ainda está respondendo uma versão antiga (<span id="lblVersaoRemota">?</span>). No Apps Script, clique em <strong>Implantar &gt; Gerenciar implantações &gt; Editar (lápis) &gt; Versão: Nova versão &gt; Implantar</strong>.
+  </div>
+</div>
 
 <!-- ==================== MODO CLIENTE ==================== -->
 <main id="viewCliente" class="container">
@@ -529,7 +364,7 @@
     </div>
   </section>
 
-  <!-- Catálogo oculto até o cliente concluir o cadastro inicial -->
+  <!-- Catálogo oculto até concluir cadastro -->
   <div id="secCatalogoCliente" class="hidden">
     <div class="tabs" id="cliCategorias"></div>
     <div id="cliListaProdutos"></div>
@@ -620,7 +455,7 @@
     </div>
   </section>
 
-  <!-- ABA 2: COZINHA (LARANJA) -->
+  <!-- ABA 2: COZINHA -->
   <section id="abaCozinha" class="hidden">
     <div class="card card-cozinha">
       <div class="flex-between">
@@ -634,7 +469,7 @@
     <div id="listaFilaCozinha"></div>
   </section>
 
-  <!-- ABA 3: COPA (ROXO NEON) -->
+  <!-- ABA 3: COPA -->
   <section id="abaCopa" class="hidden">
     <div class="card card-copa">
       <div class="flex-between">
@@ -692,11 +527,10 @@
         <div id="cxListaItens" class="mt-2" style="background:var(--bg); padding:10px; border-radius:10px; font-size:0.86rem;"></div>
         <div id="cxAlertaBloqueio" class="alert-box-red hidden"></div>
 
-        <!-- AVISO / AÇÃO QUANDO COMANDA NÃO TEM CONSUMO -->
         <div id="cxBoxSemConsumo" class="hidden mt-3">
           <div style="background:rgba(245,158,11,0.12); border:1px solid var(--amber); border-radius:10px; padding:12px; font-size:0.85rem; color:#fde68a;">
             ⚠️ Esta comanda está aberta sem nenhum consumo lançado.
-            <div id="cxMsgSemConsumoGarcom" class="mt-2">Somente o <strong>Administrador</strong> pode excluir/cancelar uma comanda para liberar este número.</div>
+            <div class="mt-2">Somente o <strong>Administrador</strong> pode excluir/cancelar uma comanda para liberar este número.</div>
             <button type="button" id="btnAdminCancelarNoCaixa" class="btn btn-red btn-block mt-3 hidden" onclick="abrirModalCancelarComanda(document.getElementById('caixaComandaInput').value)">
               🗑️ Excluir / Cancelar Comanda Sem Consumo (Admin)
             </button>
@@ -765,7 +599,7 @@
     </div>
   </section>
 
-  <!-- ABA 6: ADMIN & AUDITORIA (EXCLUSIVO PIN ADMIN) -->
+  <!-- ABA 6: ADMIN -->
   <section id="abaAdmin" class="hidden">
     <div class="grid-2">
       <div class="card">
@@ -778,13 +612,12 @@
       </div>
     </div>
 
-    <!-- ENCERRAR TURNO / EVENTO E SALVAR BACKUP -->
     <div class="card card-danger">
       <div class="section-title">
         <span style="color:#fca5a5;">🗂️ Encerrar Turno / Evento & Salvar no Backup</span>
       </div>
       <p class="text-muted" style="margin-bottom:10px;">
-        Salva todas as comandas fechadas e itens vendidos deste turno nas abas de histórico/backup da planilha e zera o caixa atual para iniciar o próximo turno. Comandas ainda abertas permanecem ativas.
+        Salva todas as comandas fechadas e itens vendidos deste turno nas abas de histórico/backup da planilha e zera o caixa atual para iniciar o próximo turno.
       </p>
       <div class="grid-2">
         <div>
@@ -807,7 +640,6 @@
       </button>
     </div>
 
-    <!-- HISTÓRICO DE TURNOS ENCERRADOS -->
     <div class="card">
       <div class="section-title"><span>📚 Histórico de Turnos / Eventos Salvos</span></div>
       <div style="overflow-x:auto;">
@@ -903,7 +735,7 @@
   </section>
 </main>
 
-<!-- MODAL PIN EQUIPE / ADMIN -->
+<!-- MODAIS -->
 <div id="modalPin" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
@@ -916,7 +748,6 @@
   </div>
 </div>
 
-<!-- MODAL CARRINHO -->
 <div id="modalCarrinho" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
@@ -933,7 +764,6 @@
   </div>
 </div>
 
-<!-- MODAL VINCULAR COMANDA FÍSICA -->
 <div id="modalVincularNovo" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
@@ -949,7 +779,6 @@
   </div>
 </div>
 
-<!-- MODAL EXCLUIR ITEM (EXCLUSIVO ADMIN) -->
 <div id="modalExcluirItemAdmin" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--red);">
     <div class="section-title">
@@ -973,7 +802,6 @@
   </div>
 </div>
 
-<!-- MODAL POP-UP CONFIRMAÇÃO DE FECHAMENTO DO CAIXA -->
 <div id="modalConfirmarCaixa" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--green);">
     <div class="section-title">
@@ -991,7 +819,6 @@
   </div>
 </div>
 
-<!-- MODAL POP-UP CANCELAR COMANDA SEM CONSUMO (ADMIN) -->
 <div id="modalCancelarComanda" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--red);">
     <div class="section-title">
@@ -1006,7 +833,6 @@
   </div>
 </div>
 
-<!-- MODAL POP-UP CONFIRMAÇÃO ENCERRAR TURNO / BACKUP -->
 <div id="modalConfirmarTurno" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--red);">
     <div class="section-title">
@@ -1024,8 +850,9 @@
 </div>
 
 <script>
-  const APP_VERSION = '3.4';
-  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_4';
+  const APP_VERSION = '3.5';
+  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_5';
+  // SE O APPS SCRIPT GERAR UMA NOVA URL AO IMPLANTAR, COLE ELA AQUI:
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
   try {
@@ -1073,28 +900,34 @@
     itemParaExcluirAdmin: null
   };
 
-  try {
-    state.pinEquipe = sessionStorage.getItem('pin_equipe') || '';
-  } catch (e) {}
+  try { state.pinEquipe = sessionStorage.getItem('pin_equipe') || ''; } catch (e) {}
+
+  function verificarVersaoBackend(versaoRemota) {
+    const statusEl = document.getElementById('statusConexaoBackend');
+    const bannerEl = document.getElementById('bannerAvisoVersao');
+    if (versaoRemota === APP_VERSION) {
+      statusEl.textContent = '• Sheets OK';
+      statusEl.style.color = 'var(--green)';
+      bannerEl.classList.add('hidden');
+    } else {
+      statusEl.textContent = `• Sheets v${versaoRemota || 'antiga'} (Desatualizado)`;
+      statusEl.style.color = 'var(--red)';
+      document.getElementById('lblVersaoRemota').textContent = versaoRemota || 'desconhecida';
+      bannerEl.classList.remove('hidden');
+    }
+  }
 
   function salvarCacheCardapioLocal(config, cardapio) {
     try {
-      localStorage.setItem(CACHE_KEY_MENU, JSON.stringify({
-        ts: Date.now(),
-        config: config,
-        cardapio: cardapio
-      }));
+      localStorage.setItem(CACHE_KEY_MENU, JSON.stringify({ ts: Date.now(), config: config, cardapio: cardapio }));
     } catch (e) {}
   }
 
   function carregarCacheCardapioLocal() {
     try {
       const raw = localStorage.getItem(CACHE_KEY_MENU);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch (e) {
-      return null;
-    }
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
   }
 
   function normalizarComanda(v) {
@@ -1110,15 +943,10 @@
 
   function mascaraTelefone(inp) {
     let v = inp.value.replace(/\D/g, '').slice(0, 11);
-    if (v.length > 10) {
-      v = v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-    } else if (v.length > 6) {
-      v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
-    } else if (v.length > 2) {
-      v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
-    } else if (v.length > 0) {
-      v = v.replace(/^(\d*)/, '($1');
-    }
+    if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+    else if (v.length > 0) v = v.replace(/^(\d*)/, '($1');
     inp.value = v;
   }
 
@@ -1168,7 +996,7 @@
     else atualizarDadosClienteSilencioso(true);
   }
 
-  // ==================== INICIALIZAÇÃO COM CACHE INTELIGENTE ====================
+  // ==================== INIT ====================
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get('f') || '';
@@ -1209,19 +1037,16 @@
       };
       document.getElementById('secCatalogoCliente').classList.remove('hidden');
       atualizarCardComandaClienteUI();
-      if (state.cardapio.length > 0) {
-        renderizarCardapioCliente();
-      }
+      if (state.cardapio.length > 0) renderizarCardapioCliente();
     }
 
-    if (state.pinEquipe) {
-      entrarModoEquipeUI();
-    }
+    if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
       const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}&_t=${Date.now()}`;
       const res = await fetch(url);
       const data = await res.json();
+      verificarVersaoBackend(data.versao);
       if (!data.ok) return;
 
       state.config = data.config || state.config;
@@ -1246,24 +1071,19 @@
       renderizarCardapioCliente();
       renderizarCardapioGarcom();
     } catch (e) {
-      if (!state.cardapio.length) {
-        toast('Erro de conexão ao carregar cardápio. Toque em ↻ para tentar novamente.');
-      }
+      document.getElementById('statusConexaoBackend').textContent = '• Sem rede';
+      document.getElementById('statusConexaoBackend').style.color = 'var(--red)';
     }
 
     setInterval(() => {
-      if (!state.pinEquipe && state.cadastroClienteConcluido) {
+      if (!state.pinEquipe && state.cadastroClienteConcluido && !document.hidden) {
         atualizarDadosClienteSilencioso(false);
       }
-    }, 5000);
+    }, 6000);
   }
 
   function aplicarComandaVinculadaNoCliente(comObj, itens) {
-    state.comandaCliente = {
-      ...(state.comandaCliente || {}),
-      ...comObj,
-      numero: normalizarComanda(comObj.numero)
-    };
+    state.comandaCliente = { ...(state.comandaCliente || {}), ...comObj, numero: normalizarComanda(comObj.numero) };
     state.itensComandaCliente = itens;
 
     document.getElementById('cliSemComanda').checked = false;
@@ -1297,12 +1117,8 @@
     const semCom = document.getElementById('cliSemComanda').checked;
     const inp = document.getElementById('cliComanda');
     inp.disabled = semCom;
-    if (semCom) {
-      inp.value = '';
-      inp.placeholder = 'Aguardando';
-    } else {
-      inp.placeholder = 'Ex: 015';
-    }
+    inp.value = semCom ? '' : inp.value;
+    inp.placeholder = semCom ? 'Aguardando' : 'Ex: 015';
   }
 
   function aplicarLocalNaUI(obsCompleta, alvo) {
@@ -1327,7 +1143,7 @@
     }
   }
 
-  // ==================== MODO CLIENTE ====================
+  // ==================== CLIENTE ====================
   function selecionarSetorCliente(setor) {
     state.setorCliente = setor;
     document.querySelectorAll('#cliSetorPills .sector-pill').forEach(b => {
@@ -1361,7 +1177,7 @@
     document.getElementById('secCatalogoCliente').classList.remove('hidden');
     atualizarCardComandaClienteUI();
     renderizarCardapioCliente();
-    toast(`✅ Dados atualizados! (${localFinal})`);
+    toast(`✅ Dados salvos! (${localFinal})`);
 
     setSaving(true);
     try {
@@ -1429,9 +1245,9 @@
           <div style="display:flex; align-items:center; gap:8px;">
             ${isPendente ? `
               <div style="display:inline-flex; align-items:center; gap:5px;">
-                <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('CLIENTE', '${it.id}', ${it.qtd - 1})" title="${it.qtd === 1 ? 'Remover item' : 'Diminuir'}">${it.qtd === 1 ? '🗑️' : '-'}</button>
+                <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('CLIENTE', '${it.id}', ${it.qtd - 1})">${it.qtd === 1 ? '🗑️' : '-'}</button>
                 <span style="font-weight:700; min-width:16px; text-align:center;">${it.qtd}</span>
-                <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('CLIENTE', '${it.id}', ${it.qtd + 1})" title="Aumentar">+</button>
+                <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('CLIENTE', '${it.id}', ${it.qtd + 1})">+</button>
               </div>
             ` : ''}
             <strong>${formatarMoeda(it.subtotal)}</strong>
@@ -1451,15 +1267,13 @@
     try {
       const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}&_t=${Date.now()}`);
       const data = await res.json();
+      verificarVersaoBackend(data.versao);
       if (data.ok) {
         if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
           const estavaAguardando = !state.comandaCliente || state.comandaCliente.numero === 'NOVO';
           aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || []);
-          if (estavaAguardando) {
-            toast(`🎟️ Comanda física #${data.comanda.numero} vinculada!`);
-          } else if (mostrarToast) {
-            toast('✅ Consumo atualizado!');
-          }
+          if (estavaAguardando) toast(`🎟️ Comanda física #${data.comanda.numero} vinculada!`);
+          else if (mostrarToast) toast('✅ Consumo atualizado!');
         } else if (data.itens_comanda) {
           state.itensComandaCliente = data.itens_comanda;
           atualizarCardComandaClienteUI();
@@ -1471,16 +1285,15 @@
     }
   }
 
-  // ==================== EDIÇÃO DE ITEM PENDENTE (CLIENTE & GARÇOM) ====================
+  // ==================== EDIÇÃO DE ITEM PENDENTE ====================
   async function editarQuantidadeItemPendente(origem, idItem, novaQtd) {
     if (novaQtd < 0) return;
 
     if (origem === 'CLIENTE') {
       const idx = state.itensComandaCliente.findIndex(x => x.id === idItem);
       if (idx >= 0) {
-        if (novaQtd === 0) {
-          state.itensComandaCliente.splice(idx, 1);
-        } else {
+        if (novaQtd === 0) state.itensComandaCliente.splice(idx, 1);
+        else {
           const item = state.itensComandaCliente[idx];
           const unit = item.preco || (item.subtotal / (item.qtd || 1));
           item.qtd = novaQtd;
@@ -1491,9 +1304,8 @@
     } else {
       const idx = state.pedidosEquipe.findIndex(x => x.id === idItem);
       if (idx >= 0) {
-        if (novaQtd === 0) {
-          state.pedidosEquipe.splice(idx, 1);
-        } else {
+        if (novaQtd === 0) state.pedidosEquipe.splice(idx, 1);
+        else {
           const item = state.pedidosEquipe[idx];
           item.qtd = novaQtd;
           item.subtotal = Number((novaQtd * item.preco).toFixed(2));
@@ -1507,12 +1319,7 @@
 
     setSaving(true);
     try {
-      const payload = {
-        action: 'editar_item_pendente',
-        origem: origem,
-        id_item: idItem,
-        nova_qtd: novaQtd
-      };
+      const payload = { action: 'editar_item_pendente', origem: origem, id_item: idItem, nova_qtd: novaQtd };
       if (origem === 'CLIENTE') {
         payload.sessao_id = state.sessaoClienteId;
         payload.numero_comanda = (state.comandaCliente && state.comandaCliente.numero) || 'NOVO';
@@ -1528,7 +1335,7 @@
         if (origem === 'CLIENTE') await atualizarDadosClienteSilencioso(false);
         else await carregarEquipe(false);
       } else {
-        toast(novaQtd === 0 ? '🗑️ Item removido antes do preparo!' : `✏️ Quantidade alterada para ${novaQtd}x!`);
+        toast(novaQtd === 0 ? '🗑️ Item removido!' : `✏️ Alterado para ${novaQtd}x!`);
       }
     } catch (e) {
       toast('Erro de conexão ao editar item.');
@@ -1548,7 +1355,7 @@
     const filtrados = state.catCliente === 'TODAS' ? state.cardapio : state.cardapio.filter(p => p.categoria === state.catCliente);
 
     if (!filtrados.length) {
-      document.getElementById('cliListaProdutos').innerHTML = `<div class="card text-muted" style="text-align:center;">Carregando produtos do cardápio...</div>`;
+      document.getElementById('cliListaProdutos').innerHTML = `<div class="card text-muted" style="text-align:center;">Carregando cardápio...</div>`;
       return;
     }
 
@@ -1574,7 +1381,7 @@
     }).join('');
   }
 
-  // ==================== CARRINHO & ENVIO ====================
+  // ==================== CARRINHO ====================
   function alterarCarrinho(origem, codigo, delta) {
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
     const novaQtd = (car[codigo] || 0) + delta;
@@ -1653,12 +1460,8 @@
     const itensPayload = Object.entries(car).map(([cod, qtd]) => {
       const prod = state.cardapio.find(p => p.codigo === cod);
       return {
-        codigo: prod.codigo,
-        nome: prod.nome,
-        categoria: prod.categoria,
-        destino: prod.destino || 'COZINHA',
-        qtd: qtd,
-        preco: prod.preco
+        codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria,
+        destino: prod.destino || 'COZINHA', qtd: qtd, preco: prod.preco
       };
     });
 
@@ -1687,12 +1490,8 @@
       atualizarBarraCarrinho('CLIENTE');
       itensPayload.forEach((it, idx) => {
         state.itensComandaCliente.push({
-          id: `${requestId}_${idx + 1}`,
-          nome: it.nome,
-          qtd: it.qtd,
-          preco: it.preco,
-          subtotal: it.qtd * it.preco,
-          status: 'PENDENTE'
+          id: `${requestId}_${idx + 1}`, nome: it.nome, qtd: it.qtd,
+          preco: it.preco, subtotal: it.qtd * it.preco, status: 'PENDENTE'
         });
       });
       atualizarCardComandaClienteUI();
@@ -1702,20 +1501,10 @@
       atualizarBarraCarrinho('EQUIPE');
       itensPayload.forEach((it, i) => {
         state.pedidosEquipe.push({
-          id: `${requestId}_${i + 1}`,
-          comanda: numCom,
-          telefone: telCli,
-          nome_cliente: nomeCli,
-          observacao: localCli,
-          nome: it.nome,
-          destino: it.destino,
-          qtd: it.qtd,
-          preco: it.preco,
-          subtotal: it.qtd * it.preco,
-          status: 'PENDENTE',
-          hora: 'Agora',
-          origem: 'EQUIPE',
-          garcom: state.usuarioLogado.nome
+          id: `${requestId}_${i + 1}`, comanda: numCom, telefone: telCli, nome_cliente: nomeCli,
+          observacao: localCli, nome: it.nome, destino: it.destino, qtd: it.qtd,
+          preco: it.preco, subtotal: it.qtd * it.preco, status: 'PENDENTE',
+          hora: 'Agora', origem: 'EQUIPE', garcom: state.usuarioLogado.nome
         });
       });
       atualizarBadgesFilas();
@@ -1742,13 +1531,9 @@
         })
       });
       const data = await res.json();
-      if (!data.ok) {
-        toast(data.erro || 'Erro ao salvar pedido.');
-      } else if (origem === 'EQUIPE') {
-        await carregarEquipe(false);
-      } else {
-        await atualizarDadosClienteSilencioso(false);
-      }
+      if (!data.ok) toast(data.erro || 'Erro ao salvar pedido.');
+      else if (origem === 'EQUIPE') await carregarEquipe(false);
+      else await atualizarDadosClienteSilencioso(false);
     } catch (e) {
       toast('Falha de rede ao sincronizar pedido.');
     } finally {
@@ -1756,7 +1541,7 @@
     }
   }
 
-  // ==================== MODO EQUIPE & ADMIN ====================
+  // ==================== EQUIPE & ADMIN ====================
   function abrirModalPin() {
     document.getElementById('inputPin').value = '';
     abrirModal('modalPin');
@@ -1771,17 +1556,15 @@
     try {
       const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`);
       const data = await res.json();
-      if (!data.ok) {
-        toast(data.erro || 'PIN incorreto.');
-        return;
-      }
+      verificarVersaoBackend(data.versao);
+      if (!data.ok) return toast(data.erro || 'PIN incorreto.');
       state.pinEquipe = pin;
       try { sessionStorage.setItem('pin_equipe', pin); } catch (e) {}
       aplicarDadosEquipe(data);
       entrarModoEquipeUI();
       toast(`✅ Bem-vindo, ${state.usuarioLogado.nome}!`);
     } catch (e) {
-      toast('Erro ao validar PIN. Verifique sua conexão.');
+      toast('Erro ao validar PIN.');
     } finally {
       setSaving(false);
     }
@@ -1792,7 +1575,6 @@
     document.getElementById('viewEquipe').classList.remove('hidden');
     document.getElementById('btnAbrirEquipe').classList.add('hidden');
     document.getElementById('btnSairEquipe').classList.remove('hidden');
-    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Painel Operacional v3.4`;
     renderizarCardapioGarcom();
     carregarEquipe(false);
   }
@@ -1807,7 +1589,6 @@
     document.getElementById('btnSairEquipe').classList.add('hidden');
     document.getElementById('tabBtnAdmin').classList.add('hidden');
     document.getElementById('badgePerfilAdmin').classList.add('hidden');
-    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Comanda Digital v3.4`;
   }
 
   async function carregarEquipe(mostrarToast) {
@@ -1816,6 +1597,7 @@
     try {
       const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(state.pinEquipe)}&_t=${Date.now()}`);
       const data = await res.json();
+      verificarVersaoBackend(data.versao);
       if (data.ok) {
         aplicarDadosEquipe(data);
         if (mostrarToast) toast('Dados sincronizados');
@@ -1872,13 +1654,8 @@
 
       if (!mapaGrupos[chave]) {
         mapaGrupos[chave] = {
-          sessao_id: p.sessao_id || '',
-          nome: p.nome_cliente || 'Cliente sem nome',
-          telefone: p.telefone || '',
-          obs: p.observacao || '',
-          hora: p.hora || '',
-          qtd: 0,
-          ids_itens: []
+          sessao_id: p.sessao_id || '', nome: p.nome_cliente || 'Cliente sem nome',
+          telefone: p.telefone || '', obs: p.observacao || '', hora: p.hora || '', qtd: 0, ids_itens: []
         };
         gruposOrdenados.push(mapaGrupos[chave]);
       }
@@ -1889,11 +1666,7 @@
     el.classList.remove('hidden');
     el.innerHTML = gruposOrdenados.map((g, idx) => {
       const payload = encodeURIComponent(JSON.stringify({
-        sessao_id: g.sessao_id,
-        nome: g.nome,
-        telefone: g.telefone,
-        obs: g.obs,
-        ids_itens: g.ids_itens
+        sessao_id: g.sessao_id, nome: g.nome, telefone: g.telefone, obs: g.obs, ids_itens: g.ids_itens
       }));
       return `
         <div class="card card-alert-novo flex-between" style="flex-wrap:wrap;">
@@ -1914,11 +1687,8 @@
   function abrirModalVincularNovoEncoded(payloadEncoded) {
     const dados = JSON.parse(decodeURIComponent(payloadEncoded));
     state.clienteNovoAlvo = {
-      sessao_id: dados.sessao_id || '',
-      nome: dados.nome,
-      telefone: dados.telefone,
-      obs: dados.obs,
-      ids_itens: dados.ids_itens || []
+      sessao_id: dados.sessao_id || '', nome: dados.nome, telefone: dados.telefone,
+      obs: dados.obs, ids_itens: dados.ids_itens || []
     };
     document.getElementById('descVincularNovo').innerHTML =
       `Cliente: <strong>${dados.nome}</strong> (${dados.obs || 'Sem setor'}). Digite o número da comanda física entregue:`;
@@ -1933,7 +1703,6 @@
 
     const alvo = state.clienteNovoAlvo;
     fecharModal('modalVincularNovo');
-
     setSaving(true);
     try {
       const res = await fetch(API_URL, {
@@ -1951,7 +1720,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        toast(`✅ Comanda #${novaCom} vinculada apenas a ${alvo.nome}!`);
+        toast(`✅ Comanda #${novaCom} vinculada a ${alvo.nome}!`);
         await carregarEquipe(false);
       } else {
         toast(data.erro || 'Erro ao vincular comanda.');
@@ -1962,18 +1731,13 @@
   }
 
   function mudarAbaEquipe(aba) {
-    if (aba === 'admin' && !state.usuarioLogado.isAdmin) {
-      return toast('⛔ Acesso restrito ao Administrador.');
-    }
+    if (aba === 'admin' && !state.usuarioLogado.isAdmin) return toast('⛔ Acesso restrito ao Administrador.');
     ['abaGarcom', 'abaCozinha', 'abaCopa', 'abaComandas', 'abaCaixa', 'abaAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
     ['tabBtnGarcom', 'tabBtnCozinha', 'tabBtnCopa', 'tabBtnComandas', 'tabBtnCaixa', 'tabBtnAdmin'].forEach(id => document.getElementById(id).classList.remove('active'));
     const map = {
-      garcom: ['abaGarcom', 'tabBtnGarcom'],
-      cozinha: ['abaCozinha', 'tabBtnCozinha'],
-      copa: ['abaCopa', 'tabBtnCopa'],
-      comandas: ['abaComandas', 'tabBtnComandas'],
-      caixa: ['abaCaixa', 'tabBtnCaixa'],
-      admin: ['abaAdmin', 'tabBtnAdmin']
+      garcom: ['abaGarcom', 'tabBtnGarcom'], cozinha: ['abaCozinha', 'tabBtnCozinha'],
+      copa: ['abaCopa', 'tabBtnCopa'], comandas: ['abaComandas', 'tabBtnComandas'],
+      caixa: ['abaCaixa', 'tabBtnCaixa'], admin: ['abaAdmin', 'tabBtnAdmin']
     };
     document.getElementById(map[aba][0]).classList.remove('hidden');
     document.getElementById(map[aba][1]).classList.add('active');
@@ -2030,7 +1794,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        toast(`✅ Comanda #${num} atualizada por ${state.usuarioLogado.nome}!`);
+        toast(`✅ Comanda #${num} atualizada!`);
         await carregarEquipe(false);
       } else {
         toast(data.erro || 'Erro ao atualizar comanda.');
@@ -2069,7 +1833,7 @@
     }).join('');
   }
 
-  // ==================== FILAS SEPARADAS: COZINHA & COPA ====================
+  // ==================== COZINHA & COPA ====================
   function atualizarBadgesFilas() {
     const coz = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COZINHA').length;
     const copa = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COPA').length;
@@ -2244,12 +2008,12 @@
                     </div>
                     <div style="display:flex; align-items:center; gap:6px;">
                       ${isPendente ? `
-                        <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('EQUIPE', '${it.id}', ${it.qtd - 1})" title="Editar antes do preparo">${it.qtd === 1 ? '🗑️' : '-'}</button>
+                        <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('EQUIPE', '${it.id}', ${it.qtd - 1})">${it.qtd === 1 ? '🗑️' : '-'}</button>
                         <span style="font-weight:700; min-width:16px; text-align:center;">${it.qtd}</span>
-                        <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('EQUIPE', '${it.id}', ${it.qtd + 1})" title="Aumentar">+</button>
+                        <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('EQUIPE', '${it.id}', ${it.qtd + 1})">+</button>
                       ` : ''}
                       ${isAdmin ? `
-                        <button type="button" class="btn btn-red btn-xs" onclick="abrirModalExcluirItemAdmin('${it.id}')" title="Exclusivo Admin: Excluir item">🗑️ Admin</button>
+                        <button type="button" class="btn btn-red btn-xs" onclick="abrirModalExcluirItemAdmin('${it.id}')">🗑️ Admin</button>
                       ` : ''}
                     </div>
                   </div>
@@ -2274,11 +2038,9 @@
     renderizarResumoCaixa();
   }
 
-  // ==================== EXCLUSÃO DE ITEM (EXCLUSIVO ADMIN) ====================
+  // ==================== EXCLUSÃO ADMIN ====================
   function abrirModalExcluirItemAdmin(idItem) {
-    if (!state.usuarioLogado.isAdmin) {
-      return toast('⛔ Acesso negado: somente o Administrador pode excluir pedidos.');
-    }
+    if (!state.usuarioLogado.isAdmin) return toast('⛔ Acesso negado: somente o Administrador pode excluir pedidos.');
     const item = state.pedidosEquipe.find(p => p.id === idItem);
     if (!item) return toast('Item não encontrado.');
 
@@ -2300,21 +2062,14 @@
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
     atualizarSelectCaixa();
-    if (!document.getElementById('boxDetalhesCaixa').classList.contains('hidden')) {
-      renderizarResumoCaixa();
-    }
+    if (!document.getElementById('boxDetalhesCaixa').classList.contains('hidden')) renderizarResumoCaixa();
 
     toast(`🗑️ Item "${item.nome}" excluído pelo Admin!`);
     setSaving(true);
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'cancelar_item_admin',
-          pin: state.pinEquipe,
-          id_item: item.id,
-          motivo: motivo
-        })
+        body: JSON.stringify({ action: 'cancelar_item_admin', pin: state.pinEquipe, id_item: item.id, motivo: motivo })
       });
       const data = await res.json();
       if (!data.ok) {
@@ -2326,18 +2081,13 @@
     }
   }
 
-  // ==================== CANCELAR COMANDA SEM CONSUMO (ADMIN) ====================
   function abrirModalCancelarComanda(numRaw) {
-    if (!state.usuarioLogado.isAdmin) {
-      return toast('⛔ Somente o Administrador pode excluir/cancelar comandas.');
-    }
+    if (!state.usuarioLogado.isAdmin) return toast('⛔ Somente o Administrador pode excluir/cancelar comandas.');
     const num = normalizarComanda(numRaw);
     if (!num || num === 'NOVO') return;
 
     const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
-    if (itensCom.length > 0) {
-      return toast(`⛔ Comanda #${num} possui itens ativos. Exclua os itens antes ou encerre pelo Caixa.`);
-    }
+    if (itensCom.length > 0) return toast(`⛔ Comanda #${num} possui itens ativos.`);
 
     const info = state.comandasAtivas.find(c => c.numero === num) || {};
     state.comandaParaCancelar = num;
@@ -2364,11 +2114,7 @@
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'cancelar_comanda_vazia',
-          pin: state.pinEquipe,
-          numero_comanda: num
-        })
+        body: JSON.stringify({ action: 'cancelar_comanda_vazia', pin: state.pinEquipe, numero_comanda: num })
       });
       const data = await res.json();
       if (!data.ok) {
@@ -2393,9 +2139,7 @@
         const info = state.comandasAtivas.find(c => c.numero === f);
         const temItens = state.pedidosEquipe.some(p => p.comanda === f);
         const tagZero = temItens ? '' : ' [Sem consumo]';
-        const label = info && info.nome_cliente
-          ? `Comanda #${f} - ${info.nome_cliente}${tagZero}`
-          : `Comanda #${f}${tagZero}`;
+        const label = info && info.nome_cliente ? `Comanda #${f} - ${info.nome_cliente}${tagZero}` : `Comanda #${f}${tagZero}`;
         return `<option value="${f}">${label}</option>`;
       }).join('');
   }
@@ -2409,22 +2153,15 @@
   function renderizarResumoCaixa() {
     const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     const box = document.getElementById('boxDetalhesCaixa');
-    if (!num || num === 'NOVO') {
-      box.classList.add('hidden');
-      return;
-    }
+    if (!num || num === 'NOVO') { box.classList.add('hidden'); return; }
 
     const itens = state.pedidosEquipe.filter(p => p.comanda === num);
     const info = state.comandasAtivas.find(c => c.numero === num);
-    if (!itens.length && !info) {
-      box.classList.add('hidden');
-      return;
-    }
+    if (!itens.length && !info) { box.classList.add('hidden'); return; }
 
     const infoDados = info || {};
     document.getElementById('cxTituloComanda').textContent = `Comanda #${num}`;
-    document.getElementById('cxClienteLocal').textContent =
-      `${infoDados.nome_cliente || 'Cliente não identificado'} • ${infoDados.observacao || 'Sem local'}`;
+    document.getElementById('cxClienteLocal').textContent = `${infoDados.nome_cliente || 'Cliente não identificado'} • ${infoDados.observacao || 'Sem local'}`;
     document.getElementById('cxQtdItens').textContent = `${itens.length} lançamentos`;
 
     const alertaEl = document.getElementById('cxAlertaBloqueio');
@@ -2437,11 +2174,7 @@
       alertaEl.classList.add('hidden');
       controlesPgto.classList.add('hidden');
       boxSemConsumo.classList.remove('hidden');
-      if (state.usuarioLogado.isAdmin) {
-        btnAdminCancelar.classList.remove('hidden');
-      } else {
-        btnAdminCancelar.classList.add('hidden');
-      }
+      btnAdminCancelar.classList.toggle('hidden', !state.usuarioLogado.isAdmin);
       box.classList.remove('hidden');
       return;
     }
@@ -2455,9 +2188,7 @@
     document.getElementById('cxListaItens').innerHTML = itens.map(it => {
       const valorLinha = Number(it.subtotal || (it.qtd * it.preco) || 0);
       sub += valorLinha;
-      if (it.status !== 'ENTREGUE') {
-        pendentesEntrega.push(`${it.qtd}x ${it.nome} (${it.status})`);
-      }
+      if (it.status !== 'ENTREGUE') pendentesEntrega.push(`${it.qtd}x ${it.nome} (${it.status})`);
       return `<div class="flex-between" style="padding:4px 0; border-bottom:1px dashed var(--border);">
         <span>${it.qtd}x ${it.nome} <small class="text-muted">[${it.status}]</small></span>
         <span>${formatarMoeda(valorLinha)}</span>
@@ -2467,7 +2198,7 @@
     const btnFechar = document.getElementById('btnConfirmarFechamento');
     if (pendentesEntrega.length > 0) {
       alertaEl.classList.remove('hidden');
-      alertaEl.innerHTML = `⛔ <strong>Fechamento Bloqueado:</strong> Existem itens que ainda não foram entregues ao cliente:<br>• ${pendentesEntrega.join('<br>• ')}<br><small>Conclua o preparo e a entrega nas abas Cozinha/Copa antes de cobrar.</small>`;
+      alertaEl.innerHTML = `⛔ <strong>Fechamento Bloqueado:</strong> Existem itens que ainda não foram entregues:<br>• ${pendentesEntrega.join('<br>• ')}`;
       btnFechar.disabled = true;
     } else {
       alertaEl.classList.add('hidden');
@@ -2500,12 +2231,8 @@
   function alternarCalculadoraTroco() {
     const pgto = document.getElementById('cxPagamento').value;
     const box = document.getElementById('boxCalculadoraTroco');
-    if (pgto === 'DINHEIRO') {
-      box.classList.remove('hidden');
-      calcularTrocoCaixa();
-    } else {
-      box.classList.add('hidden');
-    }
+    if (pgto === 'DINHEIRO') { box.classList.remove('hidden'); calcularTrocoCaixa(); }
+    else box.classList.add('hidden');
   }
 
   function setNotaRecebida(valor) {
@@ -2520,21 +2247,203 @@
     const recebido = Number(document.getElementById('cxValorRecebido').value || 0);
     const elTroco = document.getElementById('cxValorTroco');
 
-    if (!recebido) {
-      elTroco.textContent = 'R$ 0,00';
-      elTroco.style.color = 'var(--muted)';
-      return;
-    }
-
+    if (!recebido) { elTroco.textContent = 'R$ 0,00'; elTroco.style.color = 'var(--muted)'; return; }
     const diff = Number((recebido - total).toFixed(2));
-    if (diff < 0) {
-      elTroco.textContent = `Falta ${formatarMoeda(Math.abs(diff))}`;
-      elTroco.style.color = 'var(--red)';
-    } else {
-      elTroco.textContent = formatarMoeda(diff);
-      elTroco.style.color = 'var(--green)';
-    }
+    if (diff < 0) { elTroco.textContent = `Falta ${formatarMoeda(Math.abs(diff))}`; elTroco.style.color = 'var(--red)'; }
+    else { elTroco.textContent = formatarMoeda(diff); elTroco.style.color = 'var(--green)'; }
   }
 
   function abrirModalConfirmacaoCaixa() {
-    const num = normalizarComanda(document.get
+    const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
+    if (!num || num === 'NOVO') return;
+
+    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
+    if (itensCom.some(i => i.status !== 'ENTREGUE')) return toast('⛔ Existem itens pendentes de entrega nessa comanda.');
+
+    const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const pagamento = document.getElementById('cxPagamento').value;
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+
+    let linhaTroco = '';
+    if (pagamento === 'DINHEIRO') {
+      const recebido = Number(document.getElementById('cxValorRecebido').value || 0);
+      if (recebido > 0 && recebido < totalPago) return toast('⚠️ Valor recebido menor que o total.');
+      if (recebido >= totalPago) {
+        const troco = Number((recebido - totalPago).toFixed(2));
+        linhaTroco = `<br>💵 Recebido: <strong>${formatarMoeda(recebido)}</strong> • Troco: <strong style="color:var(--green);">${formatarMoeda(troco)}</strong>`;
+      }
+    }
+
+    document.getElementById('resumoPopUpCaixa').innerHTML = `
+      🎟️ Comanda: <strong>#${num}</strong><br>
+      👤 Cliente: <strong>${info.nome_cliente || 'Não identificado'}</strong><br>
+      💳 Pagamento: <strong>${pagamento}</strong><br>
+      💰 Total Cobrado: <strong style="color:var(--green); font-size:1rem;">${formatarMoeda(totalPago)}</strong>${linhaTroco}
+    `;
+    abrirModal('modalConfirmarCaixa');
+  }
+
+  async function executarFechamentoCaixa() {
+    fecharModal('modalConfirmarCaixa');
+    const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
+    if (!num || num === 'NOVO') return;
+
+    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
+    const taxa = Number(document.getElementById('cxTaxa').value || 0);
+    const desconto = Number(document.getElementById('cxDesconto').value || 0);
+    const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
+    const pagamento = document.getElementById('cxPagamento').value;
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+
+    state.pedidosEquipe = state.pedidosEquipe.filter(p => p.comanda !== num);
+    state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
+    state.auditoria.faturamento += totalPago;
+    state.auditoria.fechadas += 1;
+    state.auditoria.comandas_fechadas.unshift({
+      numero: num, telefone: info.telefone || '', nome_cliente: info.nome_cliente || '',
+      garcom: info.garcom || state.usuarioLogado.nome, pagamento: pagamento, total: totalPago
+    });
+    itensCom.forEach(it => state.auditoria.itens_fechados.unshift(it));
+
+    document.getElementById('caixaComandaInput').value = '';
+    document.getElementById('boxDetalhesCaixa').classList.add('hidden');
+    atualizarBadgesFilas();
+    renderizarFilasCozinhaCopa();
+    renderizarComandasAbertas();
+    atualizarSelectCaixa();
+    if (state.usuarioLogado.isAdmin) renderizarAuditoriaAdmin();
+
+    toast(`✅ Comanda #${num} fechada (${formatarMoeda(totalPago)})!`);
+    setSaving(true);
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'fechar_comanda', pin: state.pinEquipe, numero_comanda: num,
+          telefone: info.telefone || '', nome_cliente: info.nome_cliente || '',
+          taxa_servico: taxa, desconto: desconto, forma_pagamento: pagamento
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) { toast(data.erro || 'Erro ao fechar comanda.'); carregarEquipe(false); }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // ==================== ADMIN & BACKUP ====================
+  function alternarCampoTurnoCustom() {
+    const val = document.getElementById('admTipoTurno').value;
+    document.getElementById('wrapTurnoCustom').classList.toggle('hidden', val !== 'CUSTOM');
+  }
+
+  function obterNomeTurnoSelecionado() {
+    const sel = document.getElementById('admTipoTurno').value;
+    return sel === 'CUSTOM' ? (document.getElementById('admNomeTurnoCustom').value.trim() || 'Evento Personalizado') : sel;
+  }
+
+  function abrirModalEncerrarTurno() {
+    if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
+    if (!state.auditoria.fechadas) return toast('Não há comandas fechadas no turno atual para arquivar.');
+    const nomeTurno = obterNomeTurnoSelecionado();
+    document.getElementById('lblTurnoConfirmar').textContent = `"${nomeTurno}" (${state.auditoria.fechadas} comandas — ${formatarMoeda(state.auditoria.faturamento)})`;
+    abrirModal('modalConfirmarTurno');
+  }
+
+  async function executarEncerrarTurnoBackup() {
+    fecharModal('modalConfirmarTurno');
+    const nomeTurno = obterNomeTurnoSelecionado();
+    setSaving(true);
+    toast('📦 Salvando backup e encerrando turno...');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'encerrar_turno_backup', pin: state.pinEquipe, nome_turno: nomeTurno })
+      });
+      const data = await res.json();
+      if (!data.ok) return toast(data.erro || 'Erro ao encerrar turno.');
+      toast(`✅ Turno "${data.nome_turno}" salvo no backup!`);
+      await carregarEquipe(false);
+    } catch (e) {
+      toast('Erro de conexão ao salvar backup.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function renderizarAuditoriaAdmin() {
+    if (!state.usuarioLogado.isAdmin) return;
+    document.getElementById('admFaturamento').textContent = formatarMoeda(state.auditoria.faturamento);
+    document.getElementById('admFechadas').textContent = state.auditoria.fechadas;
+
+    const tbodyTurnos = document.getElementById('tabelaHistoricoTurnos');
+    const turnos = state.auditoria.historico_turnos || [];
+    tbodyTurnos.innerHTML = !turnos.length
+      ? `<tr><td colspan="4" class="text-muted">Nenhum turno encerrado no backup ainda.</td></tr>`
+      : turnos.map(t => `<tr><td><strong>${t.nome_turno}</strong></td><td>${t.data}</td><td>${t.qtd_comandas}</td><td style="color:var(--green); font-weight:700;">${formatarMoeda(t.faturamento)}</td></tr>`).join('');
+
+    const termoCom = (document.getElementById('filtroAuditoriaComandas').value || '').toLowerCase().trim();
+    const pgtoFiltro = document.getElementById('filtroAuditoriaPgto').value;
+    const listaCom = (state.auditoria.comandas_fechadas || []).filter(c => {
+      const matchPgto = !pgtoFiltro || c.pagamento === pgtoFiltro;
+      const matchTexto = !termoCom || c.numero.includes(termoCom) || (c.nome_cliente || '').toLowerCase().includes(termoCom) || (c.telefone || '').toLowerCase().includes(termoCom) || (c.garcom || '').toLowerCase().includes(termoCom);
+      return matchPgto && matchTexto;
+    });
+
+    const tbody = document.getElementById('tabelaAuditoriaComandas');
+    tbody.innerHTML = !listaCom.length
+      ? `<tr><td colspan="5" class="text-muted">Nenhuma comanda encontrada neste filtro.</td></tr>`
+      : listaCom.map(c => `<tr><td><strong>#${c.numero}</strong></td><td>${c.nome_cliente || '-'} ${c.telefone ? `<br><small class="text-muted">📱 ${c.telefone}</small>` : ''}</td><td>${c.garcom || '-'}</td><td>${c.pagamento}</td><td style="color:var(--green); font-weight:700;">${formatarMoeda(c.total)}</td></tr>`).join('');
+
+    const termoItens = (document.getElementById('filtroAuditoriaItens').value || '').toLowerCase().trim();
+    const listaItens = (state.auditoria.itens_fechados || []).filter(it =>
+      !termoItens || it.comanda.includes(termoItens) || (it.nome_cliente || '').toLowerCase().includes(termoItens) || (it.nome || '').toLowerCase().includes(termoItens) || (it.garcom || '').toLowerCase().includes(termoItens)
+    );
+
+    const itensEl = document.getElementById('listaAuditoriaItens');
+    itensEl.innerHTML = !listaItens.length
+      ? 'Nenhum item encontrado neste filtro.'
+      : listaItens.map(it => `<div class="flex-between" style="padding:5px 0; border-bottom:1px dashed var(--border);"><span>Comanda <strong>#${it.comanda}</strong> ${it.nome_cliente ? `(${it.nome_cliente})` : ''} • <strong>${it.qtd}x ${it.nome}</strong> <small class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</small></span><span>${formatarMoeda(it.subtotal)}</span></div>`).join('');
+  }
+
+  async function salvarConfigAdmin() {
+    if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
+    const nome = document.getElementById('admNomeBar').value.trim();
+    const logoUrl = document.getElementById('admLogoUrl').value.trim();
+    const taxa = Number(document.getElementById('admTaxa').value || 0);
+    const pede = document.getElementById('admClientePede').checked;
+    const equipePins = document.getElementById('admEquipePins').value.trim();
+    const novoPinAdmin = document.getElementById('admNovoPinAdmin').value.trim();
+
+    state.config.nome_estabelecimento = nome;
+    state.config.logo_url = logoUrl;
+    state.config.taxa_servico = taxa;
+    state.config.cliente_pede_direto = pede;
+    document.getElementById('headerNome').textContent = nome;
+    aplicarLogoCabecalho(logoUrl);
+    if (logoUrl) localStorage.setItem('bar_logo_url', logoUrl);
+    else localStorage.removeItem('bar_logo_url');
+
+    salvarCacheCardapioLocal(state.config, state.cardapio);
+    toast('✅ Configurações salvas!');
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'salvar_config_sistema', pin: state.pinEquipe,
+          nome_estabelecimento: nome, logo_url: logoUrl, taxa_servico: taxa,
+          cliente_pede_direto: pede, equipe_pins: equipePins, novo_pin_admin: novoPinAdmin
+        })
+      });
+      document.getElementById('admNovoPinAdmin').value = '';
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
