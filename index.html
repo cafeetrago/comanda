@@ -625,7 +625,7 @@
   <!-- ABA 5: CAIXA -->
   <section id="abaCaixa" class="hidden">
     <div class="card">
-      <div class="section-title"><span>💰 Fechamento de Comanda</span></div>
+      <div class="section-title"><span>💰 Fechamento de Comanda (Caixa)</span></div>
       <div class="grid-2">
         <div>
           <label>Digite o Nº da Comanda</label>
@@ -650,6 +650,17 @@
 
         <div id="cxListaItens" class="mt-2" style="background:var(--bg); padding:10px; border-radius:10px; font-size:0.86rem;"></div>
         <div id="cxAlertaBloqueio" class="alert-box-red hidden"></div>
+
+        <!-- AVISO / AÇÃO QUANDO COMANDA NÃO TEM CONSUMO -->
+        <div id="cxBoxSemConsumo" class="hidden mt-3">
+          <div style="background:rgba(245,158,11,0.12); border:1px solid var(--amber); border-radius:10px; padding:12px; font-size:0.85rem; color:#fde68a;">
+            ⚠️ Esta comanda está aberta sem nenhum consumo lançado.
+            <div id="cxMsgSemConsumoGarcom" class="mt-2">Somente o <strong>Administrador</strong> pode excluir/cancelar uma comanda para liberar este número.</div>
+            <button id="btnAdminCancelarNoCaixa" class="btn btn-red btn-block mt-3 hidden" onclick="abrirModalCancelarComanda(document.getElementById('caixaComandaInput').value)">
+              🗑️ Excluir / Cancelar Comanda Sem Consumo (Admin)
+            </button>
+          </div>
+        </div>
 
         <div id="cxControlesPagamento">
           <div class="grid-3 mt-3">
@@ -915,6 +926,21 @@
   </div>
 </div>
 
+<!-- MODAL POP-UP CANCELAR COMANDA SEM CONSUMO (ADMIN) -->
+<div id="modalCancelarComanda" class="modal-backdrop">
+  <div class="modal" style="border: 1.5px solid var(--red);">
+    <div class="section-title">
+      <span style="color:#fca5a5;">🗑️ Excluir / Cancelar Comanda (Admin)</span>
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal('modalCancelarComanda')">✕</button>
+    </div>
+    <p style="font-size:0.9rem; line-height:1.45; margin-bottom:12px;" id="descCancelarComanda"></p>
+    <div class="grid-2 mt-3">
+      <button class="btn btn-ghost" onclick="fecharModal('modalCancelarComanda')">Voltar</button>
+      <button class="btn btn-red" onclick="executarCancelarComandaVazia()">🗑️ Sim, Cancelar e Liberar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL POP-UP CONFIRMAÇÃO ENCERRAR TURNO / BACKUP -->
 <div id="modalConfirmarTurno" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--red);">
@@ -935,9 +961,19 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
+  function obterSessaoClienteId() {
+    let sid = localStorage.getItem('cli_sessao_id');
+    if (!sid) {
+      sid = 'SES-' + Date.now() + '-' + Math.floor(Math.random() * 9000 + 1000);
+      localStorage.setItem('cli_sessao_id', sid);
+    }
+    return sid;
+  }
+
   let state = {
     config: { nome_estabelecimento: 'Café e Trago', logo_url: '', taxa_servico: 10, cliente_pede_direto: true },
     cardapio: [],
+    sessaoClienteId: obterSessaoClienteId(),
     comandaCliente: null,
     cadastroClienteConcluido: false,
     itensComandaCliente: [],
@@ -953,7 +989,8 @@
     pedidosEquipe: [],
     comandasAtivas: [],
     auditoria: { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [], historico_turnos: [] },
-    clienteNovoAlvo: null
+    clienteNovoAlvo: null,
+    comandaParaCancelar: ''
   };
 
   function normalizarComanda(v) {
@@ -1058,7 +1095,7 @@
     if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
-      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}`;
+      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.ok) return;
@@ -1074,7 +1111,7 @@
       if (state.config.logo_url) localStorage.setItem('bar_logo_url', state.config.logo_url);
 
       if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
-        aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || [], !!token);
+        aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || []);
       } else if (data.itens_comanda && data.itens_comanda.length) {
         state.itensComandaCliente = data.itens_comanda;
         atualizarCardComandaClienteUI();
@@ -1090,19 +1127,23 @@
       if (!state.pinEquipe && state.cadastroClienteConcluido) {
         atualizarDadosClienteSilencioso(false);
       }
-    }, 8000);
+    }, 6000);
   }
 
-  function aplicarComandaVinculadaNoCliente(comObj, itens, lockToken) {
-    state.comandaCliente = comObj;
+  function aplicarComandaVinculadaNoCliente(comObj, itens) {
+    state.comandaCliente = {
+      ...(state.comandaCliente || {}),
+      ...comObj,
+      numero: normalizarComanda(comObj.numero)
+    };
     state.itensComandaCliente = itens;
 
     document.getElementById('cliSemComanda').checked = false;
     alternarSemComanda();
-    document.getElementById('cliComanda').value = comObj.numero;
+    document.getElementById('cliComanda').value = state.comandaCliente.numero;
     document.getElementById('cliComanda').readOnly = true;
     document.getElementById('wrapSemComandaCheck').classList.add('hidden');
-    localStorage.setItem('cli_comanda', comObj.numero);
+    localStorage.setItem('cli_comanda', state.comandaCliente.numero);
 
     const activeId = document.activeElement ? document.activeElement.id : '';
     if (comObj.nome_cliente && activeId !== 'cliNome') {
@@ -1200,6 +1241,7 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'identificar_comanda',
+          sessao_id: state.sessaoClienteId,
           numero_comanda: num,
           telefone: telefone,
           nome_cliente: nome,
@@ -1262,16 +1304,22 @@
     if (!num && !nome && !tel) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}`);
+      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}`);
       const data = await res.json();
       if (data.ok) {
         if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
-          aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || [], false);
+          const estavaAguardando = !state.comandaCliente || state.comandaCliente.numero === 'NOVO';
+          aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || []);
+          if (estavaAguardando) {
+            toast(`🎟️ Comanda física #${data.comanda.numero} vinculada!`);
+          } else if (mostrarToast) {
+            toast('✅ Consumo atualizado!');
+          }
         } else if (data.itens_comanda) {
           state.itensComandaCliente = data.itens_comanda;
           atualizarCardComandaClienteUI();
+          if (mostrarToast) toast('✅ Consumo atualizado!');
         }
-        if (mostrarToast) toast('✅ Consumo atualizado!');
       }
     } finally {
       setSaving(false);
@@ -1463,6 +1511,7 @@
           action: 'lancar_pedido',
           request_id: requestId,
           origem: origem,
+          sessao_id: origem === 'CLIENTE' ? state.sessaoClienteId : '',
           pin: state.pinEquipe,
           numero_comanda: numCom,
           telefone: telCli,
@@ -1593,14 +1642,27 @@
 
     const grupos = {};
     novos.forEach(p => {
-      const chave = `${p.nome_cliente || 'Cliente'}|${p.telefone || ''}`;
-      if (!grupos[chave]) grupos[chave] = { nome: p.nome_cliente || 'Cliente sem nome', telefone: p.telefone || '', obs: p.observacao, qtd: 0 };
+      const chave = p.sessao_id || `${p.nome_cliente || 'Cliente'}|${p.telefone || ''}|${p.observacao || ''}`;
+      if (!grupos[chave]) {
+        grupos[chave] = {
+          sessao_id: p.sessao_id || '',
+          nome: p.nome_cliente || 'Cliente sem nome',
+          telefone: p.telefone || '',
+          obs: p.observacao || '',
+          qtd: 0
+        };
+      }
       grupos[chave].qtd += p.qtd;
     });
 
     el.classList.remove('hidden');
     el.innerHTML = Object.values(grupos).map(g => {
-      const payload = encodeURIComponent(JSON.stringify({ nome: g.nome, telefone: g.telefone, obs: g.obs || '' }));
+      const payload = encodeURIComponent(JSON.stringify({
+        sessao_id: g.sessao_id,
+        nome: g.nome,
+        telefone: g.telefone,
+        obs: g.obs
+      }));
       return `
         <div class="card card-alert-novo flex-between" style="flex-wrap:wrap;">
           <div>
@@ -1619,7 +1681,12 @@
 
   function abrirModalVincularNovoEncoded(payloadEncoded) {
     const dados = JSON.parse(decodeURIComponent(payloadEncoded));
-    state.clienteNovoAlvo = { nome: dados.nome, telefone: dados.telefone, obs: dados.obs };
+    state.clienteNovoAlvo = {
+      sessao_id: dados.sessao_id || '',
+      nome: dados.nome,
+      telefone: dados.telefone,
+      obs: dados.obs
+    };
     document.getElementById('descVincularNovo').innerHTML =
       `Cliente: <strong>${dados.nome}</strong> (${dados.obs || 'Sem setor'}). Digite o número da comanda física entregue:`;
     document.getElementById('inputNovaComandaVincular').value = '';
@@ -1641,6 +1708,7 @@
         body: JSON.stringify({
           action: 'vincular_comanda_novo',
           pin: state.pinEquipe,
+          sessao_id: alvo.sessao_id || '',
           nome_cliente: alvo.nome,
           telefone: alvo.telefone,
           observacao: alvo.obs,
@@ -1649,7 +1717,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        toast(`✅ Comanda #${novaCom} vinculada a ${alvo.nome}!`);
+        toast(`✅ Comanda #${novaCom} vinculada exclusivamente a ${alvo.nome}!`);
         await carregarEquipe(false);
       } else {
         toast(data.erro || 'Erro ao vincular comanda.');
@@ -1901,6 +1969,8 @@
       const garconsUnicos = [...new Set([c.garcom, ...itensCom.map(i => i.garcom)].filter(Boolean))];
       const temCliente = itensCom.some(p => p.origem === 'CLIENTE');
       const totalParcial = itensCom.reduce((acc, it) => acc + Number(it.subtotal || 0), 0);
+      const semConsumo = itensCom.length === 0;
+      const isAdmin = state.usuarioLogado.isAdmin === true;
 
       return `
         <div class="card">
@@ -1908,12 +1978,17 @@
             <div>
               <strong style="font-size:1rem;">Comanda #${c.numero}</strong> ${c.nome_cliente ? `— ${c.nome_cliente}` : ''}
               ${temCliente ? `<span class="badge badge-client" style="margin-left:6px;">📱 Pediu pelo celular</span>` : ''}
+              ${semConsumo ? `<span class="badge badge-st-pend" style="margin-left:6px;">Sem consumo</span>` : ''}
               <div class="text-muted">📍 ${c.observacao || 'Sem local'} ${c.telefone ? `• 📱 ${c.telefone}` : ''}</div>
               <div class="text-muted">👤 Atendido/Entregue por: <strong style="color:#93c5fd;">${garconsUnicos.join(', ') || 'Não registrado'}</strong> • Parcial: <strong style="color:var(--green);">${formatarMoeda(totalParcial)}</strong></div>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-ghost btn-sm" onclick="irParaPedidoComanda('${c.numero}')">+ Pedido / Editar</button>
               <button class="btn btn-green btn-sm" onclick="irParaCaixaComanda('${c.numero}')">Caixa</button>
+              ${(semConsumo && isAdmin)
+                ? `<button class="btn btn-red btn-sm" onclick="abrirModalCancelarComanda('${c.numero}')">🗑️ Excluir (Admin)</button>`
+                : ''
+              }
             </div>
           </div>
 
@@ -1944,14 +2019,76 @@
     renderizarResumoCaixa();
   }
 
+  // ==================== CANCELAR COMANDA SEM CONSUMO (ADMIN) ====================
+  function abrirModalCancelarComanda(numRaw) {
+    if (!state.usuarioLogado.isAdmin) {
+      return toast('⛔ Somente o Administrador pode excluir/cancelar comandas.');
+    }
+    const num = normalizarComanda(numRaw);
+    if (!num || num === 'NOVO') return;
+
+    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
+    if (itensCom.length > 0) {
+      return toast(`⛔ Comanda #${num} já possui consumo. Encerre pelo Caixa.`);
+    }
+
+    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+    state.comandaParaCancelar = num;
+    document.getElementById('descCancelarComanda').innerHTML =
+      `Deseja excluir/cancelar o cadastro da <strong>Comanda #${num}</strong> (${info.nome_cliente || 'Sem nome'}) que está sem consumo e liberar este número para outro cliente?`;
+    abrirModal('modalCancelarComanda');
+  }
+
+  async function executarCancelarComandaVazia() {
+    const num = state.comandaParaCancelar;
+    fecharModal('modalCancelarComanda');
+    if (!num) return;
+
+    state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
+    if (normalizarComanda(document.getElementById('caixaComandaInput').value) === num) {
+      document.getElementById('caixaComandaInput').value = '';
+      document.getElementById('boxDetalhesCaixa').classList.add('hidden');
+    }
+    renderizarComandasAbertas();
+    atualizarSelectCaixa();
+    toast(`🗑️ Comanda #${num} cancelada e liberada!`);
+
+    setSaving(true);
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'cancelar_comanda_vazia',
+          pin: state.pinEquipe,
+          numero_comanda: num
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        toast(data.erro || 'Erro ao cancelar comanda.');
+        await carregarEquipe(false);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
   // ==================== CAIXA ====================
   function atualizarSelectCaixa() {
-    const comsComConsumo = [...new Set(state.pedidosEquipe.filter(p => p.comanda !== 'NOVO').map(p => p.comanda))].sort();
+    const todasAbertas = [...new Set([
+      ...state.comandasAtivas.map(c => c.numero),
+      ...state.pedidosEquipe.filter(p => p.comanda !== 'NOVO').map(p => p.comanda)
+    ])].sort();
+
     const sel = document.getElementById('caixaSelectAbertas');
-    sel.innerHTML = `<option value="">-- Selecione (${comsComConsumo.length} abertas) --</option>` +
-      comsComConsumo.map(f => {
+    sel.innerHTML = `<option value="">-- Selecione (${todasAbertas.length} abertas) --</option>` +
+      todasAbertas.map(f => {
         const info = state.comandasAtivas.find(c => c.numero === f);
-        const label = info && info.nome_cliente ? `Comanda #${f} - ${info.nome_cliente}` : `Comanda #${f}`;
+        const temItens = state.pedidosEquipe.some(p => p.comanda === f);
+        const tagZero = temItens ? '' : ' [Sem consumo]';
+        const label = info && info.nome_cliente
+          ? `Comanda #${f} - ${info.nome_cliente}${tagZero}`
+          : `Comanda #${f}${tagZero}`;
         return `<option value="${f}">${label}</option>`;
       }).join('');
   }
@@ -1971,16 +2108,39 @@
     }
 
     const itens = state.pedidosEquipe.filter(p => p.comanda === num);
-    if (!itens.length) {
+    const info = state.comandasAtivas.find(c => c.numero === num);
+    if (!itens.length && !info) {
       box.classList.add('hidden');
       return;
     }
 
-    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+    const infoDados = info || {};
     document.getElementById('cxTituloComanda').textContent = `Comanda #${num}`;
     document.getElementById('cxClienteLocal').textContent =
-      `${info.nome_cliente || 'Cliente não identificado'} • ${info.observacao || 'Sem local'}`;
+      `${infoDados.nome_cliente || 'Cliente não identificado'} • ${infoDados.observacao || 'Sem local'}`;
     document.getElementById('cxQtdItens').textContent = `${itens.length} lançamentos`;
+
+    const alertaEl = document.getElementById('cxAlertaBloqueio');
+    const boxSemConsumo = document.getElementById('cxBoxSemConsumo');
+    const btnAdminCancelar = document.getElementById('btnAdminCancelarNoCaixa');
+    const controlesPgto = document.getElementById('cxControlesPagamento');
+
+    if (itens.length === 0) {
+      document.getElementById('cxListaItens').innerHTML = '<span class="text-muted">Nenhum item lançado nesta comanda.</span>';
+      alertaEl.classList.add('hidden');
+      controlesPgto.classList.add('hidden');
+      boxSemConsumo.classList.remove('hidden');
+      if (state.usuarioLogado.isAdmin) {
+        btnAdminCancelar.classList.remove('hidden');
+      } else {
+        btnAdminCancelar.classList.add('hidden');
+      }
+      box.classList.remove('hidden');
+      return;
+    }
+
+    boxSemConsumo.classList.add('hidden');
+    controlesPgto.classList.remove('hidden');
 
     let sub = 0;
     const pendentesEntrega = [];
@@ -1997,7 +2157,6 @@
       </div>`;
     }).join('');
 
-    const alertaEl = document.getElementById('cxAlertaBloqueio');
     const btnFechar = document.getElementById('btnConfirmarFechamento');
     if (pendentesEntrega.length > 0) {
       alertaEl.classList.remove('hidden');
