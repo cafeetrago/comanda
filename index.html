@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Café e Trago — Comanda Digital</title>
   <style>
     :root {
@@ -410,7 +411,7 @@
     <div class="brand-logo" id="headerLogoBox">🍺</div>
     <div class="brand">
       <h1 id="headerNome">Café e Trago</h1>
-      <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Comanda Digital</p>
+      <p id="headerSub"><span class="sync-dot" id="syncDot"></span> Comanda Digital v3.2</p>
     </div>
   </div>
   <div style="display:flex; gap:6px; align-items:center;">
@@ -588,7 +589,7 @@
       <div class="flex-between">
         <div>
           <strong style="color:#fdba74; font-size:1rem;">🍳 FILA DA COZINHA (Alimentos / Porções / Lanches)</strong>
-          <div class="text-muted">Fluxo: <strong>Iniciar Preparo</strong> → <strong style="color:#fca5a5;">EM PREPARO (Vermelho)</strong> → <strong style="color:#6ee7b7;">Pronto / Entregar (Verde)</strong></div>
+          <div class="text-muted">Ordem de chegada (1º pedido no topo). Fluxo: <strong>Iniciar Preparo</strong> → <strong style="color:#fca5a5;">EM PREPARO</strong> → <strong style="color:#6ee7b7;">Pronto / Entregar</strong></div>
         </div>
         <button class="btn btn-orange btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
@@ -602,7 +603,7 @@
       <div class="flex-between">
         <div>
           <strong style="color:#f0abfc; font-size:1rem;">🍸 FILA DA COPA (Bebidas do Cliente & Drinks/Doses)</strong>
-          <div class="text-muted">Cervejas/Refris lançados pelo garçom já entram como entregues automaticamente.</div>
+          <div class="text-muted">Ordem de chegada (1º pedido no topo). Cervejas/Refris lançados pelo garçom entram como entregues.</div>
         </div>
         <button class="btn btn-purple btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
@@ -1095,7 +1096,7 @@
     if (state.pinEquipe) entrarModoEquipeUI();
 
     try {
-      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}`;
+      const url = `${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(numParam)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nomeSalvo)}&telefone=${encodeURIComponent(telSalvo)}&_t=${Date.now()}`;
       const res = await fetch(url);
       const data = await res.json();
       if (!data.ok) return;
@@ -1127,7 +1128,7 @@
       if (!state.pinEquipe && state.cadastroClienteConcluido) {
         atualizarDadosClienteSilencioso(false);
       }
-    }, 6000);
+    }, 5000);
   }
 
   function aplicarComandaVinculadaNoCliente(comObj, itens) {
@@ -1304,7 +1305,7 @@
     if (!num && !nome && !tel) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}`);
+      const res = await fetch(`${API_URL}?action=init&num=${encodeURIComponent(num)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}&_t=${Date.now()}`);
       const data = await res.json();
       if (data.ok) {
         if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
@@ -1480,7 +1481,8 @@
       renderizarCardapioGarcom();
       atualizarBarraCarrinho('EQUIPE');
       itensPayload.forEach((it, i) => {
-        state.pedidosEquipe.unshift({
+        // Adiciona ao final para manter 1º pedido em cima e mais recentes abaixo
+        state.pedidosEquipe.push({
           id: `${requestId}_${i+1}`,
           comanda: numCom,
           telefone: telCli,
@@ -1548,7 +1550,7 @@
     fecharModal('modalPin');
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(pin)}`);
+      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`);
       const data = await res.json();
       if (!data.ok) {
         toast(data.erro || 'PIN incorreto.');
@@ -1571,7 +1573,7 @@
     document.getElementById('viewEquipe').classList.remove('hidden');
     document.getElementById('btnAbrirEquipe').classList.add('hidden');
     document.getElementById('btnSairEquipe').classList.remove('hidden');
-    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Painel Operacional`;
+    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Painel Operacional v3.2`;
     carregarEquipe(false);
   }
 
@@ -1585,14 +1587,14 @@
     document.getElementById('btnSairEquipe').classList.add('hidden');
     document.getElementById('tabBtnAdmin').classList.add('hidden');
     document.getElementById('badgePerfilAdmin').classList.add('hidden');
-    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Comanda Digital`;
+    document.getElementById('headerSub').innerHTML = `<span class="sync-dot" id="syncDot"></span> Comanda Digital v3.2`;
   }
 
   async function carregarEquipe(mostrarToast) {
     if (!state.pinEquipe) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(state.pinEquipe)}`);
+      const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(state.pinEquipe)}&_t=${Date.now()}`);
       const data = await res.json();
       if (data.ok) {
         aplicarDadosEquipe(data);
@@ -1640,35 +1642,46 @@
       return;
     }
 
-    const grupos = {};
+    // Mantém ordem de chegada: o 1º cliente que enviou o pedido fica no topo, o 2º abaixo, sucessivamente
+    const gruposOrdenados = [];
+    const mapaGrupos = {};
+
     novos.forEach(p => {
-      const chave = p.sessao_id || `${p.nome_cliente || 'Cliente'}|${p.telefone || ''}|${p.observacao || ''}`;
-      if (!grupos[chave]) {
-        grupos[chave] = {
+      const chave = p.sessao_id
+        ? `SES:${p.sessao_id}`
+        : `CLI:${(p.nome_cliente || 'Cliente').trim().toLowerCase()}|${(p.telefone || '').replace(/\D/g, '')}|${(p.observacao || '').trim().toLowerCase()}`;
+
+      if (!mapaGrupos[chave]) {
+        mapaGrupos[chave] = {
           sessao_id: p.sessao_id || '',
           nome: p.nome_cliente || 'Cliente sem nome',
           telefone: p.telefone || '',
           obs: p.observacao || '',
-          qtd: 0
+          hora: p.hora || '',
+          qtd: 0,
+          ids_itens: []
         };
+        gruposOrdenados.push(mapaGrupos[chave]);
       }
-      grupos[chave].qtd += p.qtd;
+      mapaGrupos[chave].qtd += p.qtd;
+      if (p.id) mapaGrupos[chave].ids_itens.push(p.id);
     });
 
     el.classList.remove('hidden');
-    el.innerHTML = Object.values(grupos).map(g => {
+    el.innerHTML = gruposOrdenados.map((g, idx) => {
       const payload = encodeURIComponent(JSON.stringify({
         sessao_id: g.sessao_id,
         nome: g.nome,
         telefone: g.telefone,
-        obs: g.obs
+        obs: g.obs,
+        ids_itens: g.ids_itens
       }));
       return `
         <div class="card card-alert-novo flex-between" style="flex-wrap:wrap;">
           <div>
-            <span class="badge badge-client">🆕 CLIENTE AGUARDANDO COMANDA FÍSICA</span>
+            <span class="badge badge-client">🆕 #${idx + 1} DA FILA • AGUARDANDO COMANDA FÍSICA</span>
             <div style="margin-top:4px;">
-              <strong>${g.nome}</strong> ${g.telefone ? `<small class="text-muted">(Tel: ${g.telefone})</small>` : ''} • 📍 ${g.obs || 'Sem setor'} (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'})
+              <strong>${g.nome}</strong> ${g.telefone ? `<small class="text-muted">(Tel: ${g.telefone})</small>` : ''} • 📍 ${g.obs || 'Sem setor'} • (${g.qtd} ${g.qtd === 1 ? 'item' : 'itens'} • 🕒 ${g.hora})
             </div>
           </div>
           <button class="btn btn-amber btn-sm" onclick="abrirModalVincularNovoEncoded('${payload}')">
@@ -1685,7 +1698,8 @@
       sessao_id: dados.sessao_id || '',
       nome: dados.nome,
       telefone: dados.telefone,
-      obs: dados.obs
+      obs: dados.obs,
+      ids_itens: dados.ids_itens || []
     };
     document.getElementById('descVincularNovo').innerHTML =
       `Cliente: <strong>${dados.nome}</strong> (${dados.obs || 'Sem setor'}). Digite o número da comanda física entregue:`;
@@ -1708,6 +1722,7 @@
         body: JSON.stringify({
           action: 'vincular_comanda_novo',
           pin: state.pinEquipe,
+          ids_itens: alvo.ids_itens || [],
           sessao_id: alvo.sessao_id || '',
           nome_cliente: alvo.nome,
           telefone: alvo.telefone,
@@ -1717,7 +1732,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        toast(`✅ Comanda #${novaCom} vinculada exclusivamente a ${alvo.nome}!`);
+        toast(`✅ Comanda #${novaCom} vinculada apenas a ${alvo.nome}!`);
         await carregarEquipe(false);
       } else {
         toast(data.erro || 'Erro ao vincular comanda.');
@@ -1835,7 +1850,7 @@
     }).join('');
   }
 
-  // ==================== FILAS SEPARADAS: COZINHA & COPA ====================
+  // ==================== FILAS SEPARADAS: COZINHA & COPA (ORDEM DE CHEGADA) ====================
   function atualizarBadgesFilas() {
     const coz = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COZINHA').length;
     const copa = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COPA').length;
@@ -1849,6 +1864,7 @@
   }
 
   function renderizarListaSetorPreparo(destinoAlvo, containerId) {
+    // Mantém ordem de chegada: 1º pedido em cima, 2º embaixo
     const lista = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === destinoAlvo);
     const container = document.getElementById(containerId);
 
@@ -1857,26 +1873,26 @@
       return;
     }
 
-    container.innerHTML = lista.map(p => {
+    container.innerHTML = lista.map((p, idx) => {
       const isCliente = (p.origem || '').toUpperCase() === 'CLIENTE';
       const labelCom = p.comanda === 'NOVO' ? '🆕 SEM COMANDA' : `Comanda #${p.comanda}`;
       const temaCard = destinoAlvo === 'COZINHA' ? 'theme-cozinha' : 'theme-copa';
 
       let stageClass = '', badgeStatus = '', proxStatus = '', btnTexto = '', btnClass = '';
       if (p.status === 'PENDENTE') {
-        badgeStatus = `<span class="badge badge-st-pend">⏳ Pendente</span>`;
+        badgeStatus = `<span class="badge badge-st-pend">⏳ #${idx + 1} • Pendente</span>`;
         proxStatus = 'EM PREPARO';
         btnTexto = '🔥 Iniciar Preparo';
         btnClass = destinoAlvo === 'COZINHA' ? 'btn-orange' : 'btn-purple';
       } else if (p.status === 'EM PREPARO') {
         stageClass = 'stage-preparo';
-        badgeStatus = `<span class="badge badge-st-prep">🔴 EM PREPARO</span>`;
+        badgeStatus = `<span class="badge badge-st-prep">🔴 #${idx + 1} • EM PREPARO</span>`;
         proxStatus = 'PRONTO';
         btnTexto = '✅ Marcar Pronto (Retirada)';
         btnClass = 'btn-red';
       } else {
         stageClass = 'stage-pronto';
-        badgeStatus = `<span class="badge badge-st-pronto">🟢 PRONTO P/ RETIRADA</span>`;
+        badgeStatus = `<span class="badge badge-st-pronto">🟢 #${idx + 1} • PRONTO P/ RETIRADA</span>`;
         proxStatus = 'ENTREGUE';
         btnTexto = '🚀 Confirmar Entrega ao Cliente';
         btnClass = 'btn-green';
