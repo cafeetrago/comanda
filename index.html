@@ -8,7 +8,9 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Café e Trago — Comanda Digital v3.6</title>
+  <title>Café e Trago — Comanda Digital v3.7</title>
+  <!-- Gerador de QR Code local (100% offline/instantâneo na tela) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -89,6 +91,15 @@
       border: 1.5px solid var(--amber);
       background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, var(--card) 75%);
     }
+    .card-alert-pronto {
+      border: 2px solid var(--green);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.24) 0%, var(--card) 75%);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+    }
+    .card-alert-chamado {
+      border: 2px solid var(--blue);
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, var(--card) 75%);
+    }
     .card-cozinha {
       border: 1.5px solid var(--orange);
       background: linear-gradient(180deg, var(--orange-bg) 0%, var(--card) 100%);
@@ -110,8 +121,10 @@
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 115px 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     @media (max-width: 640px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
     }
 
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
@@ -201,6 +214,18 @@
     .badge-st-pend { background: var(--card-2); color: var(--muted); }
     .badge-st-prep { background: var(--red); color: #fff; }
     .badge-st-pronto { background: var(--green); color: #042f1e; }
+    .badge-atraso { background: var(--red); color: #fff; animation: pulse 0.9s infinite; }
+
+    .obs-destaque {
+      background: rgba(245, 158, 11, 0.16);
+      border-left: 3px solid var(--amber);
+      color: #fde68a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 6px 0;
+    }
 
     .alert-box-red {
       background: var(--red-bg); border: 1.5px solid var(--red); color: #fecaca;
@@ -229,7 +254,8 @@
       background: #fff; color: #0f172a; border-radius: 12px; padding: 10px; text-align: center;
       border: 2px solid #cbd5e1;
     }
-    .qr-item-card img { width: 128px; height: 128px; display: block; margin: 0 auto 6px auto; }
+    .qr-canvas-box { width: 128px; height: 128px; margin: 0 auto 6px auto; display: flex; align-items: center; justify-content: center; }
+    .qr-canvas-box img, .qr-canvas-box canvas { width: 128px !important; height: 128px !important; }
     .qr-item-title { font-weight: 800; font-size: 0.95rem; color: #0b1120; }
     .qr-item-sub { font-size: 0.7rem; color: #475569; }
 
@@ -261,7 +287,7 @@
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
     .sync-dot.saving { background: var(--amber); animation: pulse 0.7s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -286,7 +312,7 @@
       <h1 id="headerNome">Café e Trago</h1>
       <p id="headerSub">
         <span class="sync-dot" id="syncDot"></span>
-        <span>App v3.6</span>
+        <span>App v3.7</span>
         <span id="statusConexaoBackend" style="color:var(--amber);">• Conectando...</span>
       </p>
     </div>
@@ -359,6 +385,16 @@
       ✅ Salvar Cadastro e Liberar Cardápio
     </button>
 
+    <!-- BOTÕES RÁPIDOS DE ATENDIMENTO NO SALÃO -->
+    <div id="boxAtalhosCliente" class="grid-2 mt-2 hidden">
+      <button type="button" class="btn btn-blue btn-sm" onclick="enviarChamadoCliente('GARCOM')">
+        🙋 Chamar Garçom na Mesa
+      </button>
+      <button type="button" class="btn btn-amber btn-sm" onclick="enviarChamadoCliente('CONTA')">
+        🧾 Pedir a Conta (Fechar)
+      </button>
+    </div>
+
     <div id="boxConsumoCliente" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:10px;">
       <div class="flex-between">
         <div>
@@ -400,9 +436,17 @@
         <strong id="lblUsuarioLogado" style="color:var(--green); font-size:0.92rem;">Atendente</strong>
         <span class="badge badge-staff hidden" id="badgePerfilAdmin">ADMIN</span>
       </div>
-      <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar Dados</button>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnToggleSom" onclick="alternarSomEquipe()" title="Ativar/Desativar alerta sonoro">🔔 Som ON</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+      </div>
     </div>
   </div>
+
+  <!-- ALERTAS PRIORITÁRIOS DO SALÃO (PEDIDOS PRONTOS + CHAMADOS + CLIENTES NOVOS) -->
+  <div id="alertaPedidosProntos" class="hidden no-print"></div>
+  <div id="alertaChamadosSalao" class="hidden no-print"></div>
+  <div id="alertaClientesNovos" class="hidden no-print"></div>
 
   <div class="tabs no-print">
     <button type="button" class="tab-btn active" id="tabBtnGarcom" onclick="mudarAbaEquipe('garcom')">🧾 Garçom</button>
@@ -412,8 +456,6 @@
     <button type="button" class="tab-btn" id="tabBtnCaixa" onclick="mudarAbaEquipe('caixa')">💰 Caixa</button>
     <button type="button" class="tab-btn hidden" id="tabBtnAdmin" onclick="mudarAbaEquipe('admin')">📊 Admin</button>
   </div>
-
-  <div id="alertaClientesNovos" class="hidden no-print"></div>
 
   <!-- ABA 1: GARÇOM -->
   <section id="abaGarcom">
@@ -475,7 +517,7 @@
       <div class="flex-between">
         <div>
           <strong style="color:#fdba74; font-size:1rem;">🍳 FILA DA COZINHA (Alimentos / Porções / Lanches)</strong>
-          <div class="text-muted">Ordem estrita de chegada (1º pedido no topo). O nome de quem avançar cada estágio fica registrado.</div>
+          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 20 min pisca em vermelho.</div>
         </div>
         <button type="button" class="btn btn-orange btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
@@ -489,7 +531,7 @@
       <div class="flex-between">
         <div>
           <strong style="color:#f0abfc; font-size:1rem;">🍸 FILA DA COPA (Drinks, Copões, Doses & Pedidos do Cliente)</strong>
-          <div class="text-muted">Ordem estrita de chegada. Todos os itens de COPA permanecem aqui até serem preparados e entregues.</div>
+          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 10 min pisca em vermelho.</div>
         </div>
         <button type="button" class="btn btn-purple btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
@@ -497,15 +539,15 @@
     <div id="listaFilaCopa"></div>
   </section>
 
-  <!-- ABA 4: COMANDAS ABERTAS -->
+  <!-- ABA 4: COMANDAS ABERTAS (COM TRANSFERÊNCIA E JUNÇÃO) -->
   <section id="abaComandas" class="hidden">
     <div class="card">
       <div class="flex-between">
-        <strong>📍 Comandas Abertas, Edição de Pendentes & Controle Admin</strong>
+        <strong>📍 Comandas Abertas, Transferência de Itens & Junção</strong>
         <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
       </div>
       <p class="text-muted mt-2">
-        Garçons podem editar/remover itens enquanto estiverem <strong>PENDENTE</strong>. Somente o <strong>Administrador</strong> pode excluir itens já iniciados/entregues ou comandas vazias.
+        Transfira itens avulsos (<strong>⇄</strong>) ou junte toda a comanda em outra (<strong>🔗 Juntar</strong>). Itens <strong>PENDENTE</strong> podem ter a quantidade editada.
       </p>
       <input type="text" id="buscaComandaInput" class="mt-2" placeholder="Buscar por comanda, cliente, telefone, setor ou garçom..." oninput="renderizarComandasAbertas()" />
     </div>
@@ -584,7 +626,6 @@
             </div>
           </div>
 
-          <!-- PAINEL DE PAGAMENTO DIVIDIDO EM 2 MEIOS -->
           <div id="boxDoisMeiosPagamento" class="split-pgto-box hidden">
             <strong style="font-size:0.86rem; color:#93c5fd;">💳+💵 Dividir Pagamento em 2 Meios</strong>
             <div class="grid-2 mt-2">
@@ -619,7 +660,6 @@
             </div>
           </div>
 
-          <!-- CALCULADORA DE TROCO (ABRE SEMPRE QUE HOUVER DINHEIRO) -->
           <div id="boxCalculadoraTroco" class="troco-box hidden">
             <div class="grid-2">
               <div>
@@ -652,31 +692,50 @@
 
   <!-- ABA 6: ADMIN -->
   <section id="abaAdmin" class="hidden">
-    <div class="grid-2 no-print">
-      <div class="card">
-        <div class="text-muted">Faturamento do Turno Atual</div>
-        <div style="font-size:1.45rem; font-weight:700; color:var(--green);" id="admFaturamento">R$ 0,00</div>
+    <!-- RESUMO FINANCEIRO DETALHADO DO DIA / TURNO -->
+    <div class="grid-4 no-print">
+      <div class="card card-highlight">
+        <div class="text-muted">💰 Total do Dia/Turno</div>
+        <div style="font-size:1.3rem; font-weight:800; color:var(--green);" id="admFaturamento">R$ 0,00</div>
+        <div class="text-muted" style="font-size:0.74rem;"><span id="admFechadas">0</span> comandas fechadas</div>
       </div>
       <div class="card">
-        <div class="text-muted">Comandas Encerradas no Turno</div>
-        <div style="font-size:1.45rem; font-weight:700;" id="admFechadas">0</div>
+        <div class="text-muted">💵 Total em Dinheiro</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#6ee7b7;" id="admTotalDinheiro">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="text-muted">⚡ Total em PIX</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#93c5fd;" id="admTotalPix">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="text-muted">💳 Total em Cartões</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#f0abfc;" id="admTotalCartao">R$ 0,00</div>
       </div>
     </div>
 
-    <!-- GERADOR DE QR CODES FIXOS (GERAL + 300 INDIVIDUAIS) -->
+    <!-- CONTROLE RÁPIDO DE ESTOQUE (DISPONÍVEL / ESGOTADO EM 1 CLIQUE) -->
+    <div class="card no-print">
+      <div class="section-title">
+        <span>📦 Controle Rápido de Estoque (Pausar / Reativar Item no Cardápio)</span>
+      </div>
+      <input type="text" id="filtroEstoqueAdmin" placeholder="Buscar produto para pausar ou reativar..." oninput="renderizarEstoqueAdmin()" style="margin-bottom:8px;" />
+      <div id="listaEstoqueAdmin" style="max-height:240px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- GERADOR DE QR CODES FIXOS (100% OFFLINE NO NAVEGADOR) -->
     <div class="card card-highlight">
       <div class="section-title no-print">
         <span>📱 QR Codes Fixos (Geral + 300 Comandas Individuais)</span>
       </div>
       <p class="text-muted no-print" style="margin-bottom:10px;">
-        Os QR Codes são <strong>fixos e permanentes</strong>: você grava uma única vez na planilha, imprime e plastifica. O <strong>QR Code Geral</strong> vai nas mesas/paredes para chegada; os <strong>300 individuais</strong> abrem direto a conta da respectiva comanda.
+        Gerados instantaneamente no seu navegador (sem falhas de imagem). O <strong>QR Code Geral</strong> vai nas mesas/paredes; os <strong>300 individuais</strong> abrem direto cada comanda.
       </p>
       <div class="grid-2 no-print">
         <button type="button" class="btn btn-green" onclick="sincronizarCartoesQRFixos()">
           🔄 Gravar / Atualizar 300 Links Fixos na Planilha
         </button>
         <button type="button" class="btn btn-blue" onclick="window.print()">
-          🖨️ Imprimir QR Codes Exibidos Abaixo
+          🖨️ Imprimir / Salvar PDF dos QR Codes Abaixo
         </button>
       </div>
 
@@ -705,19 +764,19 @@
     <!-- ENCERRAMENTO DE TURNO / EVENTO E BACKUP -->
     <div class="card card-danger no-print">
       <div class="section-title">
-        <span style="color:#fca5a5;">🗂️ Encerrar Turno / Evento & Salvar no Backup</span>
+        <span style="color:#fca5a5;">🗂️ Encerrar Turno / Dia & Salvar no Backup</span>
       </div>
       <p class="text-muted" style="margin-bottom:10px;">
-        Salva todas as comandas fechadas e itens vendidos deste turno nas abas de histórico/backup da planilha e zera o caixa atual para iniciar o próximo turno.
+        Salva todas as comandas fechadas (com o resumo de Dinheiro, PIX e Cartões) nas abas de histórico da planilha e zera o caixa atual.
       </p>
       <div class="grid-2">
         <div>
           <label>Identificação do Turno / Evento</label>
           <select id="admTipoTurno" onchange="alternarCampoTurnoCustom()">
+            <option value="Turnos Reunidos / Dia">📅 Fechamento do Dia Completo</option>
             <option value="Almoço">☀️ Almoço</option>
             <option value="Janta">🌙 Janta</option>
             <option value="Evento Especial">🎉 Evento Especial</option>
-            <option value="Turnos Reunidos / Dia">📅 Dia Completo</option>
             <option value="CUSTOM">✏️ Digitar nome personalizado...</option>
           </select>
         </div>
@@ -727,20 +786,22 @@
         </div>
       </div>
       <button type="button" class="btn btn-red btn-block mt-3" onclick="abrirModalEncerrarTurno()">
-        📦 Encerrar Turno/Evento, Salvar Backup e Zerar Caixa
+        📦 Encerrar Dia/Turno, Salvar Backup e Zerar Caixa
       </button>
     </div>
 
     <div class="card no-print">
-      <div class="section-title"><span>📚 Histórico de Turnos / Eventos Salvos</span></div>
+      <div class="section-title"><span>📚 Histórico de Fechamentos Salvos</span></div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Turno / Evento</th>
-              <th>Data Encerramento</th>
-              <th>Comandas</th>
-              <th>Faturamento</th>
+              <th>Turno / Dia</th>
+              <th>Data</th>
+              <th>Dinheiro</th>
+              <th>PIX</th>
+              <th>Cartões</th>
+              <th>Total</th>
             </tr>
           </thead>
           <tbody id="tabelaHistoricoTurnos"></tbody>
@@ -840,10 +901,11 @@
   </div>
 </div>
 
+<!-- MODAL CARRINHO COM OBSERVAÇÕES POR ITEM -->
 <div id="modalCarrinho" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
-      <span>🛒 Resumo do Pedido</span>
+      <span>🛒 Resumo & Observações do Pedido</span>
       <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalCarrinho')">✕</button>
     </div>
     <div id="modalCarInfoComanda" class="text-muted" style="margin-bottom:10px;"></div>
@@ -853,6 +915,41 @@
       <strong style="color:var(--green); font-size:1.1rem;" id="modalCarTotal">R$ 0,00</strong>
     </div>
     <button type="button" class="btn btn-green btn-block mt-3" onclick="enviarPedidoConfirmado()">🚀 Enviar Pedido Agora</button>
+  </div>
+</div>
+
+<!-- MODAL TRANSFERIR ITEM INDIVIDUAL -->
+<div id="modalTransferirItem" class="modal-backdrop">
+  <div class="modal">
+    <div class="section-title">
+      <span>⇄ Transferir Item de Comanda</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalTransferirItem')">✕</button>
+    </div>
+    <p class="text-muted" id="descTransferirItem"></p>
+    <div class="mt-2">
+      <label>Nº da Comanda de Destino (já aberta) *</label>
+      <input type="text" id="inputDestinoTransferirItem" inputmode="numeric" maxlength="3" placeholder="Ex: 022" />
+    </div>
+    <button type="button" class="btn btn-blue btn-block mt-3" onclick="executarTransferirItem()">⇄ Confirmar Transferência</button>
+  </div>
+</div>
+
+<!-- MODAL JUNTAR COMANDAS -->
+<div id="modalJuntarComandas" class="modal-backdrop">
+  <div class="modal" style="border: 1.5px solid var(--blue);">
+    <div class="section-title">
+      <span>🔗 Juntar Comandas</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalJuntarComandas')">✕</button>
+    </div>
+    <p style="font-size:0.88rem; line-height:1.45;" id="descJuntarComandas"></p>
+    <div class="mt-2">
+      <label>Juntar na Comanda Nº (Destino já aberta) *</label>
+      <input type="text" id="inputDestinoJuntarComanda" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
+    </div>
+    <div class="grid-2 mt-3">
+      <button type="button" class="btn btn-ghost" onclick="fecharModal('modalJuntarComandas')">Cancelar</button>
+      <button type="button" class="btn btn-blue" onclick="executarJuntarComandas()">🔗 Juntar e Liberar</button>
+    </div>
   </div>
 </div>
 
@@ -932,7 +1029,7 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarTurno')">✕</button>
     </div>
     <p style="font-size:0.9rem; line-height:1.45; margin-bottom:12px;">
-      Deseja encerrar o turno <strong id="lblTurnoConfirmar" style="color:#fff;"></strong>, salvar todas as comandas fechadas no backup histórico e zerar o painel para o próximo turno?
+      Deseja encerrar <strong id="lblTurnoConfirmar" style="color:#fff;"></strong>, salvar todas as comandas fechadas (com resumo de Dinheiro, PIX e Cartões) no backup histórico e zerar o painel?
     </p>
     <div class="grid-2 mt-3">
       <button type="button" class="btn btn-ghost" onclick="fecharModal('modalConfirmarTurno')">Cancelar</button>
@@ -942,15 +1039,13 @@
 </div>
 
 <script>
-  const APP_VERSION = '3.6';
-  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_6';
+  const APP_VERSION = '3.7';
+  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_7';
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
 
   try {
     Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('cafe_trago_cache_') && k !== CACHE_KEY_MENU) {
-        localStorage.removeItem(k);
-      }
+      if (k.startsWith('cafe_trago_cache_') && k !== CACHE_KEY_MENU) localStorage.removeItem(k);
     });
   } catch (e) {}
 
@@ -970,7 +1065,9 @@
   let state = {
     config: { nome_estabelecimento: 'Café e Trago', logo_url: '', taxa_servico: 10, cliente_pede_direto: true },
     cardapio: [],
+    produtosAdmin: [],
     cartoesQR: [],
+    chamadosSalao: [],
     sessaoClienteId: obterSessaoClienteId(),
     comandaCliente: null,
     cadastroClienteConcluido: false,
@@ -980,19 +1077,73 @@
     catCliente: 'TODAS',
     catGarcom: 'TODAS',
     carrinhoCliente: {},
+    obsCarrinhoCliente: {},
     carrinhoGarcom: {},
+    obsCarrinhoGarcom: {},
     origemCarrinhoAtual: 'CLIENTE',
     pinEquipe: '',
     usuarioLogado: { nome: 'Atendente', isAdmin: false },
+    somAtivo: true,
+    idsProntosConhecidos: null,
+    idsPendentesConhecidos: null,
     pedidosEquipe: [],
     comandasAtivas: [],
-    auditoria: { faturamento: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [], historico_turnos: [] },
+    auditoria: { faturamento: 0, dinheiro: 0, pix: 0, cartao: 0, fechadas: 0, comandas_fechadas: [], itens_fechados: [], historico_turnos: [] },
     clienteNovoAlvo: null,
     comandaParaCancelar: '',
-    itemParaExcluirAdmin: null
+    itemParaExcluirAdmin: null,
+    itemParaTransferir: null,
+    comandaOrigemJuntar: ''
   };
 
-  try { state.pinEquipe = sessionStorage.getItem('pin_equipe') || ''; } catch (e) {}
+  try {
+    state.pinEquipe = sessionStorage.getItem('pin_equipe') || '';
+    const somSalvo = localStorage.getItem('equipe_som_ativo');
+    if (somSalvo !== null) state.somAtivo = somSalvo === 'true';
+  } catch (e) {}
+
+  // ==================== ÁUDIO & VIBRAÇÃO (ALERTAS EQUIPE) ====================
+  function atualizarBotaoSomUI() {
+    const btn = document.getElementById('btnToggleSom');
+    if (!btn) return;
+    btn.textContent = state.somAtivo ? '🔔 Som ON' : '🔕 Mudo';
+    btn.style.borderColor = state.somAtivo ? 'var(--green)' : 'var(--border)';
+  }
+
+  function alternarSomEquipe() {
+    state.somAtivo = !state.somAtivo;
+    try { localStorage.setItem('equipe_som_ativo', String(state.somAtivo)); } catch (e) {}
+    atualizarBotaoSomUI();
+    if (state.somAtivo) tocarAlertaSonoro('NOVO');
+  }
+
+  function tocarAlertaSonoro(tipo) {
+    if (!state.somAtivo) return;
+    try {
+      if (navigator.vibrate) {
+        if (tipo === 'PRONTO') navigator.vibrate([220, 110, 220, 110, 300]);
+        else navigator.vibrate([180, 90, 180]);
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const agora = ctx.currentTime;
+
+      const notas = tipo === 'PRONTO' ? [880, 1174.66, 1318.51] : [659.25, 880];
+      notas.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, agora + i * 0.14);
+        gain.gain.setValueAtTime(0.18, agora + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, agora + i * 0.14 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(agora + i * 0.14);
+        osc.stop(agora + i * 0.14 + 0.19);
+      });
+    } catch (e) {}
+  }
 
   function verificarVersaoBackend(versaoRemota) {
     const statusEl = document.getElementById('statusConexaoBackend');
@@ -1031,6 +1182,11 @@
     const num = parseInt(digits, 10);
     if (isNaN(num) || num <= 0 || num > 300) return '';
     return String(num).padStart(3, '0');
+  }
+
+  function calcularMinutosEspera(tsMs) {
+    if (!tsMs) return 0;
+    return Math.max(0, Math.floor((Date.now() - Number(tsMs)) / 60000));
   }
 
   function mascaraTelefone(inp) {
@@ -1098,6 +1254,7 @@
 
   // ==================== INIT ====================
   async function init() {
+    atualizarBotaoSomUI();
     const params = new URLSearchParams(window.location.search);
     const token = params.get('f') || '';
     const numParam = params.get('num') || (!token ? (localStorage.getItem('cli_comanda') || '') : '');
@@ -1137,6 +1294,7 @@
         observacao: detalheSalvo ? `${setorSalvo} - ${detalheSalvo}` : setorSalvo
       };
       document.getElementById('secCatalogoCliente').classList.remove('hidden');
+      document.getElementById('boxAtalhosCliente').classList.remove('hidden');
       atualizarCardComandaClienteUI();
       if (state.cardapio.length > 0) renderizarCardapioCliente();
     }
@@ -1176,11 +1334,15 @@
       document.getElementById('statusConexaoBackend').style.color = 'var(--red)';
     }
 
+    // Atualização automática (Cliente: 6s | Equipe: 8s para avisos sonoros de retirada e cozinha)
     setInterval(() => {
-      if (!state.pinEquipe && (state.cadastroClienteConcluido || (state.comandaCliente && state.comandaCliente.numero !== 'NOVO')) && !document.hidden) {
+      if (document.hidden) return;
+      if (state.pinEquipe) {
+        carregarEquipe(false);
+      } else if (state.cadastroClienteConcluido || (state.comandaCliente && state.comandaCliente.numero !== 'NOVO')) {
         atualizarDadosClienteSilencioso(false);
       }
-    }, 6000);
+    }, 7000);
   }
 
   function aplicarComandaVinculadaNoCliente(comObj, itens) {
@@ -1207,13 +1369,13 @@
       aplicarLocalNaUI(comObj.observacao, 'CLI');
     }
 
-    // Se abriu via QR Code individual da comanda, libera o consumo e o cardápio imediatamente!
     if (comObj.via_qr || (document.getElementById('cliNome').value.trim() && validarTelefoneBasico(document.getElementById('cliTelefone').value))) {
       state.cadastroClienteConcluido = true;
       document.getElementById('secCatalogoCliente').classList.remove('hidden');
+      document.getElementById('boxAtalhosCliente').classList.remove('hidden');
       if (comObj.via_qr && !comObj.nome_cliente) {
         document.getElementById('descTopoCliente').innerHTML =
-          `🎟️ <strong>Comanda #${state.comandaCliente.numero} conectada!</strong> Acompanhe abaixo tudo o que está sendo consumido ou complete seus dados se desejar pedir pelo celular.`;
+          `🎟️ <strong>Comanda #${state.comandaCliente.numero} conectada!</strong> Acompanhe abaixo seu consumo ou complete seus dados para pedir pelo celular.`;
       }
     }
     atualizarCardComandaClienteUI();
@@ -1282,6 +1444,7 @@
     state.comandaCliente = { numero: num, telefone: telefone, nome_cliente: nome, observacao: localFinal };
 
     document.getElementById('secCatalogoCliente').classList.remove('hidden');
+    document.getElementById('boxAtalhosCliente').classList.remove('hidden');
     atualizarCardComandaClienteUI();
     renderizarCardapioCliente();
     toast(`✅ Dados salvos! (${localFinal})`);
@@ -1304,6 +1467,33 @@
         localStorage.setItem('cli_comanda', data.numero);
       }
       await atualizarDadosClienteSilencioso(false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function enviarChamadoCliente(tipo) {
+    const f = state.comandaCliente || {};
+    const num = f.numero || 'NOVO';
+    const nome = document.getElementById('cliNome').value.trim() || f.nome_cliente || 'Cliente';
+    const tel = document.getElementById('cliTelefone').value.trim() || f.telefone || '';
+    const det = document.getElementById('cliDetalhe').value.trim();
+    const obs = det ? `${state.setorCliente} - ${det}` : (f.observacao || state.setorCliente);
+
+    toast(tipo === 'CONTA' ? '🧾 Pedido de fechamento de conta enviado ao garçom!' : '🙋 Chamado enviado! Um garçom já vai até você.');
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'chamar_atendimento',
+          tipo: tipo,
+          numero_comanda: num,
+          nome_cliente: nome,
+          telefone: tel,
+          observacao: obs
+        })
+      });
     } finally {
       setSaving(false);
     }
@@ -1345,6 +1535,7 @@
         <div class="flex-between" style="padding:6px 0; border-bottom:1px dashed rgba(43,57,82,0.6);">
           <div>
             <strong>${it.qtd}x</strong> ${it.nome}
+            ${it.obs_item ? `<div style="font-size:0.74rem; color:#fde68a;">📝 ${it.obs_item}</div>` : ''}
             <div style="font-size:0.74rem; color:${isPendente ? 'var(--amber)' : 'var(--muted)'};">
               ${isPendente ? '⏳ PENDENTE (Editável)' : `🔒 ${it.status}`}
             </div>
@@ -1419,7 +1610,7 @@
           item.qtd = novaQtd;
           item.subtotal = Number((novaQtd * item.preco).toFixed(2));
         }
-        renderizarAlertaClientesNovos();
+        renderizarAlertasTopoEquipe();
         atualizarBadgesFilas();
         renderizarFilasCozinhaCopa();
         renderizarComandasAbertas();
@@ -1492,12 +1683,17 @@
     }).join('');
   }
 
-  // ==================== CARRINHO ====================
+  // ==================== CARRINHO & OBSERVAÇÕES POR ITEM ====================
   function alterarCarrinho(origem, codigo, delta) {
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const obsMap = origem === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
     const novaQtd = (car[codigo] || 0) + delta;
-    if (novaQtd <= 0) delete car[codigo];
-    else car[codigo] = novaQtd;
+    if (novaQtd <= 0) {
+      delete car[codigo];
+      delete obsMap[codigo];
+    } else {
+      car[codigo] = novaQtd;
+    }
 
     if (origem === 'CLIENTE') {
       renderizarCardapioCliente();
@@ -1522,9 +1718,17 @@
     }
   }
 
+  function setObsItemCarrinho(codigo, texto) {
+    const obsMap = state.origemCarrinhoAtual === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
+    obsMap[codigo] = texto;
+    const inp = document.getElementById(`inpObsCar_${codigo}`);
+    if (inp) inp.value = texto;
+  }
+
   function abrirModalCarrinho(origem) {
     state.origemCarrinhoAtual = origem;
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const obsMap = origem === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
 
     let numCom = '', nomeCli = '', localCli = '';
     if (origem === 'CLIENTE') {
@@ -1552,15 +1756,28 @@
       `<strong>${labelCom}</strong> • ${nomeCli || 'Sem nome'} • <strong>${localCli}</strong>`;
 
     let total = 0;
+    const tagsRapidas = ['Sem gelo', 'Gelo e limão', 'Bem passado', 'Sem cebola', 'À parte'];
+
     document.getElementById('modalCarItens').innerHTML = Object.entries(car).map(([cod, qtd]) => {
       const prod = state.cardapio.find(p => p.codigo === cod);
       if (!prod) return '';
       const sub = prod.preco * qtd;
       total += sub;
-      return `<div class="flex-between" style="padding:6px 0; border-bottom:1px solid var(--border);">
-        <span><strong>${qtd}x</strong> ${prod.nome}</span>
-        <span>${formatarMoeda(sub)}</span>
-      </div>`;
+      const obsAtual = obsMap[cod] || '';
+      return `
+        <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div class="flex-between">
+            <span><strong>${qtd}x</strong> ${prod.nome}</span>
+            <span>${formatarMoeda(sub)}</span>
+          </div>
+          <input type="text" id="inpObsCar_${cod}" value="${obsAtual}" placeholder="Obs. opcional (ex: sem gelo, bem passado...)"
+            oninput="setObsItemCarrinho('${cod}', this.value)"
+            style="margin-top:6px; padding:6px 10px; font-size:0.82rem;" />
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+            ${tagsRapidas.map(t => `<button type="button" class="btn btn-ghost btn-xs" onclick="setObsItemCarrinho('${cod}', '${t}')">${t}</button>`).join('')}
+          </div>
+        </div>
+      `;
     }).join('');
 
     document.getElementById('modalCarTotal').textContent = formatarMoeda(total);
@@ -1570,12 +1787,14 @@
   async function enviarPedidoConfirmado() {
     const origem = state.origemCarrinhoAtual;
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
+    const obsMap = origem === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
+
     const itensPayload = Object.entries(car).map(([cod, qtd]) => {
       const prod = state.cardapio.find(p => p.codigo === cod);
       return {
         codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria,
         destino: prod.destino || 'COZINHA', exige_preparo: prod.exige_preparo !== false,
-        qtd: qtd, preco: prod.preco
+        qtd: qtd, preco: prod.preco, obs_item: (obsMap[cod] || '').trim()
       };
     });
 
@@ -1600,17 +1819,19 @@
 
     if (origem === 'CLIENTE') {
       state.carrinhoCliente = {};
+      state.obsCarrinhoCliente = {};
       renderizarCardapioCliente();
       atualizarBarraCarrinho('CLIENTE');
       itensPayload.forEach((it, idx) => {
         state.itensComandaCliente.push({
           id: `${requestId}_${idx + 1}`, nome: it.nome, qtd: it.qtd,
-          preco: it.preco, subtotal: it.qtd * it.preco, status: 'PENDENTE'
+          preco: it.preco, subtotal: it.qtd * it.preco, status: 'PENDENTE', obs_item: it.obs_item
         });
       });
       atualizarCardComandaClienteUI();
     } else {
       state.carrinhoGarcom = {};
+      state.obsCarrinhoGarcom = {};
       renderizarCardapioGarcom();
       atualizarBarraCarrinho('EQUIPE');
       itensPayload.forEach((it, i) => {
@@ -1619,7 +1840,8 @@
           id: `${requestId}_${i + 1}`, comanda: numCom, telefone: telCli, nome_cliente: nomeCli,
           observacao: localCli, nome: it.nome, destino: it.destino, qtd: it.qtd,
           preco: it.preco, subtotal: it.qtd * it.preco, status: stInit,
-          hora: 'Agora', origem: 'EQUIPE', garcom: state.usuarioLogado.nome
+          hora: 'Agora', timestamp_ms: Date.now(), origem: 'EQUIPE',
+          garcom: state.usuarioLogado.nome, obs_item: it.obs_item
         });
       });
       atualizarBadgesFilas();
@@ -1675,6 +1897,8 @@
       verificarVersaoBackend(data.versao);
       if (!data.ok) return toast(data.erro || 'PIN incorreto.');
       state.pinEquipe = pin;
+      state.idsProntosConhecidos = null;
+      state.idsPendentesConhecidos = null;
       try { sessionStorage.setItem('pin_equipe', pin); } catch (e) {}
       aplicarDadosEquipe(data);
       entrarModoEquipeUI();
@@ -1732,28 +1956,110 @@
         document.getElementById('badgePerfilAdmin').classList.remove('hidden');
         if (data.equipe_pins) document.getElementById('admEquipePins').value = data.equipe_pins;
         state.cartoesQR = data.cartoes_qr || [];
+        state.produtosAdmin = data.produtos_admin || [];
         renderizarGradeQRCodes();
+        renderizarEstoqueAdmin();
       } else {
         document.getElementById('tabBtnAdmin').classList.add('hidden');
         document.getElementById('badgePerfilAdmin').classList.add('hidden');
       }
     }
 
-    state.pedidosEquipe = data.pedidos || [];
+    const novosPedidos = data.pedidos || [];
+    const novosChamados = data.chamados || [];
+
+    // Detectar novos itens PRONTOS para retirada (avisa o garçom com som + vibração)
+    const idsProntosAtuais = new Set(novosPedidos.filter(p => p.status === 'PRONTO').map(p => p.id));
+    if (state.idsProntosConhecidos !== null) {
+      const entrouNovoPronto = [...idsProntosAtuais].some(id => !state.idsProntosConhecidos.has(id));
+      if (entrouNovoPronto) {
+        tocarAlertaSonoro('PRONTO');
+        toast('🟢 PEDIDO PRONTO NA COZINHA / COPA PARA RETIRADA!');
+      }
+    }
+    state.idsProntosConhecidos = idsProntosAtuais;
+
+    // Detectar novos pedidos PENDENTES (avisa Cozinha/Copa com som)
+    const idsPendentesAtuais = new Set(novosPedidos.filter(p => p.status === 'PENDENTE').map(p => p.id));
+    if (state.idsPendentesConhecidos !== null) {
+      const entrouNovoPendente = [...idsPendentesAtuais].some(id => !state.idsPendentesConhecidos.has(id));
+      if (entrouNovoPendente) {
+        tocarAlertaSonoro('NOVO');
+      }
+    }
+    state.idsPendentesConhecidos = idsPendentesAtuais;
+
+    state.pedidosEquipe = novosPedidos;
+    state.chamadosSalao = novosChamados;
     state.comandasAtivas = data.comandas_ativas || [];
     if (data.auditoria) {
       state.auditoria = data.auditoria;
       renderizarAuditoriaAdmin();
     }
 
-    renderizarAlertaClientesNovos();
+    renderizarAlertasTopoEquipe();
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
     atualizarSelectCaixa();
   }
 
-  function renderizarAlertaClientesNovos() {
+  function renderizarAlertasTopoEquipe() {
+    // 1. BANNER DE PEDIDOS PRONTOS PARA RETIRADA (GARÇOM)
+    const prontos = state.pedidosEquipe.filter(p => p.status === 'PRONTO');
+    const elProntos = document.getElementById('alertaPedidosProntos');
+    if (!prontos.length) {
+      elProntos.classList.add('hidden');
+      elProntos.innerHTML = '';
+    } else {
+      elProntos.classList.remove('hidden');
+      elProntos.innerHTML = prontos.map(p => {
+        const labelCom = p.comanda === 'NOVO' ? 'SEM COMANDA' : `Comanda #${p.comanda}`;
+        const minEspera = calcularMinutosEspera(p.timestamp_ms);
+        return `
+          <div class="card card-alert-pronto flex-between" style="flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-st-pronto">🟢 PRONTO P/ RETIRADA (${p.destino})</span>
+              <span class="text-muted" style="margin-left:6px;">⏱️ há ${minEspera} min</span>
+              <div style="margin-top:4px; font-size:0.95rem;">
+                <strong>${p.qtd}x ${p.nome}</strong> → <strong>${labelCom}</strong> ${p.nome_cliente ? `(${p.nome_cliente})` : ''} • 📍 ${p.observacao || ''}
+              </div>
+            </div>
+            <button type="button" class="btn btn-green btn-sm" onclick="avancarStatusPedido('${p.id}', 'ENTREGUE')">
+              🚀 Já Peguei / Entregue
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. CHAMADOS DO SALÃO (CHAMAR GARÇOM / PEDIR A CONTA)
+    const elChamados = document.getElementById('alertaChamadosSalao');
+    if (!state.chamadosSalao.length) {
+      elChamados.classList.add('hidden');
+      elChamados.innerHTML = '';
+    } else {
+      elChamados.classList.remove('hidden');
+      elChamados.innerHTML = state.chamadosSalao.map(ch => {
+        const isConta = ch.tipo === 'CONTA';
+        const labelCom = ch.comanda === 'NOVO' ? 'Sem comanda' : `Comanda #${ch.comanda}`;
+        return `
+          <div class="card card-alert-chamado flex-between" style="flex-wrap:wrap;">
+            <div>
+              <span class="badge ${isConta ? 'badge-client' : 'badge-staff'}">${isConta ? '🧾 PEDIU A CONTA' : '🙋 CHAMANDO GARÇOM'}</span>
+              <div style="margin-top:4px;">
+                <strong>${labelCom}</strong> — <strong>${ch.nome_cliente || 'Cliente'}</strong> • 📍 ${ch.observacao || ''} • 🕒 ${ch.hora}
+              </div>
+            </div>
+            <button type="button" class="btn btn-blue btn-sm" onclick="resolverChamadoSalao('${ch.id}')">
+              ✓ Atendido
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. CLIENTES SEM COMANDA FÍSICA
     const novos = state.pedidosEquipe.filter(p => p.comanda === 'NOVO');
     const el = document.getElementById('alertaClientesNovos');
     if (!novos.length) {
@@ -1800,6 +2106,20 @@
         </div>
       `;
     }).join('');
+  }
+
+  async function resolverChamadoSalao(idChamado) {
+    state.chamadosSalao = state.chamadosSalao.filter(c => c.id !== idChamado);
+    renderizarAlertasTopoEquipe();
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'resolver_chamado', pin: state.pinEquipe, id_chamado: idChamado })
+      });
+    } finally {
+      setSaving(false);
+    }
   }
 
   function abrirModalVincularNovoEncoded(payloadEncoded) {
@@ -1959,7 +2279,7 @@
     }).join('');
   }
 
-  // ==================== COZINHA & COPA ====================
+  // ==================== COZINHA & COPA (COM CRONÔMETRO E OBSERVAÇÕES) ====================
   function atualizarBadgesFilas() {
     const coz = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COZINHA').length;
     const copa = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COPA').length;
@@ -1976,6 +2296,7 @@
     const lista = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === destinoAlvo);
     const container = document.getElementById(containerId);
     const isAdmin = state.usuarioLogado.isAdmin === true;
+    const limiteAtrasoMin = destinoAlvo === 'COPA' ? 10 : 20;
 
     if (!lista.length) {
       container.innerHTML = `<div class="card text-muted" style="text-align:center;">Nenhum pedido pendente na ${destinoAlvo === 'COZINHA' ? 'Cozinha' : 'Copa'}.</div>`;
@@ -1986,6 +2307,8 @@
       const isCliente = (p.origem || '').toUpperCase() === 'CLIENTE';
       const labelCom = p.comanda === 'NOVO' ? '🆕 SEM COMANDA' : `Comanda #${p.comanda}`;
       const temaCard = destinoAlvo === 'COZINHA' ? 'theme-cozinha' : 'theme-copa';
+      const minEspera = calcularMinutosEspera(p.timestamp_ms);
+      const emAtraso = minEspera >= limiteAtrasoMin;
 
       let stageClass = '', badgeStatus = '', proxStatus = '', btnTexto = '', btnClass = '';
       if (p.status === 'PENDENTE') {
@@ -2014,9 +2337,10 @@
               <strong style="font-size:1.02rem;">${labelCom}</strong>
               ${p.nome_cliente ? ` — <strong>${p.nome_cliente}</strong>` : ''}
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ${emAtraso ? 'badge-atraso' : 'badge-st-pend'}">⏱️ há ${minEspera} min</span>
               ${isCliente
-                ? `<span class="badge badge-client">📱 PEDIDO DO CLIENTE</span>`
+                ? `<span class="badge badge-client">📱 CLIENTE</span>`
                 : `<span class="badge badge-staff">🧾 ${p.garcom || 'Garçom'}</span>`
               }
             </div>
@@ -2026,11 +2350,13 @@
             📍 Local: <strong style="color:#fff;">${p.observacao || 'Não informado'}</strong> • 🕒 ${p.hora}
           </div>
 
-          <div style="font-size:1.08rem; font-weight:700; margin:8px 0;">
+          <div style="font-size:1.08rem; font-weight:700; margin:8px 0 4px 0;">
             ${p.qtd}x ${p.nome}
           </div>
 
-          <div class="flex-between" style="flex-wrap:wrap;">
+          ${p.obs_item ? `<div class="obs-destaque">📝 OBS: ${p.obs_item}</div>` : ''}
+
+          <div class="flex-between mt-2" style="flex-wrap:wrap;">
             ${badgeStatus}
             <div style="display:flex; gap:6px; align-items:center;">
               ${isAdmin ? `<button type="button" class="btn btn-red btn-sm" onclick="abrirModalExcluirItemAdmin('${p.id}')" title="Exclusivo Admin">🗑️</button>` : ''}
@@ -2051,6 +2377,7 @@
       const tag = novoStatus === 'EM PREPARO' ? 'Preparo' : (novoStatus === 'PRONTO' ? 'Pronto' : 'Entregue');
       item.garcom = item.garcom ? `${item.garcom} | ${tag}: ${state.usuarioLogado.nome}` : `${tag}: ${state.usuarioLogado.nome}`;
     }
+    renderizarAlertasTopoEquipe();
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
@@ -2071,7 +2398,7 @@
     }
   }
 
-  // ==================== COMANDAS ABERTAS ====================
+  // ==================== COMANDAS ABERTAS, TRANSFERÊNCIA & JUNÇÃO ====================
   function renderizarComandasAbertas() {
     const termo = (document.getElementById('buscaComandaInput').value || '').toLowerCase().trim();
     const filtradas = state.comandasAtivas.filter(c => {
@@ -2112,9 +2439,10 @@
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button type="button" class="btn btn-ghost btn-sm" onclick="irParaPedidoComanda('${c.numero}')">+ Pedido</button>
+              <button type="button" class="btn btn-blue btn-sm" onclick="abrirModalJuntarComandas('${c.numero}')">🔗 Juntar</button>
               <button type="button" class="btn btn-green btn-sm" onclick="irParaCaixaComanda('${c.numero}')">Caixa</button>
               ${(semConsumo && isAdmin)
-                ? `<button type="button" class="btn btn-red btn-sm" onclick="abrirModalCancelarComanda('${c.numero}')">🗑️ Excluir Comanda (Admin)</button>`
+                ? `<button type="button" class="btn btn-red btn-sm" onclick="abrirModalCancelarComanda('${c.numero}')">🗑️ Excluir</button>`
                 : ''
               }
             </div>
@@ -2128,6 +2456,7 @@
                   <div class="flex-between" style="padding:6px 0; border-bottom:1px solid rgba(43,57,82,0.45); flex-wrap:wrap;">
                     <div>
                       <strong>${it.qtd}x</strong> ${it.nome}
+                      ${it.obs_item ? `<span style="color:#fde68a; font-size:0.75rem;"> [${it.obs_item}]</span>` : ''}
                       <span class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</span>
                       <span class="badge ${isPendente ? 'badge-st-pend' : 'badge-st-pronto'}" style="margin-left:4px; font-size:0.65rem;">${it.status}</span>
                     </div>
@@ -2137,8 +2466,9 @@
                         <span style="font-weight:700; min-width:16px; text-align:center;">${it.qtd}</span>
                         <button type="button" class="qty-btn-mini" onclick="editarQuantidadeItemPendente('EQUIPE', '${it.id}', ${it.qtd + 1})">+</button>
                       ` : ''}
+                      <button type="button" class="btn btn-ghost btn-xs" onclick="abrirModalTransferirItem('${it.id}')" title="Transferir item para outra comanda">⇄ Transf.</button>
                       ${isAdmin ? `
-                        <button type="button" class="btn btn-red btn-xs" onclick="abrirModalExcluirItemAdmin('${it.id}')">🗑️ Admin</button>
+                        <button type="button" class="btn btn-red btn-xs" onclick="abrirModalExcluirItemAdmin('${it.id}')">🗑️</button>
                       ` : ''}
                     </div>
                   </div>
@@ -2149,6 +2479,89 @@
         </div>
       `;
     }).join('');
+  }
+
+  function abrirModalTransferirItem(idItem) {
+    const item = state.pedidosEquipe.find(p => p.id === idItem);
+    if (!item) return toast('Item não encontrado.');
+    state.itemParaTransferir = item;
+    document.getElementById('descTransferirItem').innerHTML =
+      `Transferir <strong>${item.qtd}x ${item.nome}</strong> (${formatarMoeda(item.subtotal)}) da <strong>Comanda #${item.comanda}</strong> para qual comanda aberta?`;
+    document.getElementById('inputDestinoTransferirItem').value = '';
+    abrirModal('modalTransferirItem');
+    setTimeout(() => document.getElementById('inputDestinoTransferirItem').focus(), 120);
+  }
+
+  async function executarTransferirItem() {
+    const item = state.itemParaTransferir;
+    const destino = normalizarComanda(document.getElementById('inputDestinoTransferirItem').value);
+    if (!item || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (001 a 300).');
+    if (destino === item.comanda) return toast('A comanda de destino deve ser diferente da atual.');
+
+    fecharModal('modalTransferirItem');
+    setSaving(true);
+    toast(`⇄ Transferindo item para #${destino}...`);
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'transferir_item_comanda',
+          pin: state.pinEquipe,
+          id_item: item.id,
+          comanda_destino: destino
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        toast(`✅ Item transferido para a Comanda #${destino}!`);
+        await carregarEquipe(false);
+      } else {
+        toast(data.erro || 'Erro ao transferir item.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function abrirModalJuntarComandas(origemNum) {
+    state.comandaOrigemJuntar = origemNum;
+    const info = state.comandasAtivas.find(c => c.numero === origemNum) || {};
+    document.getElementById('descJuntarComandas').innerHTML =
+      `Mover <strong>todos os itens</strong> da <strong>Comanda #${origemNum}</strong> (${info.nome_cliente || 'Cliente'}) para outra comanda aberta e liberar a ficha #${origemNum}:`;
+    document.getElementById('inputDestinoJuntarComanda').value = '';
+    abrirModal('modalJuntarComandas');
+    setTimeout(() => document.getElementById('inputDestinoJuntarComanda').focus(), 120);
+  }
+
+  async function executarJuntarComandas() {
+    const origem = state.comandaOrigemJuntar;
+    const destino = normalizarComanda(document.getElementById('inputDestinoJuntarComanda').value);
+    if (!origem || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (001 a 300).');
+    if (origem === destino) return toast('Escolha uma comanda diferente.');
+
+    fecharModal('modalJuntarComandas');
+    setSaving(true);
+    toast(`🔗 Juntando #${origem} com #${destino}...`);
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'juntar_comandas',
+          pin: state.pinEquipe,
+          comanda_origem: origem,
+          comanda_destino: destino
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        toast(`✅ Comanda #${origem} juntada na #${destino}! (${data.itens_movidos} itens movidos)`);
+        await carregarEquipe(false);
+      } else {
+        toast(data.erro || 'Erro ao juntar comandas.');
+      }
+    } finally {
+      setSaving(false);
+    }
   }
 
   function irParaPedidoComanda(num) {
@@ -2182,7 +2595,7 @@
     if (!item) return;
 
     state.pedidosEquipe = state.pedidosEquipe.filter(p => p.id !== item.id);
-    renderizarAlertaClientesNovos();
+    renderizarAlertasTopoEquipe();
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
@@ -2509,7 +2922,7 @@
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
     atualizarSelectCaixa();
-    if (state.usuarioLogado.isAdmin) renderizarAuditoriaAdmin();
+    if (state.usuarioLogado.isAdmin) carregarEquipe(false);
 
     toast(`✅ Comanda #${num} fechada (${formatarMoeda(totalPago)})!`);
     setSaving(true);
@@ -2525,12 +2938,58 @@
       });
       const data = await res.json();
       if (!data.ok) { toast(data.erro || 'Erro ao fechar comanda.'); carregarEquipe(false); }
+      else carregarEquipe(false);
     } finally {
       setSaving(false);
     }
   }
 
-  // ==================== QR CODES FIXOS (ADMIN) ====================
+  // ==================== CONTROLE RÁPIDO DE ESTOQUE (ADMIN) ====================
+  function renderizarEstoqueAdmin() {
+    const container = document.getElementById('listaEstoqueAdmin');
+    if (!container) return;
+    const termo = (document.getElementById('filtroEstoqueAdmin').value || '').toLowerCase().trim();
+    const lista = (state.produtosAdmin || []).filter(p =>
+      !termo || p.nome.toLowerCase().includes(termo) || p.categoria.toLowerCase().includes(termo)
+    );
+
+    if (!lista.length) {
+      container.innerHTML = `<div class="text-muted">Nenhum produto encontrado.</div>`;
+      return;
+    }
+
+    container.innerHTML = lista.map(p => `
+      <div class="flex-between" style="padding:7px 4px; border-bottom:1px solid var(--border);">
+        <div>
+          <strong>${p.nome}</strong> <span class="badge badge-st-pend" style="font-size:0.65rem;">${p.categoria}</span>
+          <div class="text-muted">${formatarMoeda(p.preco)}</div>
+        </div>
+        <button type="button" class="btn ${p.ativo ? 'btn-green' : 'btn-red'} btn-sm"
+          onclick="alternarEstoqueProdutoAdmin('${p.codigo}', ${!p.ativo})">
+          ${p.ativo ? '✅ Disponível' : '⛔ Esgotado'}
+        </button>
+      </div>
+    `).join('');
+  }
+
+  async function alternarEstoqueProdutoAdmin(codigo, novoAtivo) {
+    const item = state.produtosAdmin.find(p => p.codigo === codigo);
+    if (item) item.ativo = novoAtivo;
+    renderizarEstoqueAdmin();
+    toast(novoAtivo ? '✅ Item reativado no cardápio!' : '⛔ Item marcado como ESGOTADO!');
+
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'alternar_produto_ativo', pin: state.pinEquipe, codigo: codigo, ativo: novoAtivo })
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // ==================== QR CODES FIXOS (100% OFFLINE NO NAVEGADOR) ====================
   async function sincronizarCartoesQRFixos() {
     if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
     const baseUrl = window.location.origin + window.location.pathname;
@@ -2553,10 +3012,6 @@
     }
   }
 
-  function gerarImgQRUrl(textoUrl) {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(textoUrl)}`;
-  }
-
   function renderizarGradeQRCodes() {
     const container = document.getElementById('areaImpressaoQR');
     if (!container) return;
@@ -2566,12 +3021,15 @@
     if (lote === 'GERAL') {
       container.innerHTML = `
         <div class="qr-item-card" style="grid-column: span 2;">
-          <img src="${gerarImgQRUrl(baseUrl)}" alt="QR Geral" />
+          <div id="qrCanvas_GERAL" class="qr-canvas-box"></div>
           <div class="qr-item-title">📱 QR CODE GERAL — ${state.config.nome_estabelecimento}</div>
           <div class="qr-item-sub">Mesas e Paredes • Chegada e 1º Atendimento</div>
           <div style="font-size:0.65rem; color:#64748b; margin-top:4px; word-break:break-all;">${baseUrl}</div>
         </div>
       `;
+      if (window.QRCode) {
+        new QRCode(document.getElementById('qrCanvas_GERAL'), { text: baseUrl, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+      }
       return;
     }
 
@@ -2591,11 +3049,20 @@
 
     container.innerHTML = filtrados.map(c => `
       <div class="qr-item-card">
-        <img src="${gerarImgQRUrl(c.url)}" alt="Comanda ${c.numero}" />
+        <div id="qrCanvas_${c.numero}" class="qr-canvas-box"></div>
         <div class="qr-item-title">COMANDA #${c.numero}</div>
         <div class="qr-item-sub">${state.config.nome_estabelecimento}</div>
       </div>
     `).join('');
+
+    if (window.QRCode) {
+      filtrados.forEach(c => {
+        const boxEl = document.getElementById(`qrCanvas_${c.numero}`);
+        if (boxEl) {
+          new QRCode(boxEl, { text: c.url, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+        }
+      });
+    }
   }
 
   // ==================== ADMIN & BACKUP ====================
@@ -2641,13 +3108,25 @@
   function renderizarAuditoriaAdmin() {
     if (!state.usuarioLogado.isAdmin) return;
     document.getElementById('admFaturamento').textContent = formatarMoeda(state.auditoria.faturamento);
+    document.getElementById('admTotalDinheiro').textContent = formatarMoeda(state.auditoria.dinheiro);
+    document.getElementById('admTotalPix').textContent = formatarMoeda(state.auditoria.pix);
+    document.getElementById('admTotalCartao').textContent = formatarMoeda(state.auditoria.cartao);
     document.getElementById('admFechadas').textContent = state.auditoria.fechadas;
 
     const tbodyTurnos = document.getElementById('tabelaHistoricoTurnos');
     const turnos = state.auditoria.historico_turnos || [];
     tbodyTurnos.innerHTML = !turnos.length
-      ? `<tr><td colspan="4" class="text-muted">Nenhum turno encerrado no backup ainda.</td></tr>`
-      : turnos.map(t => `<tr><td><strong>${t.nome_turno}</strong></td><td>${t.data}</td><td>${t.qtd_comandas}</td><td style="color:var(--green); font-weight:700;">${formatarMoeda(t.faturamento)}</td></tr>`).join('');
+      ? `<tr><td colspan="6" class="text-muted">Nenhum fechamento salvo no backup ainda.</td></tr>`
+      : turnos.map(t => `
+        <tr>
+          <td><strong>${t.nome_turno}</strong></td>
+          <td>${t.data}</td>
+          <td>${formatarMoeda(t.dinheiro)}</td>
+          <td>${formatarMoeda(t.pix)}</td>
+          <td>${formatarMoeda(t.cartao)}</td>
+          <td style="color:var(--green); font-weight:700;">${formatarMoeda(t.faturamento)}</td>
+        </tr>
+      `).join('');
 
     const termoCom = (document.getElementById('filtroAuditoriaComandas').value || '').toLowerCase().trim();
     const pgtoFiltro = document.getElementById('filtroAuditoriaPgto').value;
@@ -2682,28 +3161,32 @@
     const equipePins = document.getElementById('admEquipePins').value.trim();
     const novoPinAdmin = document.getElementById('admNovoPinAdmin').value.trim();
 
+    document.getElementById('headerNome').textContent = nome;
+    aplicarLogoCabecalho(logoUrl);
+    localStorage.setItem('bar_logo_url', logoUrl);
     state.config.nome_estabelecimento = nome;
     state.config.logo_url = logoUrl;
     state.config.taxa_servico = taxa;
     state.config.cliente_pede_direto = pede;
-    document.getElementById('headerNome').textContent = nome;
-    aplicarLogoCabecalho(logoUrl);
-    if (logoUrl) localStorage.setItem('bar_logo_url', logoUrl);
-    else localStorage.removeItem('bar_logo_url');
-
     salvarCacheCardapioLocal(state.config, state.cardapio);
-    toast('✅ Configurações e PINs salvos!');
+
+    toast('💾 Configurações salvas!');
     setSaving(true);
     try {
-      await fetch(API_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'salvar_config_sistema', pin: state.pinEquipe,
-          nome_estabelecimento: nome, logo_url: logoUrl, taxa_servico: taxa,
-          cliente_pede_direto: pede, equipe_pins: equipePins, novo_pin_admin: novoPinAdmin
+          action: 'salvar_config_sistema', pin: state.pinEquipe, nome_estabelecimento: nome,
+          logo_url: logoUrl, taxa_servico: taxa, cliente_pede_direto: pede,
+          equipe_pins: equipePins, novo_pin_admin: novoPinAdmin
         })
       });
-      document.getElementById('admNovoPinAdmin').value = '';
+      const data = await res.json();
+      if (data.ok && novoPinAdmin) {
+        state.pinEquipe = novoPinAdmin;
+        try { sessionStorage.setItem('pin_equipe', novoPinAdmin); } catch (e) {}
+        document.getElementById('admNovoPinAdmin').value = '';
+      }
     } finally {
       setSaving(false);
     }
