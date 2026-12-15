@@ -5,12 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>Café e Trago — Comanda Digital v3.7</title>
-  <!-- Gerador de QR Code local (100% offline/instantâneo na tela) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>Café e Trago — Comanda Digital v3.8</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -44,33 +40,31 @@
 
     header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(11, 17, 32, 0.96);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      background: #0b1120;
       border-bottom: 1px solid var(--border);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--green); background: var(--card-2); flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem; overflow: hidden;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-    .brand h1 { font-size: 1.06rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand h1 { font-size: 1.04rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand p { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .btn {
       border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700;
-      cursor: pointer; transition: transform 0.08s ease, opacity 0.15s ease;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; -webkit-appearance: none;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; -webkit-appearance: none;
     }
-    .btn:active { transform: scale(0.97); }
+    .btn:active { opacity: 0.85; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-green { background: var(--green); color: #042f1e; }
     .btn-amber { background: var(--amber); color: #1f1300; }
     .btn-orange { background: var(--orange); color: #fff; }
-    .btn-purple { background: var(--neon-purple); color: #fff; box-shadow: 0 0 12px rgba(192,38,211,0.45); }
+    .btn-purple { background: var(--neon-purple); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
@@ -83,36 +77,13 @@
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .card-highlight {
-      border: 1.5px solid var(--green);
-      background: linear-gradient(180deg, rgba(16,185,129,0.08) 0%, var(--card) 100%);
-    }
-    .card-alert-novo {
-      border: 1.5px solid var(--amber);
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, var(--card) 75%);
-    }
-    .card-alert-pronto {
-      border: 2px solid var(--green);
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.24) 0%, var(--card) 75%);
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
-    }
-    .card-alert-chamado {
-      border: 2px solid var(--blue);
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, var(--card) 75%);
-    }
-    .card-cozinha {
-      border: 1.5px solid var(--orange);
-      background: linear-gradient(180deg, var(--orange-bg) 0%, var(--card) 100%);
-    }
-    .card-copa {
-      border: 1.5px solid var(--neon-purple);
-      box-shadow: 0 0 16px rgba(192, 38, 211, 0.18);
-      background: linear-gradient(180deg, var(--neon-purple-bg) 0%, var(--card) 100%);
-    }
-    .card-danger {
-      border: 1.5px solid rgba(239, 68, 68, 0.65);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.10) 0%, var(--card) 100%);
-    }
+    .card-highlight { border: 1.5px solid var(--green); }
+    .card-alert-novo { border: 1.5px solid var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .card-alert-pronto { border: 2px solid var(--green); background: rgba(16, 185, 129, 0.18); }
+    .card-alert-chamado { border: 2px solid var(--blue); background: rgba(59, 130, 246, 0.16); }
+    .card-cozinha { border: 1.5px solid var(--orange); background: var(--orange-bg); }
+    .card-copa { border: 1.5px solid var(--neon-purple); background: var(--neon-purple-bg); }
+    .card-danger { border: 1.5px solid rgba(239, 68, 68, 0.65); background: rgba(239, 68, 68, 0.08); }
 
     .section-title {
       font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
@@ -155,18 +126,15 @@
     .tab-btn.tab-cozinha { border-color: rgba(249,115,22,0.5); color: #fdba74; }
     .tab-btn.tab-cozinha.active { background: var(--orange); color: #fff; border-color: var(--orange); }
     .tab-btn.tab-copa { border-color: rgba(232,121,249,0.5); color: #f0abfc; }
-    .tab-btn.tab-copa.active {
-      background: var(--neon-purple); color: #fff; border-color: var(--neon-purple-bright);
-      box-shadow: 0 0 12px rgba(192,38,211,0.55);
-    }
+    .tab-btn.tab-copa.active { background: var(--neon-purple); color: #fff; border-color: var(--neon-purple-bright); }
 
     .prod-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .prod-icon {
-      width: 52px; height: 52px; border-radius: 12px; background: var(--card-2);
-      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; overflow: hidden;
+      width: 48px; height: 48px; border-radius: 12px; background: var(--card-2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; overflow: hidden;
     }
     .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
     .prod-info { flex: 1; min-width: 0; }
@@ -176,30 +144,23 @@
 
     .qty-box { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .qty-btn {
-      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: #fff; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer;
     }
     .qty-btn-mini {
       width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--card-2); color: #fff; font-size: 0.92rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .qty-val { min-width: 22px; text-align: center; font-weight: 700; }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; }
 
     .order-card {
       background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px;
     }
-    .order-card.theme-cozinha {
-      border-color: var(--orange); border-left: 6px solid var(--orange);
-      background: linear-gradient(90deg, var(--orange-bg) 0%, var(--card) 55%);
-    }
-    .order-card.theme-copa {
-      border-color: var(--neon-purple); border-left: 6px solid var(--neon-purple-bright);
-      background: linear-gradient(90deg, var(--neon-purple-bg) 0%, var(--card) 55%);
-      box-shadow: 0 0 14px rgba(192,38,211,0.16);
-    }
-    .order-card.stage-preparo { border-color: var(--red) !important; box-shadow: 0 0 14px rgba(239,68,68,0.22); }
-    .order-card.stage-pronto { border-color: var(--green) !important; box-shadow: 0 0 14px rgba(16,185,129,0.25); }
+    .order-card.theme-cozinha { border-color: var(--orange); border-left: 6px solid var(--orange); }
+    .order-card.theme-copa { border-color: var(--neon-purple); border-left: 6px solid var(--neon-purple-bright); }
+    .order-card.stage-preparo { border-color: var(--red) !important; }
+    .order-card.stage-pronto { border-color: var(--green) !important; }
 
     .badge {
       font-size: 0.71rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
@@ -214,7 +175,7 @@
     .badge-st-pend { background: var(--card-2); color: var(--muted); }
     .badge-st-prep { background: var(--red); color: #fff; }
     .badge-st-pronto { background: var(--green); color: #042f1e; }
-    .badge-atraso { background: var(--red); color: #fff; animation: pulse 0.9s infinite; }
+    .badge-atraso { background: var(--red); color: #fff; }
 
     .obs-destaque {
       background: rgba(245, 158, 11, 0.16);
@@ -248,14 +209,14 @@
     }
 
     .qr-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;
     }
     .qr-item-card {
       background: #fff; color: #0f172a; border-radius: 12px; padding: 10px; text-align: center;
       border: 2px solid #cbd5e1;
     }
-    .qr-canvas-box { width: 128px; height: 128px; margin: 0 auto 6px auto; display: flex; align-items: center; justify-content: center; }
-    .qr-canvas-box img, .qr-canvas-box canvas { width: 128px !important; height: 128px !important; }
+    .qr-canvas-box { width: 120px; height: 120px; margin: 0 auto 6px auto; display: flex; align-items: center; justify-content: center; }
+    .qr-canvas-box img, .qr-canvas-box canvas { width: 120px !important; height: 120px !important; }
     .qr-item-title { font-weight: 800; font-size: 0.95rem; color: #0b1120; }
     .qr-item-sub { font-size: 0.7rem; color: #475569; }
 
@@ -270,10 +231,10 @@
       position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
       background: #1e293b; border: 1px solid var(--green); color: #fff; padding: 10px 18px;
       border-radius: 999px; font-size: 0.86rem; font-weight: 600; z-index: 120;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.45); display: none; max-width: 92vw; text-align: center;
+      display: none; max-width: 92vw; text-align: center;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
       align-items: center; justify-content: center; padding: 14px; z-index: 90;
     }
     .modal {
@@ -286,8 +247,7 @@
     .mt-3 { margin-top: 12px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
-    .sync-dot.saving { background: var(--amber); animation: pulse 0.7s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .sync-dot.saving { background: var(--amber); }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -296,9 +256,7 @@
     @media print {
       body * { visibility: hidden; }
       #areaImpressaoQR, #areaImpressaoQR * { visibility: visible; }
-      #areaImpressaoQR {
-        position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important;
-      }
+      #areaImpressaoQR { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; }
       .no-print { display: none !important; }
     }
   </style>
@@ -312,7 +270,7 @@
       <h1 id="headerNome">Café e Trago</h1>
       <p id="headerSub">
         <span class="sync-dot" id="syncDot"></span>
-        <span>App v3.7</span>
+        <span>App v3.8</span>
         <span id="statusConexaoBackend" style="color:var(--amber);">• Conectando...</span>
       </p>
     </div>
@@ -353,7 +311,7 @@
 
     <div class="grid-3">
       <div>
-        <label>Nº Comanda</label>
+        <label>Nº Comanda (1 a 300)</label>
         <input type="text" id="cliComanda" inputmode="numeric" maxlength="3" placeholder="Aguardando" disabled />
       </div>
       <div>
@@ -385,7 +343,6 @@
       ✅ Salvar Cadastro e Liberar Cardápio
     </button>
 
-    <!-- BOTÕES RÁPIDOS DE ATENDIMENTO NO SALÃO -->
     <div id="boxAtalhosCliente" class="grid-2 mt-2 hidden">
       <button type="button" class="btn btn-blue btn-sm" onclick="enviarChamadoCliente('GARCOM')">
         🙋 Chamar Garçom na Mesa
@@ -414,7 +371,6 @@
     </div>
   </section>
 
-  <!-- Catálogo oculto até concluir cadastro ou ler QR individual -->
   <div id="secCatalogoCliente" class="hidden">
     <div class="tabs" id="cliCategorias"></div>
     <div id="cliListaProdutos"></div>
@@ -437,13 +393,12 @@
         <span class="badge badge-staff hidden" id="badgePerfilAdmin">ADMIN</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" class="btn btn-ghost btn-sm" id="btnToggleSom" onclick="alternarSomEquipe()" title="Ativar/Desativar alerta sonoro">🔔 Som ON</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnToggleSom" onclick="alternarSomEquipe()">🔔 Som ON</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true, true)">↻ Atualizar</button>
       </div>
     </div>
   </div>
 
-  <!-- ALERTAS PRIORITÁRIOS DO SALÃO (PEDIDOS PRONTOS + CHAMADOS + CLIENTES NOVOS) -->
   <div id="alertaPedidosProntos" class="hidden no-print"></div>
   <div id="alertaChamadosSalao" class="hidden no-print"></div>
   <div id="alertaClientesNovos" class="hidden no-print"></div>
@@ -466,8 +421,8 @@
       </div>
       <div class="grid-3">
         <div>
-          <label>Nº Comanda *</label>
-          <input type="text" id="garComanda" inputmode="numeric" maxlength="3" placeholder="001" oninput="aoDigitarComandaGarcom()" />
+          <label>Nº Comanda (1 a 300) *</label>
+          <input type="text" id="garComanda" inputmode="numeric" maxlength="3" placeholder="Ex: 1" oninput="aoDigitarComandaGarcom()" />
         </div>
         <div>
           <label>Nome/Apelido do Cliente *</label>
@@ -500,7 +455,7 @@
     </div>
 
     <div class="section-title">
-      <span>2. Lançar Itens (COPA e COZINHA vão para preparo; BAR e BALCÃO entram como entregues)</span>
+      <span>2. Lançar Itens (Clique em + para adicionar o item desejado)</span>
     </div>
     <div class="tabs" id="garCategorias"></div>
     <div id="garListaProdutos"></div>
@@ -517,9 +472,9 @@
       <div class="flex-between">
         <div>
           <strong style="color:#fdba74; font-size:1rem;">🍳 FILA DA COZINHA (Alimentos / Porções / Lanches)</strong>
-          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 20 min pisca em vermelho.</div>
+          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 20 min destaca em vermelho.</div>
         </div>
-        <button type="button" class="btn btn-orange btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+        <button type="button" class="btn btn-orange btn-sm" onclick="carregarEquipe(true, true)">↻ Atualizar</button>
       </div>
     </div>
     <div id="listaFilaCozinha"></div>
@@ -531,23 +486,23 @@
       <div class="flex-between">
         <div>
           <strong style="color:#f0abfc; font-size:1rem;">🍸 FILA DA COPA (Drinks, Copões, Doses & Pedidos do Cliente)</strong>
-          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 10 min pisca em vermelho.</div>
+          <div class="text-muted">Ordem de chegada com cronômetro de espera. Acima de 10 min destaca em vermelho.</div>
         </div>
-        <button type="button" class="btn btn-purple btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+        <button type="button" class="btn btn-purple btn-sm" onclick="carregarEquipe(true, true)">↻ Atualizar</button>
       </div>
     </div>
     <div id="listaFilaCopa"></div>
   </section>
 
-  <!-- ABA 4: COMANDAS ABERTAS (COM TRANSFERÊNCIA E JUNÇÃO) -->
+  <!-- ABA 4: COMANDAS ABERTAS -->
   <section id="abaComandas" class="hidden">
     <div class="card">
       <div class="flex-between">
         <strong>📍 Comandas Abertas, Transferência de Itens & Junção</strong>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Atualizar</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true, true)">↻ Atualizar</button>
       </div>
       <p class="text-muted mt-2">
-        Transfira itens avulsos (<strong>⇄</strong>) ou junte toda a comanda em outra (<strong>🔗 Juntar</strong>). Itens <strong>PENDENTE</strong> podem ter a quantidade editada.
+        Transfira itens avulsos (<strong>⇄</strong>) ou junte toda a comanda em outra (<strong>🔗 Juntar</strong>).
       </p>
       <input type="text" id="buscaComandaInput" class="mt-2" placeholder="Buscar por comanda, cliente, telefone, setor ou garçom..." oninput="renderizarComandasAbertas()" />
     </div>
@@ -560,8 +515,8 @@
       <div class="section-title"><span>💰 Fechamento de Comanda (Caixa)</span></div>
       <div class="grid-2">
         <div>
-          <label>Digite o Nº da Comanda</label>
-          <input type="text" id="caixaComandaInput" inputmode="numeric" maxlength="3" placeholder="Ex: 015" oninput="renderizarResumoCaixa()" />
+          <label>Digite o Nº da Comanda (1 a 300)</label>
+          <input type="text" id="caixaComandaInput" inputmode="numeric" maxlength="3" placeholder="Ex: 15" oninput="renderizarResumoCaixa()" />
         </div>
         <div>
           <label>Comandas abertas</label>
@@ -574,7 +529,7 @@
       <div id="boxDetalhesCaixa" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:12px;">
         <div class="flex-between">
           <div>
-            <strong id="cxTituloComanda" style="font-size:1.05rem;">Comanda #000</strong>
+            <strong id="cxTituloComanda" style="font-size:1.05rem;">Comanda #0</strong>
             <div class="text-muted" id="cxClienteLocal">Cliente</div>
           </div>
           <span class="badge badge-staff" id="cxQtdItens">0 itens</span>
@@ -586,7 +541,6 @@
         <div id="cxBoxSemConsumo" class="hidden mt-3">
           <div style="background:rgba(245,158,11,0.12); border:1px solid var(--amber); border-radius:10px; padding:12px; font-size:0.85rem; color:#fde68a;">
             ⚠️ Esta comanda está aberta sem nenhum consumo lançado.
-            <div class="mt-2">Somente o <strong>Administrador</strong> pode excluir/cancelar uma comanda para liberar este número.</div>
             <button type="button" id="btnAdminCancelarNoCaixa" class="btn btn-red btn-block mt-3 hidden" onclick="abrirModalCancelarComanda(document.getElementById('caixaComandaInput').value)">
               🗑️ Excluir / Cancelar Comanda Sem Consumo (Admin)
             </button>
@@ -690,9 +644,10 @@
     </div>
   </section>
 
-  <!-- ABA 6: ADMIN -->
+  <!-- ABA 6: ADMIN (REORGANIZADA POR PRIORIDADE DE USO DIÁRIO) -->
   <section id="abaAdmin" class="hidden">
-    <!-- RESUMO FINANCEIRO DETALHADO DO DIA / TURNO -->
+
+    <!-- 1. TOPO: RESUMO FINANCEIRO DO DIA / TURNO -->
     <div class="grid-4 no-print">
       <div class="card card-highlight">
         <div class="text-muted">💰 Total do Dia/Turno</div>
@@ -713,61 +668,13 @@
       </div>
     </div>
 
-    <!-- CONTROLE RÁPIDO DE ESTOQUE (DISPONÍVEL / ESGOTADO EM 1 CLIQUE) -->
-    <div class="card no-print">
-      <div class="section-title">
-        <span>📦 Controle Rápido de Estoque (Pausar / Reativar Item no Cardápio)</span>
-      </div>
-      <input type="text" id="filtroEstoqueAdmin" placeholder="Buscar produto para pausar ou reativar..." oninput="renderizarEstoqueAdmin()" style="margin-bottom:8px;" />
-      <div id="listaEstoqueAdmin" style="max-height:240px; overflow-y:auto;"></div>
-    </div>
-
-    <!-- GERADOR DE QR CODES FIXOS (100% OFFLINE NO NAVEGADOR) -->
-    <div class="card card-highlight">
-      <div class="section-title no-print">
-        <span>📱 QR Codes Fixos (Geral + 300 Comandas Individuais)</span>
-      </div>
-      <p class="text-muted no-print" style="margin-bottom:10px;">
-        Gerados instantaneamente no seu navegador (sem falhas de imagem). O <strong>QR Code Geral</strong> vai nas mesas/paredes; os <strong>300 individuais</strong> abrem direto cada comanda.
-      </p>
-      <div class="grid-2 no-print">
-        <button type="button" class="btn btn-green" onclick="sincronizarCartoesQRFixos()">
-          🔄 Gravar / Atualizar 300 Links Fixos na Planilha
-        </button>
-        <button type="button" class="btn btn-blue" onclick="window.print()">
-          🖨️ Imprimir / Salvar PDF dos QR Codes Abaixo
-        </button>
-      </div>
-
-      <div class="grid-2 mt-2 no-print">
-        <div>
-          <label>Lote de Comandas para Exibir / Imprimir</label>
-          <select id="selectLoteQR" onchange="renderizarGradeQRCodes()">
-            <option value="GERAL">📌 Apenas QR Code Geral (Mesas / Paredes)</option>
-            <option value="1-50">🎟️ Comandas 001 a 050</option>
-            <option value="51-100">🎟️ Comandas 051 a 100</option>
-            <option value="101-150">🎟️ Comandas 101 a 150</option>
-            <option value="151-200">🎟️ Comandas 151 a 200</option>
-            <option value="201-250">🎟️ Comandas 201 a 250</option>
-            <option value="251-300">🎟️ Comandas 251 a 300</option>
-          </select>
-        </div>
-        <div>
-          <label>Endereço Base do Site (Detectado Automaticamente)</label>
-          <input type="text" id="inputBaseUrlQR" readonly />
-        </div>
-      </div>
-
-      <div id="areaImpressaoQR" class="qr-grid"></div>
-    </div>
-
-    <!-- ENCERRAMENTO DE TURNO / EVENTO E BACKUP -->
+    <!-- 2. ENCERRAMENTO DE TURNO / DIA & BACKUP -->
     <div class="card card-danger no-print">
       <div class="section-title">
         <span style="color:#fca5a5;">🗂️ Encerrar Turno / Dia & Salvar no Backup</span>
       </div>
       <p class="text-muted" style="margin-bottom:10px;">
-        Salva todas as comandas fechadas (com o resumo de Dinheiro, PIX e Cartões) nas abas de histórico da planilha e zera o caixa atual.
+        Salva todas as comandas fechadas (com o resumo de Dinheiro, PIX e Cartões) no histórico da planilha e zera o caixa atual.
       </p>
       <div class="grid-2">
         <div>
@@ -790,6 +697,7 @@
       </button>
     </div>
 
+    <!-- 3. HISTÓRICO & AUDITORIA -->
     <div class="card no-print">
       <div class="section-title"><span>📚 Histórico de Fechamentos Salvos</span></div>
       <div style="overflow-x:auto;">
@@ -812,7 +720,7 @@
     <div class="card no-print">
       <div class="section-title">
         <span>📑 Auditoria de Comandas Fechadas (Turno Atual)</span>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true)">↻ Recarregar</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="carregarEquipe(true, true)">↻ Recarregar</button>
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <input type="text" id="filtroAuditoriaComandas" placeholder="Filtrar por comanda, nome, telefone ou garçom..." oninput="renderizarAuditoriaAdmin()" />
@@ -846,8 +754,47 @@
       <div id="listaAuditoriaItens" class="text-muted">Nenhum item fechado registrado ainda.</div>
     </div>
 
+    <!-- 4. SEÇÕES DE USO ESPORÁDICO (MOVIDAS PARA O FINAL DA TELA) -->
     <div class="card no-print">
-      <div class="section-title"><span>🔐 Identidade Visual, Senhas (PINs Ilimitados) & Sistema</span></div>
+      <div class="section-title">
+        <span>📝 Observações Rápidas por Categoria (Exibidas no Pedido)</span>
+      </div>
+      <p class="text-muted" style="margin-bottom:10px;">
+        Separe as opções por vírgula. Cada item mostrará apenas as opções da sua categoria.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label>🍳 COZINHA (Porções / Lanches)</label>
+          <input type="text" id="admObsCozinha" placeholder="Bem passado, Ao ponto, Sem cebola..." />
+        </div>
+        <div>
+          <label>🍸 COPA (Drinks / Copões / Doses)</label>
+          <input type="text" id="admObsCopa" placeholder="Sem gelo, Pouco gelo, Com gelo e limão..." />
+        </div>
+      </div>
+      <div class="grid-2 mt-2">
+        <div>
+          <label>🍺 BAR (Cervejas / Refris / Águas)</label>
+          <input type="text" id="admObsBar" placeholder="Com gelo e limão, Copo extra, Bem gelada..." />
+        </div>
+        <div>
+          <label>🛍️ BALCÃO (Conveniência / Cigarros)</label>
+          <input type="text" id="admObsBalcao" placeholder="Para viagem, Sem sacola..." />
+        </div>
+      </div>
+      <button type="button" class="btn btn-blue btn-block mt-3" onclick="salvarObsCategoriasAdmin()">💾 Salvar Observações por Categoria</button>
+    </div>
+
+    <div class="card no-print">
+      <div class="section-title">
+        <span>📦 Controle Rápido de Estoque (Pausar / Reativar Item no Cardápio)</span>
+      </div>
+      <input type="text" id="filtroEstoqueAdmin" placeholder="Buscar produto para pausar ou reativar..." oninput="renderizarEstoqueAdmin()" style="margin-bottom:8px;" />
+      <div id="listaEstoqueAdmin" style="max-height:240px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="card no-print">
+      <div class="section-title"><span>🔐 Identidade Visual, Senhas (PINs) & Sistema</span></div>
       <div class="grid-2">
         <div>
           <label>Nome do Estabelecimento</label>
@@ -865,9 +812,8 @@
       </div>
 
       <div class="mt-2">
-        <label>PINs Individuais da Equipe — Ilimitado (Formato: PIN:Nome, separados por vírgula)</label>
+        <label>PINs Individuais da Equipe (Formato: PIN:Nome, separados por vírgula)</label>
         <input type="text" id="admEquipePins" value="1001:Garçom 1, 1002:Garçom 2, 2001:Balcão, 3001:Cozinheira" />
-        <small class="text-muted">Ex: 1001:Garçom João, 3001:Cozinheira Maria, 4001:Barman Lucas</small>
       </div>
 
       <div class="grid-2 mt-2">
@@ -885,6 +831,45 @@
 
       <button type="button" class="btn btn-blue btn-block mt-3" onclick="salvarConfigAdmin()">💾 Salvar Configurações e PINs</button>
     </div>
+
+    <div class="card card-highlight">
+      <div class="section-title no-print">
+        <span>📱 QR Codes Fixos (Geral + 300 Comandas Individuais)</span>
+      </div>
+      <p class="text-muted no-print" style="margin-bottom:10px;">
+        Gerados localmente no navegador. Selecione o lote desejado para visualizar ou imprimir.
+      </p>
+      <div class="grid-2 no-print">
+        <button type="button" class="btn btn-green" onclick="sincronizarCartoesQRFixos()">
+          🔄 Gravar / Atualizar 300 Links Fixos na Planilha
+        </button>
+        <button type="button" class="btn btn-blue" onclick="window.print()">
+          🖨️ Imprimir / Salvar PDF dos QR Codes Abaixo
+        </button>
+      </div>
+
+      <div class="grid-2 mt-2 no-print">
+        <div>
+          <label>Lote de Comandas para Exibir / Imprimir</label>
+          <select id="selectLoteQR" onchange="renderizarGradeQRCodes()">
+            <option value="GERAL">📌 Apenas QR Code Geral (Mesas / Paredes)</option>
+            <option value="1-50">🎟️ Comandas 1 a 50</option>
+            <option value="51-100">🎟️ Comandas 51 a 100</option>
+            <option value="101-150">🎟️ Comandas 101 a 150</option>
+            <option value="151-200">🎟️ Comandas 151 a 200</option>
+            <option value="201-250">🎟️ Comandas 201 a 250</option>
+            <option value="251-300">🎟️ Comandas 251 a 300</option>
+          </select>
+        </div>
+        <div>
+          <label>Endereço Base do Site</label>
+          <input type="text" id="inputBaseUrlQR" readonly />
+        </div>
+      </div>
+
+      <div id="areaImpressaoQR" class="qr-grid"></div>
+    </div>
+
   </section>
 </main>
 
@@ -901,7 +886,6 @@
   </div>
 </div>
 
-<!-- MODAL CARRINHO COM OBSERVAÇÕES POR ITEM -->
 <div id="modalCarrinho" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
@@ -918,7 +902,6 @@
   </div>
 </div>
 
-<!-- MODAL TRANSFERIR ITEM INDIVIDUAL -->
 <div id="modalTransferirItem" class="modal-backdrop">
   <div class="modal">
     <div class="section-title">
@@ -927,14 +910,13 @@
     </div>
     <p class="text-muted" id="descTransferirItem"></p>
     <div class="mt-2">
-      <label>Nº da Comanda de Destino (já aberta) *</label>
-      <input type="text" id="inputDestinoTransferirItem" inputmode="numeric" maxlength="3" placeholder="Ex: 022" />
+      <label>Nº da Comanda de Destino (1 a 300) *</label>
+      <input type="text" id="inputDestinoTransferirItem" inputmode="numeric" maxlength="3" placeholder="Ex: 22" />
     </div>
     <button type="button" class="btn btn-blue btn-block mt-3" onclick="executarTransferirItem()">⇄ Confirmar Transferência</button>
   </div>
 </div>
 
-<!-- MODAL JUNTAR COMANDAS -->
 <div id="modalJuntarComandas" class="modal-backdrop">
   <div class="modal" style="border: 1.5px solid var(--blue);">
     <div class="section-title">
@@ -943,8 +925,8 @@
     </div>
     <p style="font-size:0.88rem; line-height:1.45;" id="descJuntarComandas"></p>
     <div class="mt-2">
-      <label>Juntar na Comanda Nº (Destino já aberta) *</label>
-      <input type="text" id="inputDestinoJuntarComanda" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
+      <label>Juntar na Comanda Nº (1 a 300) *</label>
+      <input type="text" id="inputDestinoJuntarComanda" inputmode="numeric" maxlength="3" placeholder="Ex: 15" />
     </div>
     <div class="grid-2 mt-3">
       <button type="button" class="btn btn-ghost" onclick="fecharModal('modalJuntarComandas')">Cancelar</button>
@@ -961,8 +943,8 @@
     </div>
     <p class="text-muted" id="descVincularNovo"></p>
     <div class="mt-2">
-      <label>Número da Comanda Física entregue (001 a 300) *</label>
-      <input type="text" id="inputNovaComandaVincular" inputmode="numeric" maxlength="3" placeholder="Ex: 015" />
+      <label>Número da Comanda Física entregue (1 a 300) *</label>
+      <input type="text" id="inputNovaComandaVincular" inputmode="numeric" maxlength="3" placeholder="Ex: 15" />
     </div>
     <button type="button" class="btn btn-green btn-block mt-3" onclick="confirmarVinculoNovo()">✅ Vincular Comanda e Transferir Pedidos</button>
   </div>
@@ -998,7 +980,7 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarCaixa')">✕</button>
     </div>
     <p style="font-size:0.92rem; line-height:1.45; margin-bottom:12px;">
-      Você confirma que recebeu o pagamento e deseja <strong>finalizar a comanda e liberar este número</strong> para um próximo cliente?
+      Você confirma que recebeu o pagamento e deseja <strong>finalizar a comanda e liberar este número</strong>?
     </p>
     <div id="resumoPopUpCaixa" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.88rem; line-height:1.6;"></div>
     <div class="grid-2 mt-3">
@@ -1029,7 +1011,7 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="fecharModal('modalConfirmarTurno')">✕</button>
     </div>
     <p style="font-size:0.9rem; line-height:1.45; margin-bottom:12px;">
-      Deseja encerrar <strong id="lblTurnoConfirmar" style="color:#fff;"></strong>, salvar todas as comandas fechadas (com resumo de Dinheiro, PIX e Cartões) no backup histórico e zerar o painel?
+      Deseja encerrar <strong id="lblTurnoConfirmar" style="color:#fff;"></strong>, salvar no backup histórico e zerar o painel?
     </p>
     <div class="grid-2 mt-3">
       <button type="button" class="btn btn-ghost" onclick="fecharModal('modalConfirmarTurno')">Cancelar</button>
@@ -1039,9 +1021,16 @@
 </div>
 
 <script>
-  const APP_VERSION = '3.7';
-  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_7';
+  const APP_VERSION = '3.8';
+  const CACHE_KEY_MENU = 'cafe_trago_cache_v3_8';
   const API_URL = 'https://script.google.com/macros/s/AKfycbxIxzMaVuD5v0V7q_3HdYya-1as1QyVIx4Uvyocn8GtY0WHfP62eShtkxmqvEkWvuDWzw/exec';
+
+  const OBS_PADRAO_LOCAL = {
+    'BAR': 'Com gelo e limão, Sem gelo, Copo extra, Bem gelada',
+    'BALCÃO': 'Para viagem, Sem sacola',
+    'COPA': 'Sem gelo, Pouco gelo, Com gelo e limão, Sem açúcar, Menos doce',
+    'COZINHA': 'Bem passado, Ao ponto, Mal passado, Sem cebola, Sem sal, Molho à parte'
+  };
 
   try {
     Object.keys(localStorage).forEach(k => {
@@ -1057,13 +1046,17 @@
         localStorage.setItem('cli_sessao_id', sid);
       }
       return sid;
-    } catch (e) {
-      return 'SES-' + Date.now();
-    }
+    } catch (e) { return 'SES-' + Date.now(); }
   }
 
   let state = {
-    config: { nome_estabelecimento: 'Café e Trago', logo_url: '', taxa_servico: 10, cliente_pede_direto: true },
+    config: {
+      nome_estabelecimento: 'Café e Trago',
+      logo_url: '',
+      taxa_servico: 10,
+      cliente_pede_direto: true,
+      obs_categorias: { ...OBS_PADRAO_LOCAL }
+    },
     cardapio: [],
     produtosAdmin: [],
     cartoesQR: [],
@@ -1093,7 +1086,10 @@
     comandaParaCancelar: '',
     itemParaExcluirAdmin: null,
     itemParaTransferir: null,
-    comandaOrigemJuntar: ''
+    comandaOrigemJuntar: '',
+    lastEquipeHash: '',
+    lastClienteHash: '',
+    isFetching: false
   };
 
   try {
@@ -1102,7 +1098,20 @@
     if (somSalvo !== null) state.somAtivo = somSalvo === 'true';
   } catch (e) {}
 
-  // ==================== ÁUDIO & VIBRAÇÃO (ALERTAS EQUIPE) ====================
+  // ==================== DELEGAÇÃO DE CLIQUES NOS LISTADOS (ISOLAMENTO 100% POR ITEM) ====================
+  document.addEventListener('click', function(e) {
+    const btnQty = e.target.closest('button[data-car-origem][data-car-cod][data-car-delta]');
+    if (btnQty) {
+      e.preventDefault();
+      e.stopPropagation();
+      const orig = btnQty.getAttribute('data-car-origem');
+      const cod = btnQty.getAttribute('data-car-cod');
+      const delta = parseInt(btnQty.getAttribute('data-car-delta'), 10);
+      alterarCarrinho(orig, cod, delta);
+    }
+  });
+
+  // ==================== ÁUDIO & VIBRAÇÃO ====================
   function atualizarBotaoSomUI() {
     const btn = document.getElementById('btnToggleSom');
     if (!btn) return;
@@ -1128,7 +1137,6 @@
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
       const agora = ctx.currentTime;
-
       const notas = tipo === 'PRONTO' ? [880, 1174.66, 1318.51] : [659.25, 880];
       notas.forEach((freq, i) => {
         const osc = ctx.createOscillator();
@@ -1153,7 +1161,7 @@
       statusEl.style.color = 'var(--green)';
       bannerEl.classList.add('hidden');
     } else {
-      statusEl.textContent = `• Sheets v${versaoRemota || 'antiga'} (Desatualizado)`;
+      statusEl.textContent = `• Sheets v${versaoRemota || 'antiga'}`;
       statusEl.style.color = 'var(--red)';
       document.getElementById('lblVersaoRemota').textContent = versaoRemota || 'desconhecida';
       bannerEl.classList.remove('hidden');
@@ -1173,6 +1181,7 @@
     } catch (e) { return null; }
   }
 
+  // Normaliza 1, 01, 001 -> "1" (1 a 300)
   function normalizarComanda(v) {
     if (v === null || v === undefined) return 'NOVO';
     const str = String(v).trim().toUpperCase();
@@ -1180,8 +1189,8 @@
     const digits = str.replace(/\D/g, '');
     if (!digits) return '';
     const num = parseInt(digits, 10);
-    if (isNaN(num) || num <= 0 || num > 300) return '';
-    return String(num).padStart(3, '0');
+    if (isNaN(num) || num < 1 || num > 300) return '';
+    return String(num);
   }
 
   function calcularMinutosEspera(tsMs) {
@@ -1222,7 +1231,7 @@
     el.textContent = msg;
     el.style.display = 'block';
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
   }
 
   function setSaving(isSaving) {
@@ -1240,8 +1249,8 @@
   }
 
   function atualizarTudoAgora() {
-    if (state.pinEquipe) carregarEquipe(true);
-    else atualizarDadosClienteSilencioso(true);
+    if (state.pinEquipe) carregarEquipe(true, true);
+    else atualizarDadosClienteSilencioso(true, true);
   }
 
   function obterListaCategoriasLimpa() {
@@ -1250,6 +1259,14 @@
     const ordenadas = ordemFixa.filter(c => presentes.includes(c));
     presentes.forEach(c => { if (!ordenadas.includes(c)) ordenadas.push(c); });
     return ['TODAS', ...ordenadas];
+  }
+
+  function preencherInputsObsCategoriasAdmin() {
+    const map = state.config.obs_categorias || OBS_PADRAO_LOCAL;
+    document.getElementById('admObsCozinha').value = map['COZINHA'] || '';
+    document.getElementById('admObsCopa').value = map['COPA'] || '';
+    document.getElementById('admObsBar').value = map['BAR'] || '';
+    document.getElementById('admObsBalcao').value = map['BALCÃO'] || '';
   }
 
   // ==================== INIT ====================
@@ -1269,16 +1286,19 @@
 
     const cacheLocal = carregarCacheCardapioLocal();
     if (cacheLocal && Array.isArray(cacheLocal.cardapio) && cacheLocal.cardapio.length > 0) {
-      state.config = cacheLocal.config || state.config;
+      state.config = { ...state.config, ...(cacheLocal.config || {}) };
       state.cardapio = cacheLocal.cardapio;
       document.getElementById('headerNome').textContent = state.config.nome_estabelecimento || 'Café e Trago';
       if (state.config.logo_url) aplicarLogoCabecalho(state.config.logo_url);
     }
 
     if (numParam && numParam !== 'NOVO') {
-      document.getElementById('cliSemComanda').checked = false;
-      alternarSemComanda();
-      document.getElementById('cliComanda').value = normalizarComanda(numParam);
+      const norm = normalizarComanda(numParam);
+      if (norm && norm !== 'NOVO') {
+        document.getElementById('cliSemComanda').checked = false;
+        alternarSemComanda();
+        document.getElementById('cliComanda').value = norm;
+      }
     }
     if (nomeSalvo) document.getElementById('cliNome').value = nomeSalvo;
     if (telSalvo) document.getElementById('cliTelefone').value = telSalvo;
@@ -1287,8 +1307,9 @@
 
     if (nomeSalvo && validarTelefoneBasico(telSalvo)) {
       state.cadastroClienteConcluido = true;
+      const normCli = (numParam && numParam !== 'NOVO') ? (normalizarComanda(numParam) || 'NOVO') : 'NOVO';
       state.comandaCliente = {
-        numero: (numParam && numParam !== 'NOVO') ? normalizarComanda(numParam) : 'NOVO',
+        numero: normCli,
         telefone: telSalvo,
         nome_cliente: nomeSalvo,
         observacao: detalheSalvo ? `${setorSalvo} - ${detalheSalvo}` : setorSalvo
@@ -1308,7 +1329,7 @@
       verificarVersaoBackend(data.versao);
       if (!data.ok) return;
 
-      state.config = data.config || state.config;
+      state.config = { ...state.config, ...(data.config || {}) };
       state.cardapio = (data.cardapio || []).filter(p => p.ativo);
       salvarCacheCardapioLocal(state.config, state.cardapio);
 
@@ -1317,6 +1338,7 @@
       document.getElementById('admTaxa').value = state.config.taxa_servico ?? 10;
       document.getElementById('admClientePede').checked = state.config.cliente_pede_direto !== false;
       document.getElementById('admLogoUrl').value = state.config.logo_url || '';
+      preencherInputsObsCategoriasAdmin();
       aplicarLogoCabecalho(state.config.logo_url || '');
       if (state.config.logo_url) localStorage.setItem('bar_logo_url', state.config.logo_url);
 
@@ -1334,27 +1356,28 @@
       document.getElementById('statusConexaoBackend').style.color = 'var(--red)';
     }
 
-    // Atualização automática (Cliente: 6s | Equipe: 8s para avisos sonoros de retirada e cozinha)
+    // Sincronização rápida a cada 2,5 segundos com proteção contra travamento de UI (só redesenha se houver mudança)
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || state.isFetching) return;
       if (state.pinEquipe) {
-        carregarEquipe(false);
+        carregarEquipe(false, false);
       } else if (state.cadastroClienteConcluido || (state.comandaCliente && state.comandaCliente.numero !== 'NOVO')) {
-        atualizarDadosClienteSilencioso(false);
+        atualizarDadosClienteSilencioso(false, false);
       }
-    }, 7000);
+    }, 2500);
   }
 
   function aplicarComandaVinculadaNoCliente(comObj, itens) {
-    state.comandaCliente = { ...(state.comandaCliente || {}), ...comObj, numero: normalizarComanda(comObj.numero) };
+    const numLimpo = normalizarComanda(comObj.numero) || 'NOVO';
+    state.comandaCliente = { ...(state.comandaCliente || {}), ...comObj, numero: numLimpo };
     state.itensComandaCliente = itens;
 
     document.getElementById('cliSemComanda').checked = false;
     alternarSemComanda();
-    document.getElementById('cliComanda').value = state.comandaCliente.numero;
+    document.getElementById('cliComanda').value = numLimpo;
     document.getElementById('cliComanda').readOnly = true;
     document.getElementById('wrapSemComandaCheck').classList.add('hidden');
-    localStorage.setItem('cli_comanda', state.comandaCliente.numero);
+    localStorage.setItem('cli_comanda', numLimpo);
 
     const activeId = document.activeElement ? document.activeElement.id : '';
     if (comObj.nome_cliente && activeId !== 'cliNome') {
@@ -1375,7 +1398,7 @@
       document.getElementById('boxAtalhosCliente').classList.remove('hidden');
       if (comObj.via_qr && !comObj.nome_cliente) {
         document.getElementById('descTopoCliente').innerHTML =
-          `🎟️ <strong>Comanda #${state.comandaCliente.numero} conectada!</strong> Acompanhe abaixo seu consumo ou complete seus dados para pedir pelo celular.`;
+          `🎟️ <strong>Comanda #${numLimpo} conectada!</strong> Acompanhe abaixo seu consumo ou complete seus dados para pedir pelo celular.`;
       }
     }
     atualizarCardComandaClienteUI();
@@ -1387,7 +1410,7 @@
     const inp = document.getElementById('cliComanda');
     inp.disabled = semCom;
     inp.value = semCom ? '' : inp.value;
-    inp.placeholder = semCom ? 'Aguardando' : 'Ex: 015';
+    inp.placeholder = semCom ? 'Aguardando' : 'Ex: 15';
   }
 
   function aplicarLocalNaUI(obsCompleta, alvo) {
@@ -1427,7 +1450,7 @@
     const detalhe = document.getElementById('cliDetalhe').value.trim();
     const telefone = document.getElementById('cliTelefone').value.trim();
 
-    if (!semCom && !num) return toast('Informe um número de comanda válido (001 a 300).');
+    if (!semCom && !num) return toast('Informe um número de comanda válido (1 a 300).');
     if (!nome) return toast('Por favor, informe seu Nome ou Apelido.');
     if (!detalhe) return toast('Informe o Nº da mesa ou detalhe de identificação.');
     if (!validarTelefoneBasico(telefone)) return toast('Informe um Telefone / WhatsApp válido com DDD.');
@@ -1464,9 +1487,9 @@
       });
       const data = await res.json();
       if (data.ok && data.numero && data.numero !== 'NOVO') {
-        localStorage.setItem('cli_comanda', data.numero);
+        localStorage.setItem('cli_comanda', normalizarComanda(data.numero));
       }
-      await atualizarDadosClienteSilencioso(false);
+      await atualizarDadosClienteSilencioso(false, true);
     } finally {
       setSaving(false);
     }
@@ -1480,18 +1503,14 @@
     const det = document.getElementById('cliDetalhe').value.trim();
     const obs = det ? `${state.setorCliente} - ${det}` : (f.observacao || state.setorCliente);
 
-    toast(tipo === 'CONTA' ? '🧾 Pedido de fechamento de conta enviado ao garçom!' : '🙋 Chamado enviado! Um garçom já vai até você.');
+    toast(tipo === 'CONTA' ? '🧾 Pedido de fechamento de conta enviado!' : '🙋 Chamado enviado ao garçom!');
     setSaving(true);
     try {
       await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'chamar_atendimento',
-          tipo: tipo,
-          numero_comanda: num,
-          nome_cliente: nome,
-          telefone: tel,
-          observacao: obs
+          action: 'chamar_atendimento', tipo: tipo, numero_comanda: num,
+          nome_cliente: nome, telefone: tel, observacao: obs
         })
       });
     } finally {
@@ -1556,31 +1575,39 @@
     document.getElementById('totalConsumoCliente').textContent = formatarMoeda(total);
   }
 
-  async function atualizarDadosClienteSilencioso(mostrarToast) {
+  async function atualizarDadosClienteSilencioso(mostrarToast, forcar) {
+    if (state.isFetching && !forcar) return;
     const params = new URLSearchParams(window.location.search);
     const token = params.get('f') || '';
     const num = (state.comandaCliente && state.comandaCliente.numero) || localStorage.getItem('cli_comanda') || '';
     const nome = (state.comandaCliente && state.comandaCliente.nome_cliente) || localStorage.getItem('cli_nome') || '';
     const tel = (state.comandaCliente && state.comandaCliente.telefone) || localStorage.getItem('cli_telefone') || '';
     if (!token && !num && !nome && !tel) return;
-    setSaving(true);
+
+    state.isFetching = true;
+    if (mostrarToast) setSaving(true);
     try {
       const res = await fetch(`${API_URL}?action=init&f=${encodeURIComponent(token)}&num=${encodeURIComponent(num)}&sessao_id=${encodeURIComponent(state.sessaoClienteId)}&nome=${encodeURIComponent(nome)}&telefone=${encodeURIComponent(tel)}&_t=${Date.now()}`);
       const data = await res.json();
       verificarVersaoBackend(data.versao);
       if (data.ok) {
-        if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
-          const estavaAguardando = !state.comandaCliente || state.comandaCliente.numero === 'NOVO';
-          aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || []);
-          if (estavaAguardando) toast(`🎟️ Comanda física #${data.comanda.numero} vinculada!`);
-          else if (mostrarToast) toast('✅ Consumo atualizado!');
-        } else if (data.itens_comanda) {
-          state.itensComandaCliente = data.itens_comanda;
-          atualizarCardComandaClienteUI();
-          if (mostrarToast) toast('✅ Consumo atualizado!');
+        const novoHash = JSON.stringify({ c: data.comanda, i: data.itens_comanda, cfg: data.config });
+        if (novoHash !== state.lastClienteHash || forcar) {
+          state.lastClienteHash = novoHash;
+          if (data.config) state.config = { ...state.config, ...data.config };
+          if (data.comanda && data.comanda.numero && data.comanda.numero !== 'NOVO') {
+            const estavaAguardando = !state.comandaCliente || state.comandaCliente.numero === 'NOVO';
+            aplicarComandaVinculadaNoCliente(data.comanda, data.itens_comanda || []);
+            if (estavaAguardando) toast(`🎟️ Comanda física #${normalizarComanda(data.comanda.numero)} vinculada!`);
+          } else if (data.itens_comanda) {
+            state.itensComandaCliente = data.itens_comanda;
+            atualizarCardComandaClienteUI();
+          }
         }
+        if (mostrarToast) toast('✅ Consumo atualizado!');
       }
     } finally {
+      state.isFetching = false;
       setSaving(false);
     }
   }
@@ -1632,10 +1659,12 @@
       const data = await res.json();
       if (!data.ok) {
         toast(data.erro || 'Não foi possível editar o item.');
-        if (origem === 'CLIENTE') await atualizarDadosClienteSilencioso(false);
-        else await carregarEquipe(false);
+        if (origem === 'CLIENTE') await atualizarDadosClienteSilencioso(false, true);
+        else await carregarEquipe(false, true);
       } else {
         toast(novaQtd === 0 ? '🗑️ Item removido!' : `✏️ Alterado para ${novaQtd}x!`);
+        if (origem === 'CLIENTE') await atualizarDadosClienteSilencioso(false, true);
+        else await carregarEquipe(false, true);
       }
     } catch (e) {
       toast('Erro de conexão ao editar item.');
@@ -1662,7 +1691,8 @@
     }
 
     document.getElementById('cliListaProdutos').innerHTML = filtrados.map(p => {
-      const qtd = state.carrinhoCliente[p.codigo] || 0;
+      const cod = String(p.codigo).trim();
+      const qtd = state.carrinhoCliente[cod] || 0;
       return `
         <div class="prod-card">
           <div class="prod-icon">${p.foto ? `<img src="${p.foto}" alt="">` : '🍽️'}</div>
@@ -1673,9 +1703,9 @@
           </div>
           ${podePedir ? `
             <div class="qty-box">
-              <button type="button" class="qty-btn" onclick="alterarCarrinho('CLIENTE', '${p.codigo}', -1)">-</button>
-              <span class="qty-val">${qtd}</span>
-              <button type="button" class="qty-btn" onclick="alterarCarrinho('CLIENTE', '${p.codigo}', 1)">+</button>
+              <button type="button" class="qty-btn" data-car-origem="CLIENTE" data-car-cod="${cod}" data-car-delta="-1">-</button>
+              <span class="qty-val" id="cli_qty_${cod}">${qtd}</span>
+              <button type="button" class="qty-btn" data-car-origem="CLIENTE" data-car-cod="${cod}" data-car-delta="1">+</button>
             </div>
           ` : ''}
         </div>
@@ -1683,25 +1713,32 @@
     }).join('');
   }
 
-  // ==================== CARRINHO & OBSERVAÇÕES POR ITEM ====================
+  // ==================== CARRINHO & OBSERVAÇÕES POR CATEGORIA ====================
   function alterarCarrinho(origem, codigo, delta) {
+    const cod = String(codigo || '').trim();
+    if (!cod) return;
     const car = origem === 'CLIENTE' ? state.carrinhoCliente : state.carrinhoGarcom;
     const obsMap = origem === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
-    const novaQtd = (car[codigo] || 0) + delta;
+    const novaQtd = (car[cod] || 0) + delta;
+
     if (novaQtd <= 0) {
-      delete car[codigo];
-      delete obsMap[codigo];
+      delete car[cod];
+      delete obsMap[cod];
     } else {
-      car[codigo] = novaQtd;
+      car[cod] = novaQtd;
     }
 
-    if (origem === 'CLIENTE') {
-      renderizarCardapioCliente();
-      atualizarBarraCarrinho('CLIENTE');
+    // Atualiza somente o contador daquele item no DOM sem reconstruir a lista inteira (evita travamentos no iOS)
+    const spanId = origem === 'CLIENTE' ? `cli_qty_${cod}` : `gar_qty_${cod}`;
+    const spanEl = document.getElementById(spanId);
+    if (spanEl) {
+      spanEl.textContent = Math.max(0, novaQtd);
     } else {
-      renderizarCardapioGarcom();
-      atualizarBarraCarrinho('EQUIPE');
+      if (origem === 'CLIENTE') renderizarCardapioCliente();
+      else renderizarCardapioGarcom();
     }
+
+    atualizarBarraCarrinho(origem);
   }
 
   function atualizarBarraCarrinho(origem) {
@@ -1720,9 +1757,31 @@
 
   function setObsItemCarrinho(codigo, texto) {
     const obsMap = state.origemCarrinhoAtual === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
-    obsMap[codigo] = texto;
     const inp = document.getElementById(`inpObsCar_${codigo}`);
-    if (inp) inp.value = texto;
+    const atual = inp ? inp.value.trim() : (obsMap[codigo] || '').trim();
+
+    // Se clicar na tag rápida, acrescenta ou substitui de forma inteligente
+    let novoValor = texto;
+    if (atual && !atual.toLowerCase().includes(texto.toLowerCase())) {
+      novoValor = `${atual}, ${texto}`;
+    } else if (atual.toLowerCase().includes(texto.toLowerCase())) {
+      novoValor = atual;
+    }
+
+    obsMap[codigo] = novoValor;
+    if (inp) inp.value = novoValor;
+  }
+
+  function digitarObsItemCarrinho(codigo, valor) {
+    const obsMap = state.origemCarrinhoAtual === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
+    obsMap[codigo] = valor;
+  }
+
+  function obterTagsObsPorCategoria(categoriaProd) {
+    const cat = String(categoriaProd || 'COZINHA').toUpperCase().trim();
+    const mapa = state.config.obs_categorias || OBS_PADRAO_LOCAL;
+    const raw = mapa[cat] || mapa['COZINHA'] || '';
+    return String(raw).split(',').map(s => s.trim()).filter(Boolean);
   }
 
   function abrirModalCarrinho(origem) {
@@ -1748,7 +1807,7 @@
       nomeCli = document.getElementById('garNome').value.trim();
       const det = document.getElementById('garDetalhe').value.trim();
       localCli = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
-      if (!numCom || numCom === 'NOVO') return toast('Informe o número da comanda (001 a 300) antes de lançar.');
+      if (!numCom || numCom === 'NOVO') return toast('Informe o número da comanda (1 a 300) antes de lançar.');
     }
 
     const labelCom = numCom === 'NOVO' ? 'Sem comanda física (Chegada)' : `Comanda #${numCom}`;
@@ -1756,26 +1815,28 @@
       `<strong>${labelCom}</strong> • ${nomeCli || 'Sem nome'} • <strong>${localCli}</strong>`;
 
     let total = 0;
-    const tagsRapidas = ['Sem gelo', 'Gelo e limão', 'Bem passado', 'Sem cebola', 'À parte'];
-
     document.getElementById('modalCarItens').innerHTML = Object.entries(car).map(([cod, qtd]) => {
-      const prod = state.cardapio.find(p => p.codigo === cod);
+      const prod = state.cardapio.find(p => String(p.codigo).trim() === String(cod).trim());
       if (!prod) return '';
       const sub = prod.preco * qtd;
       total += sub;
       const obsAtual = obsMap[cod] || '';
+      const tagsCategoria = obterTagsObsPorCategoria(prod.categoria);
+
       return `
         <div style="padding:8px 0; border-bottom:1px solid var(--border);">
           <div class="flex-between">
             <span><strong>${qtd}x</strong> ${prod.nome}</span>
             <span>${formatarMoeda(sub)}</span>
           </div>
-          <input type="text" id="inpObsCar_${cod}" value="${obsAtual}" placeholder="Obs. opcional (ex: sem gelo, bem passado...)"
-            oninput="setObsItemCarrinho('${cod}', this.value)"
+          <input type="text" id="inpObsCar_${cod}" value="${obsAtual}" placeholder="Observação opcional para este item..."
+            oninput="digitarObsItemCarrinho('${cod}', this.value)"
             style="margin-top:6px; padding:6px 10px; font-size:0.82rem;" />
-          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
-            ${tagsRapidas.map(t => `<button type="button" class="btn btn-ghost btn-xs" onclick="setObsItemCarrinho('${cod}', '${t}')">${t}</button>`).join('')}
-          </div>
+          ${tagsCategoria.length ? `
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
+              ${tagsCategoria.map(t => `<button type="button" class="btn btn-ghost btn-xs" onclick="setObsItemCarrinho('${cod}', '${t.replace(/'/g, "\\'")}')">+ ${t}</button>`).join('')}
+            </div>
+          ` : ''}
         </div>
       `;
     }).join('');
@@ -1790,7 +1851,7 @@
     const obsMap = origem === 'CLIENTE' ? state.obsCarrinhoCliente : state.obsCarrinhoGarcom;
 
     const itensPayload = Object.entries(car).map(([cod, qtd]) => {
-      const prod = state.cardapio.find(p => p.codigo === cod);
+      const prod = state.cardapio.find(p => String(p.codigo).trim() === String(cod).trim());
       return {
         codigo: prod.codigo, nome: prod.nome, categoria: prod.categoria,
         destino: prod.destino || 'COZINHA', exige_preparo: prod.exige_preparo !== false,
@@ -1870,8 +1931,8 @@
       });
       const data = await res.json();
       if (!data.ok) toast(data.erro || 'Erro ao salvar pedido.');
-      else if (origem === 'EQUIPE') await carregarEquipe(false);
-      else await atualizarDadosClienteSilencioso(false);
+      else if (origem === 'EQUIPE') await carregarEquipe(false, true);
+      else await atualizarDadosClienteSilencioso(false, true);
     } catch (e) {
       toast('Falha de rede ao sincronizar pedido.');
     } finally {
@@ -1899,8 +1960,9 @@
       state.pinEquipe = pin;
       state.idsProntosConhecidos = null;
       state.idsPendentesConhecidos = null;
+      state.lastEquipeHash = '';
       try { sessionStorage.setItem('pin_equipe', pin); } catch (e) {}
-      aplicarDadosEquipe(data);
+      aplicarDadosEquipe(data, true);
       entrarModoEquipeUI();
       toast(`✅ Bem-vindo, ${state.usuarioLogado.nome}!`);
     } catch (e) {
@@ -1916,7 +1978,7 @@
     document.getElementById('btnAbrirEquipe').classList.add('hidden');
     document.getElementById('btnSairEquipe').classList.remove('hidden');
     renderizarCardapioGarcom();
-    carregarEquipe(false);
+    carregarEquipe(false, true);
   }
 
   function sairEquipe() {
@@ -1931,34 +1993,62 @@
     document.getElementById('badgePerfilAdmin').classList.add('hidden');
   }
 
-  async function carregarEquipe(mostrarToast) {
+  async function carregarEquipe(mostrarToast, forcarRender) {
     if (!state.pinEquipe) return;
-    setSaving(true);
+    if (state.isFetching && !forcarRender) return;
+
+    state.isFetching = true;
+    if (mostrarToast || forcarRender) setSaving(true);
     try {
       const res = await fetch(`${API_URL}?action=equipe_dados&pin=${encodeURIComponent(state.pinEquipe)}&_t=${Date.now()}`);
       const data = await res.json();
       verificarVersaoBackend(data.versao);
       if (data.ok) {
-        aplicarDadosEquipe(data);
+        aplicarDadosEquipe(data, forcarRender);
         if (mostrarToast) toast('Dados sincronizados');
       }
     } finally {
+      state.isFetching = false;
       setSaving(false);
     }
   }
 
-  function aplicarDadosEquipe(data) {
+  function aplicarDadosEquipe(data, forcarRender) {
+    const novoHash = JSON.stringify({
+      p: data.pedidos,
+      c: data.comandas_ativas,
+      ch: data.chamados,
+      aud: data.auditoria ? { f: data.auditoria.faturamento, q: data.auditoria.fechadas } : null
+    });
+
+    if (novoHash === state.lastEquipeHash && !forcarRender) {
+      return; // Nenhum dado mudou -> não re-renderiza DOM (evita qualquer engasgo no iPhone/Notebook)
+    }
+    state.lastEquipeHash = novoHash;
+
+    if (data.obs_categorias) {
+      state.config.obs_categorias = { ...OBS_PADRAO_LOCAL, ...data.obs_categorias };
+    }
+
     if (data.usuario) {
       state.usuarioLogado = data.usuario;
       document.getElementById('lblUsuarioLogado').textContent = data.usuario.nome;
       if (data.usuario.isAdmin) {
         document.getElementById('tabBtnAdmin').classList.remove('hidden');
         document.getElementById('badgePerfilAdmin').classList.remove('hidden');
-        if (data.equipe_pins) document.getElementById('admEquipePins').value = data.equipe_pins;
+        const activeId = document.activeElement ? document.activeElement.id : '';
+        if (data.equipe_pins && activeId !== 'admEquipePins') {
+          document.getElementById('admEquipePins').value = data.equipe_pins;
+        }
+        if (!['admObsCozinha', 'admObsCopa', 'admObsBar', 'admObsBalcao'].includes(activeId)) {
+          preencherInputsObsCategoriasAdmin();
+        }
         state.cartoesQR = data.cartoes_qr || [];
         state.produtosAdmin = data.produtos_admin || [];
-        renderizarGradeQRCodes();
         renderizarEstoqueAdmin();
+        if (!document.getElementById('abaAdmin').classList.contains('hidden')) {
+          renderizarGradeQRCodes();
+        }
       } else {
         document.getElementById('tabBtnAdmin').classList.add('hidden');
         document.getElementById('badgePerfilAdmin').classList.add('hidden');
@@ -1968,7 +2058,6 @@
     const novosPedidos = data.pedidos || [];
     const novosChamados = data.chamados || [];
 
-    // Detectar novos itens PRONTOS para retirada (avisa o garçom com som + vibração)
     const idsProntosAtuais = new Set(novosPedidos.filter(p => p.status === 'PRONTO').map(p => p.id));
     if (state.idsProntosConhecidos !== null) {
       const entrouNovoPronto = [...idsProntosAtuais].some(id => !state.idsProntosConhecidos.has(id));
@@ -1979,7 +2068,6 @@
     }
     state.idsProntosConhecidos = idsProntosAtuais;
 
-    // Detectar novos pedidos PENDENTES (avisa Cozinha/Copa com som)
     const idsPendentesAtuais = new Set(novosPedidos.filter(p => p.status === 'PENDENTE').map(p => p.id));
     if (state.idsPendentesConhecidos !== null) {
       const entrouNovoPendente = [...idsPendentesAtuais].some(id => !state.idsPendentesConhecidos.has(id));
@@ -2005,7 +2093,6 @@
   }
 
   function renderizarAlertasTopoEquipe() {
-    // 1. BANNER DE PEDIDOS PRONTOS PARA RETIRADA (GARÇOM)
     const prontos = state.pedidosEquipe.filter(p => p.status === 'PRONTO');
     const elProntos = document.getElementById('alertaPedidosProntos');
     if (!prontos.length) {
@@ -2033,7 +2120,6 @@
       }).join('');
     }
 
-    // 2. CHAMADOS DO SALÃO (CHAMAR GARÇOM / PEDIR A CONTA)
     const elChamados = document.getElementById('alertaChamadosSalao');
     if (!state.chamadosSalao.length) {
       elChamados.classList.add('hidden');
@@ -2059,7 +2145,6 @@
       }).join('');
     }
 
-    // 3. CLIENTES SEM COMANDA FÍSICA
     const novos = state.pedidosEquipe.filter(p => p.comanda === 'NOVO');
     const el = document.getElementById('alertaClientesNovos');
     if (!novos.length) {
@@ -2117,6 +2202,7 @@
         method: 'POST',
         body: JSON.stringify({ action: 'resolver_chamado', pin: state.pinEquipe, id_chamado: idChamado })
       });
+      await carregarEquipe(false, true);
     } finally {
       setSaving(false);
     }
@@ -2129,7 +2215,7 @@
       obs: dados.obs, ids_itens: dados.ids_itens || []
     };
     document.getElementById('descVincularNovo').innerHTML =
-      `Cliente: <strong>${dados.nome}</strong> (${dados.obs || 'Sem setor'}). Digite o número da comanda física entregue:`;
+      `Cliente: <strong>${dados.nome}</strong> (${dados.obs || 'Sem setor'}). Digite o número da comanda física entregue (1 a 300):`;
     document.getElementById('inputNovaComandaVincular').value = '';
     abrirModal('modalVincularNovo');
     setTimeout(() => document.getElementById('inputNovaComandaVincular').focus(), 120);
@@ -2137,7 +2223,7 @@
 
   async function confirmarVinculoNovo() {
     const novaCom = normalizarComanda(document.getElementById('inputNovaComandaVincular').value);
-    if (!novaCom || novaCom === 'NOVO') return toast('Informe uma comanda válida (001 a 300).');
+    if (!novaCom || novaCom === 'NOVO') return toast('Informe uma comanda válida (1 a 300).');
 
     const alvo = state.clienteNovoAlvo;
     fecharModal('modalVincularNovo');
@@ -2159,7 +2245,7 @@
       const data = await res.json();
       if (data.ok) {
         toast(`✅ Comanda #${novaCom} vinculada a ${alvo.nome}!`);
-        await carregarEquipe(false);
+        await carregarEquipe(false, true);
       } else {
         toast(data.erro || 'Erro ao vincular comanda.');
       }
@@ -2179,6 +2265,7 @@
     };
     document.getElementById(map[aba][0]).classList.remove('hidden');
     document.getElementById(map[aba][1]).classList.add('active');
+    if (aba === 'admin') renderizarGradeQRCodes();
   }
 
   // ==================== GARÇOM ====================
@@ -2192,7 +2279,7 @@
   function aoDigitarComandaGarcom() {
     const num = normalizarComanda(document.getElementById('garComanda').value);
     if (!num || num === 'NOVO') return;
-    const existente = state.comandasAtivas.find(c => c.numero === num);
+    const existente = state.comandasAtivas.find(c => normalizarComanda(c.numero) === num);
     if (existente) {
       if (existente.nome_cliente) document.getElementById('garNome').value = existente.nome_cliente;
       if (existente.telefone) document.getElementById('garTelefone').value = existente.telefone;
@@ -2213,7 +2300,7 @@
     const nome = document.getElementById('garNome').value.trim();
     const telefone = document.getElementById('garTelefone').value.trim();
     const det = document.getElementById('garDetalhe').value.trim();
-    if (!num || num === 'NOVO') return toast('Informe o número da comanda (001 a 300).');
+    if (!num || num === 'NOVO') return toast('Informe o número da comanda (1 a 300).');
     if (!nome && !det && !telefone) return toast('Informe o nome, telefone ou detalhe do local.');
 
     const localFinal = det ? `${state.setorGarcom} - ${det}` : state.setorGarcom;
@@ -2233,7 +2320,7 @@
       const data = await res.json();
       if (data.ok) {
         toast(`✅ Comanda #${num} atualizada!`);
-        await carregarEquipe(false);
+        await carregarEquipe(false, true);
       } else {
         toast(data.erro || 'Erro ao atualizar comanda.');
       }
@@ -2253,7 +2340,8 @@
       : state.cardapio.filter(p => String(p.categoria || '').toUpperCase() === state.catGarcom);
 
     document.getElementById('garListaProdutos').innerHTML = filtrados.map(p => {
-      const qtd = state.carrinhoGarcom[p.codigo] || 0;
+      const cod = String(p.codigo).trim();
+      const qtd = state.carrinhoGarcom[cod] || 0;
       const catUpper = String(p.categoria || '').toUpperCase();
       let badgeClass = 'badge-cozinha';
       if (catUpper === 'COPA') badgeClass = 'badge-copa';
@@ -2270,16 +2358,16 @@
             <div class="prod-price">${formatarMoeda(p.preco)}</div>
           </div>
           <div class="qty-box">
-            <button type="button" class="qty-btn" onclick="alterarCarrinho('EQUIPE', '${p.codigo}', -1)">-</button>
-            <span class="qty-val">${qtd}</span>
-            <button type="button" class="qty-btn" onclick="alterarCarrinho('EQUIPE', '${p.codigo}', 1)">+</button>
+            <button type="button" class="qty-btn" data-car-origem="EQUIPE" data-car-cod="${cod}" data-car-delta="-1">-</button>
+            <span class="qty-val" id="gar_qty_${cod}">${qtd}</span>
+            <button type="button" class="qty-btn" data-car-origem="EQUIPE" data-car-cod="${cod}" data-car-delta="1">+</button>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  // ==================== COZINHA & COPA (COM CRONÔMETRO E OBSERVAÇÕES) ====================
+  // ==================== COZINHA & COPA ====================
   function atualizarBadgesFilas() {
     const coz = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COZINHA').length;
     const copa = state.pedidosEquipe.filter(p => p.status !== 'ENTREGUE' && p.destino === 'COPA').length;
@@ -2393,6 +2481,7 @@
           novo_status: novoStatus
         })
       });
+      await carregarEquipe(false, true);
     } finally {
       setSaving(false);
     }
@@ -2495,7 +2584,7 @@
   async function executarTransferirItem() {
     const item = state.itemParaTransferir;
     const destino = normalizarComanda(document.getElementById('inputDestinoTransferirItem').value);
-    if (!item || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (001 a 300).');
+    if (!item || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (1 a 300).');
     if (destino === item.comanda) return toast('A comanda de destino deve ser diferente da atual.');
 
     fecharModal('modalTransferirItem');
@@ -2514,7 +2603,7 @@
       const data = await res.json();
       if (data.ok) {
         toast(`✅ Item transferido para a Comanda #${destino}!`);
-        await carregarEquipe(false);
+        await carregarEquipe(false, true);
       } else {
         toast(data.erro || 'Erro ao transferir item.');
       }
@@ -2536,7 +2625,7 @@
   async function executarJuntarComandas() {
     const origem = state.comandaOrigemJuntar;
     const destino = normalizarComanda(document.getElementById('inputDestinoJuntarComanda').value);
-    if (!origem || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (001 a 300).');
+    if (!origem || !destino || destino === 'NOVO') return toast('Informe uma comanda de destino válida (1 a 300).');
     if (origem === destino) return toast('Escolha uma comanda diferente.');
 
     fecharModal('modalJuntarComandas');
@@ -2555,7 +2644,7 @@
       const data = await res.json();
       if (data.ok) {
         toast(`✅ Comanda #${origem} juntada na #${destino}! (${data.itens_movidos} itens movidos)`);
-        await carregarEquipe(false);
+        await carregarEquipe(false, true);
       } else {
         toast(data.erro || 'Erro ao juntar comandas.');
       }
@@ -2578,13 +2667,13 @@
 
   // ==================== EXCLUSÃO ADMIN ====================
   function abrirModalExcluirItemAdmin(idItem) {
-    if (!state.usuarioLogado.isAdmin) return toast('⛔ Acesso negado: somente o Administrador pode excluir pedidos.');
+    if (!state.usuarioLogado.isAdmin) return toast('⛔ Acesso negado: somente o Administrador pode excluir.');
     const item = state.pedidosEquipe.find(p => p.id === idItem);
     if (!item) return toast('Item não encontrado.');
 
     state.itemParaExcluirAdmin = item;
     document.getElementById('descExcluirItemAdmin').innerHTML =
-      `Excluir o item <strong>${item.qtd}x ${item.nome}</strong> (${formatarMoeda(item.subtotal)}) da <strong>Comanda #${item.comanda}</strong> (${item.nome_cliente || 'Cliente'})?<br><small class="text-muted">Status atual: ${item.status}. O valor será abatido da conta e registrado na auditoria.</small>`;
+      `Excluir o item <strong>${item.qtd}x ${item.nome}</strong> (${formatarMoeda(item.subtotal)}) da <strong>Comanda #${item.comanda}</strong> (${item.nome_cliente || 'Cliente'})?`;
     abrirModal('modalExcluirItemAdmin');
   }
 
@@ -2602,7 +2691,7 @@
     atualizarSelectCaixa();
     if (!document.getElementById('boxDetalhesCaixa').classList.contains('hidden')) renderizarResumoCaixa();
 
-    toast(`🗑️ Item "${item.nome}" excluído pelo Admin!`);
+    toast(`🗑️ Item "${item.nome}" excluído!`);
     setSaving(true);
     try {
       const res = await fetch(API_URL, {
@@ -2610,17 +2699,15 @@
         body: JSON.stringify({ action: 'cancelar_item_admin', pin: state.pinEquipe, id_item: item.id, motivo: motivo })
       });
       const data = await res.json();
-      if (!data.ok) {
-        toast(data.erro || 'Erro ao excluir item.');
-        await carregarEquipe(false);
-      }
+      if (!data.ok) toast(data.erro || 'Erro ao excluir item.');
+      await carregarEquipe(false, true);
     } finally {
       setSaving(false);
     }
   }
 
   function abrirModalCancelarComanda(numRaw) {
-    if (!state.usuarioLogado.isAdmin) return toast('⛔ Somente o Administrador pode excluir/cancelar comandas.');
+    if (!state.usuarioLogado.isAdmin) return toast('⛔ Somente o Administrador pode cancelar comandas.');
     const num = normalizarComanda(numRaw);
     if (!num || num === 'NOVO') return;
 
@@ -2630,7 +2717,7 @@
     const info = state.comandasAtivas.find(c => c.numero === num) || {};
     state.comandaParaCancelar = num;
     document.getElementById('descCancelarComanda').innerHTML =
-      `Deseja excluir/cancelar o cadastro da <strong>Comanda #${num}</strong> (${info.nome_cliente || 'Sem nome'}) que está sem consumo e liberar este número para outro cliente?`;
+      `Deseja excluir/cancelar o cadastro da <strong>Comanda #${num}</strong> (${info.nome_cliente || 'Sem nome'}) que está sem consumo e liberar este número?`;
     abrirModal('modalCancelarComanda');
   }
 
@@ -2655,27 +2742,25 @@
         body: JSON.stringify({ action: 'cancelar_comanda_vazia', pin: state.pinEquipe, numero_comanda: num })
       });
       const data = await res.json();
-      if (!data.ok) {
-        toast(data.erro || 'Erro ao cancelar comanda.');
-        await carregarEquipe(false);
-      }
+      if (!data.ok) toast(data.erro || 'Erro ao cancelar comanda.');
+      await carregarEquipe(false, true);
     } finally {
       setSaving(false);
     }
   }
 
-  // ==================== CAIXA (COM 2 MEIOS + TROCO) ====================
+  // ==================== CAIXA ====================
   function atualizarSelectCaixa() {
     const todasAbertas = [...new Set([
-      ...state.comandasAtivas.map(c => c.numero),
-      ...state.pedidosEquipe.filter(p => p.comanda !== 'NOVO').map(p => p.comanda)
-    ])].sort();
+      ...state.comandasAtivas.map(c => normalizarComanda(c.numero)),
+      ...state.pedidosEquipe.filter(p => p.comanda !== 'NOVO').map(p => normalizarComanda(p.comanda))
+    ])].filter(x => x && x !== 'NOVO').sort((a, b) => Number(a) - Number(b));
 
     const sel = document.getElementById('caixaSelectAbertas');
     sel.innerHTML = `<option value="">-- Selecione (${todasAbertas.length} abertas) --</option>` +
       todasAbertas.map(f => {
-        const info = state.comandasAtivas.find(c => c.numero === f);
-        const temItens = state.pedidosEquipe.some(p => p.comanda === f);
+        const info = state.comandasAtivas.find(c => normalizarComanda(c.numero) === f);
+        const temItens = state.pedidosEquipe.some(p => normalizarComanda(p.comanda) === f);
         const tagZero = temItens ? '' : ' [Sem consumo]';
         const label = info && info.nome_cliente ? `Comanda #${f} - ${info.nome_cliente}${tagZero}` : `Comanda #${f}${tagZero}`;
         return `<option value="${f}">${label}</option>`;
@@ -2684,7 +2769,7 @@
 
   function selecionarComandaCaixa(val) {
     if (!val) return;
-    document.getElementById('caixaComandaInput').value = val;
+    document.getElementById('caixaComandaInput').value = normalizarComanda(val);
     renderizarResumoCaixa();
   }
 
@@ -2693,8 +2778,8 @@
     const box = document.getElementById('boxDetalhesCaixa');
     if (!num || num === 'NOVO') { box.classList.add('hidden'); return; }
 
-    const itens = state.pedidosEquipe.filter(p => p.comanda === num);
-    const info = state.comandasAtivas.find(c => c.numero === num);
+    const itens = state.pedidosEquipe.filter(p => normalizarComanda(p.comanda) === num);
+    const info = state.comandasAtivas.find(c => normalizarComanda(c.numero) === num);
     if (!itens.length && !info) { box.classList.add('hidden'); return; }
 
     const infoDados = info || {};
@@ -2764,11 +2849,8 @@
     const total = Math.max(0, Number((sub + taxa - desc).toFixed(2)));
     document.getElementById('cxTotalFinal').dataset.valor = total;
     document.getElementById('cxTotalFinal').value = formatarMoeda(total);
-    if (document.getElementById('cxPagamento').value === '2_MEIOS') {
-      recalcularDoisMeios();
-    } else {
-      calcularTrocoCaixa();
-    }
+    if (document.getElementById('cxPagamento').value === '2_MEIOS') recalcularDoisMeios();
+    else calcularTrocoCaixa();
   }
 
   function obterParcelaEmDinheiroCaixa() {
@@ -2858,26 +2940,26 @@
     const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     if (!num || num === 'NOVO') return;
 
-    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
+    const itensCom = state.pedidosEquipe.filter(p => normalizarComanda(p.comanda) === num);
     if (itensCom.some(i => i.status !== 'ENTREGUE')) return toast('⛔ Existem itens pendentes de entrega nessa comanda.');
 
     const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
     const pgtoRaw = document.getElementById('cxPagamento').value;
-    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+    const info = state.comandasAtivas.find(c => normalizarComanda(c.numero) === num) || {};
 
     if (pgtoRaw === '2_MEIOS') {
       const m1 = document.getElementById('cxMeio1').value;
       const m2 = document.getElementById('cxMeio2').value;
       const v1 = Number(document.getElementById('cxValorMeio1').value || 0);
       if (m1 === m2) return toast('⚠️ Selecione dois meios de pagamento diferentes.');
-      if (v1 <= 0 || v1 >= totalPago) return toast('⚠️ Informe um valor válido maior que zero e menor que o total para o 1º meio.');
+      if (v1 <= 0 || v1 >= totalPago) return toast('⚠️ Informe um valor válido maior que zero e menor que o total.');
     }
 
     const parcelaDinheiro = obterParcelaEmDinheiroCaixa();
     let linhaTroco = '';
     if (parcelaDinheiro > 0) {
       const recebido = Number(document.getElementById('cxValorRecebido').value || 0);
-      if (recebido > 0 && recebido < parcelaDinheiro) return toast('⚠️ Valor recebido em dinheiro menor que a parcela em dinheiro.');
+      if (recebido > 0 && recebido < parcelaDinheiro) return toast('⚠️ Valor recebido menor que a parcela em dinheiro.');
       if (recebido >= parcelaDinheiro) {
         const troco = Number((recebido - parcelaDinheiro).toFixed(2));
         linhaTroco = `<br>💵 Dinheiro Recebido: <strong>${formatarMoeda(recebido)}</strong> • Troco: <strong style="color:var(--green);">${formatarMoeda(troco)}</strong>`;
@@ -2899,30 +2981,20 @@
     const num = normalizarComanda(document.getElementById('caixaComandaInput').value);
     if (!num || num === 'NOVO') return;
 
-    const itensCom = state.pedidosEquipe.filter(p => p.comanda === num);
     const taxa = Number(document.getElementById('cxTaxa').value || 0);
     const desconto = Number(document.getElementById('cxDesconto').value || 0);
     const totalPago = Number(document.getElementById('cxTotalFinal').dataset.valor || 0);
     const pagamento = montarDescricaoPagamentoFinal();
-    const info = state.comandasAtivas.find(c => c.numero === num) || {};
+    const info = state.comandasAtivas.find(c => normalizarComanda(c.numero) === num) || {};
 
-    state.pedidosEquipe = state.pedidosEquipe.filter(p => p.comanda !== num);
-    state.comandasAtivas = state.comandasAtivas.filter(c => c.numero !== num);
-    state.auditoria.faturamento += totalPago;
-    state.auditoria.fechadas += 1;
-    state.auditoria.comandas_fechadas.unshift({
-      numero: num, telefone: info.telefone || '', nome_cliente: info.nome_cliente || '',
-      garcom: info.garcom || state.usuarioLogado.nome, pagamento: pagamento, total: totalPago
-    });
-    itensCom.forEach(it => state.auditoria.itens_fechados.unshift(it));
-
+    state.pedidosEquipe = state.pedidosEquipe.filter(p => normalizarComanda(p.comanda) !== num);
+    state.comandasAtivas = state.comandasAtivas.filter(c => normalizarComanda(c.numero) !== num);
     document.getElementById('caixaComandaInput').value = '';
     document.getElementById('boxDetalhesCaixa').classList.add('hidden');
     atualizarBadgesFilas();
     renderizarFilasCozinhaCopa();
     renderizarComandasAbertas();
     atualizarSelectCaixa();
-    if (state.usuarioLogado.isAdmin) carregarEquipe(false);
 
     toast(`✅ Comanda #${num} fechada (${formatarMoeda(totalPago)})!`);
     setSaving(true);
@@ -2937,14 +3009,38 @@
         })
       });
       const data = await res.json();
-      if (!data.ok) { toast(data.erro || 'Erro ao fechar comanda.'); carregarEquipe(false); }
-      else carregarEquipe(false);
+      if (!data.ok) toast(data.erro || 'Erro ao fechar comanda.');
+      await carregarEquipe(false, true);
     } finally {
       setSaving(false);
     }
   }
 
-  // ==================== CONTROLE RÁPIDO DE ESTOQUE (ADMIN) ====================
+  // ==================== ADMIN: OBSERVAÇÕES POR CATEGORIA & ESTOQUE ====================
+  async function salvarObsCategoriasAdmin() {
+    if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
+    const novoMapa = {
+      'COZINHA': document.getElementById('admObsCozinha').value.trim(),
+      'COPA': document.getElementById('admObsCopa').value.trim(),
+      'BAR': document.getElementById('admObsBar').value.trim(),
+      'BALCÃO': document.getElementById('admObsBalcao').value.trim()
+    };
+
+    state.config.obs_categorias = novoMapa;
+    salvarCacheCardapioLocal(state.config, state.cardapio);
+    toast('💾 Observações por categoria salvas!');
+
+    setSaving(true);
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'salvar_obs_categorias', pin: state.pinEquipe, obs_categorias: novoMapa })
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function renderizarEstoqueAdmin() {
     const container = document.getElementById('listaEstoqueAdmin');
     if (!container) return;
@@ -2989,7 +3085,7 @@
     }
   }
 
-  // ==================== QR CODES FIXOS (100% OFFLINE NO NAVEGADOR) ====================
+  // ==================== QR CODES FIXOS ====================
   async function sincronizarCartoesQRFixos() {
     if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
     const baseUrl = window.location.origin + window.location.pathname;
@@ -3028,7 +3124,7 @@
         </div>
       `;
       if (window.QRCode) {
-        new QRCode(document.getElementById('qrCanvas_GERAL'), { text: baseUrl, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(document.getElementById('qrCanvas_GERAL'), { text: baseUrl, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
       }
       return;
     }
@@ -3043,23 +3139,27 @@
     const fim = parseInt(fimStr, 10);
 
     const filtrados = state.cartoesQR.filter(c => {
-      const n = parseInt(c.numero, 10);
+      const n = parseInt(normalizarComanda(c.numero), 10);
       return n >= ini && n <= fim;
     });
 
-    container.innerHTML = filtrados.map(c => `
-      <div class="qr-item-card">
-        <div id="qrCanvas_${c.numero}" class="qr-canvas-box"></div>
-        <div class="qr-item-title">COMANDA #${c.numero}</div>
-        <div class="qr-item-sub">${state.config.nome_estabelecimento}</div>
-      </div>
-    `).join('');
+    container.innerHTML = filtrados.map(c => {
+      const numLimpo = normalizarComanda(c.numero);
+      return `
+        <div class="qr-item-card">
+          <div id="qrCanvas_${numLimpo}" class="qr-canvas-box"></div>
+          <div class="qr-item-title">COMANDA #${numLimpo}</div>
+          <div class="qr-item-sub">${state.config.nome_estabelecimento}</div>
+        </div>
+      `;
+    }).join('');
 
     if (window.QRCode) {
       filtrados.forEach(c => {
-        const boxEl = document.getElementById(`qrCanvas_${c.numero}`);
+        const numLimpo = normalizarComanda(c.numero);
+        const boxEl = document.getElementById(`qrCanvas_${numLimpo}`);
         if (boxEl) {
-          new QRCode(boxEl, { text: c.url, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M });
+          new QRCode(boxEl, { text: c.url, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
         }
       });
     }
@@ -3097,7 +3197,7 @@
       const data = await res.json();
       if (!data.ok) return toast(data.erro || 'Erro ao encerrar turno.');
       toast(`✅ Turno "${data.nome_turno}" salvo no backup!`);
-      await carregarEquipe(false);
+      await carregarEquipe(false, true);
     } catch (e) {
       toast('Erro de conexão ao salvar backup.');
     } finally {
@@ -3129,63 +3229,80 @@
       `).join('');
 
     const termoCom = (document.getElementById('filtroAuditoriaComandas').value || '').toLowerCase().trim();
-    const pgtoFiltro = document.getElementById('filtroAuditoriaPgto').value;
-    const listaCom = (state.auditoria.comandas_fechadas || []).filter(c => {
-      const matchPgto = !pgtoFiltro || (c.pagamento || '').toUpperCase().includes(pgtoFiltro);
-      const matchTexto = !termoCom || c.numero.includes(termoCom) || (c.nome_cliente || '').toLowerCase().includes(termoCom) || (c.telefone || '').toLowerCase().includes(termoCom) || (c.garcom || '').toLowerCase().includes(termoCom);
-      return matchPgto && matchTexto;
+    const filtroPgto = document.getElementById('filtroAuditoriaPgto').value;
+    const comandasFiltradas = (state.auditoria.comandas_fechadas || []).filter(c => {
+      const batePgto = !filtroPgto || (c.pagamento || '').toUpperCase().includes(filtroPgto);
+      const texto = `${c.numero} ${c.nome_cliente} ${c.telefone} ${c.observacao} ${c.garcom}`.toLowerCase();
+      return batePgto && (!termoCom || texto.includes(termoCom));
     });
 
     const tbody = document.getElementById('tabelaAuditoriaComandas');
-    tbody.innerHTML = !listaCom.length
-      ? `<tr><td colspan="5" class="text-muted">Nenhuma comanda encontrada neste filtro.</td></tr>`
-      : listaCom.map(c => `<tr><td><strong>#${c.numero}</strong></td><td>${c.nome_cliente || '-'} ${c.telefone ? `<br><small class="text-muted">📱 ${c.telefone}</small>` : ''}</td><td>${c.garcom || '-'}</td><td>${c.pagamento}</td><td style="color:var(--green); font-weight:700;">${formatarMoeda(c.total)}</td></tr>`).join('');
+    tbody.innerHTML = !comandasFiltradas.length
+      ? `<tr><td colspan="5" class="text-muted">Nenhuma comanda fechada encontrada.</td></tr>`
+      : comandasFiltradas.map(c => `
+        <tr>
+          <td><strong>#${normalizarComanda(c.numero)}</strong></td>
+          <td>${c.nome_cliente || '-'} ${c.telefone ? `<br><small class="text-muted">${c.telefone}</small>` : ''}</td>
+          <td>${c.garcom || '-'}</td>
+          <td><span class="badge badge-staff">${c.pagamento || '-'}</span></td>
+          <td style="color:var(--green); font-weight:700;">${formatarMoeda(c.total)}</td>
+        </tr>
+      `).join('');
 
     const termoItens = (document.getElementById('filtroAuditoriaItens').value || '').toLowerCase().trim();
-    const listaItens = (state.auditoria.itens_fechados || []).filter(it =>
-      !termoItens || it.comanda.includes(termoItens) || (it.nome_cliente || '').toLowerCase().includes(termoItens) || (it.nome || '').toLowerCase().includes(termoItens) || (it.garcom || '').toLowerCase().includes(termoItens)
-    );
+    const itensFiltrados = (state.auditoria.itens_fechados || []).filter(it => {
+      const texto = `${it.comanda} ${it.nome_cliente} ${it.nome} ${it.garcom}`.toLowerCase();
+      return !termoItens || texto.includes(termoItens);
+    });
 
-    const itensEl = document.getElementById('listaAuditoriaItens');
-    itensEl.innerHTML = !listaItens.length
-      ? 'Nenhum item encontrado neste filtro.'
-      : listaItens.map(it => `<div class="flex-between" style="padding:5px 0; border-bottom:1px dashed var(--border);"><span>Comanda <strong>#${it.comanda}</strong> ${it.nome_cliente ? `(${it.nome_cliente})` : ''} • <strong>${it.qtd}x ${it.nome}</strong> <small class="text-muted">(${it.origem === 'CLIENTE' ? '📱 Cliente' : `🧾 ${it.garcom || 'Garçom'}`})</small></span><span>${formatarMoeda(it.subtotal)}</span></div>`).join('');
+    const boxItens = document.getElementById('listaAuditoriaItens');
+    boxItens.innerHTML = !itensFiltrados.length
+      ? 'Nenhum item fechado encontrado.'
+      : itensFiltrados.slice(0, 100).map(it => `
+        <div class="flex-between" style="padding:6px 0; border-bottom:1px dashed var(--border);">
+          <div>
+            <strong>#${normalizarComanda(it.comanda)}</strong> (${it.nome_cliente || 'Cliente'}) — <strong>${it.qtd}x ${it.nome}</strong>
+            ${it.obs_item ? `<span style="color:#fde68a; font-size:0.75rem;"> [${it.obs_item}]</span>` : ''}
+            <div style="font-size:0.75rem; color:var(--muted);">Atendente: ${it.garcom || '-'}</div>
+          </div>
+          <strong>${formatarMoeda(it.subtotal)}</strong>
+        </div>
+      `).join('');
   }
 
   async function salvarConfigAdmin() {
     if (!state.usuarioLogado.isAdmin) return toast('Acesso restrito ao Admin.');
-    const nome = document.getElementById('admNomeBar').value.trim();
     const logoUrl = document.getElementById('admLogoUrl').value.trim();
-    const taxa = Number(document.getElementById('admTaxa').value || 0);
-    const pede = document.getElementById('admClientePede').checked;
+    const nomeBar = document.getElementById('admNomeBar').value.trim() || 'Café e Trago';
     const equipePins = document.getElementById('admEquipePins').value.trim();
     const novoPinAdmin = document.getElementById('admNovoPinAdmin').value.trim();
 
-    document.getElementById('headerNome').textContent = nome;
+    if (logoUrl) localStorage.setItem('bar_logo_url', logoUrl);
+    else localStorage.removeItem('bar_logo_url');
     aplicarLogoCabecalho(logoUrl);
-    localStorage.setItem('bar_logo_url', logoUrl);
-    state.config.nome_estabelecimento = nome;
-    state.config.logo_url = logoUrl;
-    state.config.taxa_servico = taxa;
-    state.config.cliente_pede_direto = pede;
-    salvarCacheCardapioLocal(state.config, state.cardapio);
+    document.getElementById('headerNome').textContent = nomeBar;
 
-    toast('💾 Configurações salvas!');
     setSaving(true);
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
-          action: 'salvar_config_sistema', pin: state.pinEquipe, nome_estabelecimento: nome,
-          logo_url: logoUrl, taxa_servico: taxa, cliente_pede_direto: pede,
+          action: 'salvar_config_sistema', pin: state.pinEquipe, nome_estabelecimento: nomeBar,
+          logo_url: logoUrl, taxa_servico: document.getElementById('admTaxa').value,
+          cliente_pede_direto: document.getElementById('admClientePede').checked,
           equipe_pins: equipePins, novo_pin_admin: novoPinAdmin
         })
       });
       const data = await res.json();
-      if (data.ok && novoPinAdmin) {
-        state.pinEquipe = novoPinAdmin;
-        try { sessionStorage.setItem('pin_equipe', novoPinAdmin); } catch (e) {}
-        document.getElementById('admNovoPinAdmin').value = '';
+      if (data.ok) {
+        if (novoPinAdmin && novoPinAdmin.length >= 4) {
+          state.pinEquipe = novoPinAdmin;
+          try { sessionStorage.setItem('pin_equipe', novoPinAdmin); } catch (e) {}
+          document.getElementById('admNovoPinAdmin').value = '';
+        }
+        toast('💾 Configurações salvas com sucesso!');
+      } else {
+        toast(data.erro || 'Erro ao salvar.');
       }
     } finally {
       setSaving(false);
